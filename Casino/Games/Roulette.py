@@ -459,10 +459,11 @@ class Roulette(Game):
     def update(self, dt, mouse_pos):
         """Update game state and ensure UI is responsive."""
         self.timer += dt
-        while self.timer >= 1/60:
-            self.fixed_update(1/60)
+        fixed_step = 1 / 60
+        while self.timer >= fixed_step:
+            self.fixed_update(fixed_step)
             self.chip_value = self.ui_manager.get_value("chip_value") or 1.0
-            self.timer -= dt
+            self.timer -= fixed_step
         self.mouse_pos = mouse_pos
 
     def end_game(self):

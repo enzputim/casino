@@ -23,3 +23,18 @@ colors = {
             'gradient_end': (40, 50, 70),
             'pink' : (255,192,203)
         }
+
+# Target return percentage; `return` itself is a reserved Python keyword.
+RETURN = 99.0
+
+
+def get_return_ratio():
+    if not 0.0 <= RETURN <= 100.0:
+        raise ValueError("RETURN must be between 0 and 100")
+    return RETURN / 100.0
+
+
+def payout_scale(current_return):
+    if current_return <= 0.0:
+        raise ValueError("Current return must be greater than zero")
+    return get_return_ratio() / current_return

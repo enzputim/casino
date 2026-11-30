@@ -4,6 +4,7 @@ import math
 from Game import Game
 from Particles import ParticleSystem
 from Tiles import GameTile
+from CONSTANTS import get_return_ratio
 
 class DragonTower(Game):
     name = "Dragon Tower"
@@ -176,7 +177,7 @@ class DragonTower(Game):
                 y = (self.rows - 1 - row) * (self.tile_height + self.tile_spacing)
                 self.tiles[row][col] = GameTile(
                     x, y, self.tile_width, self.tile_height, 12, self.colors,
-                    is_safe=True, size_mult=0.07, reveal_duration=200, hover_target=1.07
+                    is_safe=True, size_mult=0.05, reveal_duration=200, hover_target=1.07
                 )
                 self.tiles[row][col].screen_rect = pygame.Rect(
                     self.grid_offset_x + x,
@@ -228,7 +229,7 @@ class DragonTower(Game):
         if self.current_row == 0:
             return 1.0
         win_prob = ((self.tiles_per_row - 1) / self.tiles_per_row) ** self.current_row
-        return round((1 / win_prob) * 0.97, 2)
+        return get_return_ratio() / win_prob
 
     def handle_event(self, event, mouse_pos):
         if self.game_state == "active" and not self.show_game_over:

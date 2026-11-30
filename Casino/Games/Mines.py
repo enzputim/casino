@@ -2,6 +2,7 @@ import pygame
 import random
 import math
 from Game import Game
+from CONSTANTS import get_return_ratio
 from Particles import ParticleSystem
 from Tiles import GameTile
 
@@ -124,7 +125,7 @@ class Mines(Game):
                 y = row * (self.tile_size + self.tile_spacing)
                 self.tiles[row][col] = GameTile(
                     x, y, self.tile_size, self.tile_size, 16, self.colors,
-                    is_safe=True, reveal_duration=600, size_mult=0.1, hover_target=1.07
+                    is_safe=True, reveal_duration=200, size_mult=0.05, hover_target=1.07
                 )
                 self.tiles[row][col].screen_rect = pygame.Rect(
                     self.grid_offset_x + x,
@@ -175,7 +176,7 @@ class Mines(Game):
         remaining = total - safe_tiles
         prob = (math.factorial(total - self.mines_count) * math.factorial(remaining)) / (
                 math.factorial(total) * math.factorial(remaining - self.mines_count))
-        return round((1 / prob) * 0.99 if prob else self.cashout_multiplier, 2)
+        return get_return_ratio() / prob if prob else self.cashout_multiplier
 
     def handle_event(self, event, mouse_pos):
         if self.game_state == "active" and not self.show_game_over:

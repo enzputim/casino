@@ -3,6 +3,7 @@ import random
 import math
 from Game import Game
 from Tiles import KenoTile
+from CONSTANTS import payout_scale
 
 class Keno(Game):
     name = "Keno"
@@ -109,6 +110,27 @@ class Keno(Game):
                 10: {0: 0, 1: 0, 2: 0, 3: 0, 4: 3.5, 5: 8, 6: 13, 7: 45, 8: 700, 9: 10000, 10: 100000}
             }
         }
+        self.calibrate_payout_tables()
+
+    def calibrate_payout_tables(self):
+        total_numbers = self.grid_rows * self.grid_cols
+        draw_count = 10
+        total_outcomes = math.comb(total_numbers, draw_count)
+        for risk_tables in self.payout_tables.values():
+            for selected, payouts in risk_tables.items():
+                current_return = sum(
+                    math.comb(selected, matches)
+                    * math.comb(total_numbers - selected, draw_count - matches)
+                    / total_outcomes
+                    * payouts.get(matches, 0.0)
+                    for matches in range(max(0, selected - (total_numbers - draw_count)),
+                                         min(selected, draw_count) + 1)
+                )
+                scale = payout_scale(current_return)
+                risk_tables[selected] = {
+                    matches: multiplier * scale
+                    for matches, multiplier in payouts.items()
+                }
 
     def configure_ui(self):
         """Configure UI components using UIManager."""

@@ -3,6 +3,7 @@ import pymunk
 import random
 import math
 from Game import Game
+from CONSTANTS import payout_scale
 
 class Plinko(Game):
     name = "Plinko"
@@ -30,19 +31,18 @@ class Plinko(Game):
         self.risk_level = "High"
         self.balls = []
         self.slot_animations = []
+        self._board_background = None
+        self._board_cache_key = None
+        self._board_slots = []
         self.max_balls = 300
         self.num_balls_to_drop = 1
+        self.ball_fall_rate = 6
 
-        # Variables that control the spread of the balls
+        # Ball and peg sizing
         self.ball_size_multi = 0.49
         self.peg_size_multi = 0.65
-        self.ball_elasticity = 0.55
-        self.x_damping_factor = 0.95
-        self.center_bias_factor = 0.23
-        self.y_damping_factor = 1
 
         self.space = pymunk.Space()
-        self.space.gravity = (0, 1100)
         self.pegs = []
         self.slots = []
         self.timer = 0
@@ -86,28 +86,36 @@ class Plinko(Game):
             },
             14: {
                 "High": [420, 56, 18, 5, 1.9, 0.3, 0.2, 0.2, 0.2, 0.3, 1.9, 5, 18, 56, 420],
-                "Medium": [58, 15, 7, 4, 1.9, 1, 0.2, 0.2, 0.5, 1, 1.9, 4, 7, 15, 58],
+                "Medium": [58, 15, 7, 4, 1.9, 1, 0.5, 0.2, 0.5, 1, 1.9, 4, 7, 15, 58],
                 "Low": [7.1, 4, 1.9, 1.4, 1.3, 1.1, 1, 0.5, 1, 1.1, 1.3, 1.4, 1.9, 4, 7.1]
             },
             15: {
                 "High": [620, 83, 27, 8, 3, 0.5, 0.2, 0.2, 0.2, 0.2, 0.5, 3, 8, 27, 83, 620],
                 "Medium": [88, 18, 11, 5, 3, 1.3, 0.5, 0.3, 0.3, 0.5, 1.3, 3, 5, 11, 18, 88],
-                "Low": [15, 8, 3, 2, 1.5, 1.1, 1, 0.5, 0.5, 1, 1.1, 1.5, 2, 3, 8, 15]
+                "Low": [15, 8, 3, 2, 1.5, 1.1, 1, 0.7, 0.7, 1, 1.1, 1.5, 2, 3, 8, 15]
             },
             16: {
                 "High": [1000, 130, 26, 9, 4, 2, 0.2, 0.2, 0.2, 0.2, 0.2, 2, 4, 9, 26, 130, 1000],
-                "Medium": [110, 41, 10, 5, 3, 1.5, 1, 0.3, 0.3, 0.5, 1, 1.5, 3, 5, 10, 41, 110],
+                "Medium": [110, 41, 10, 5, 3, 1.5, 1, 0.5, 0.3, 0.5, 1, 1.5, 3, 5, 10, 41, 110],
                 "Low": [16, 9, 2, 1.4, 1.4, 1.2, 1.1, 1, 0.5, 1, 1.1, 1.2, 1.4, 1.4, 2, 9, 16]
             }
         }
+
+        for rows, risk_tables in self.multipliers.items():
+            for risk, multipliers in risk_tables.items():
+                current_return = sum(
+                    math.comb(rows, slot) / (2 ** rows) * multiplier
+                    for slot, multiplier in enumerate(multipliers)
+                )
+                scale = payout_scale(current_return)
+                self.multipliers[rows][risk] = [
+                    multiplier * scale for multiplier in multipliers
+                ]
 
         self.setup_board()
         if self.icon is None:
             self.icon = self.create_icon()
         self.configure_ui()
-
-        # Add collision handler for center bias
-        self.setup_collision_handlers()
 
     def configure_ui(self):
         """Configure UI components using UIManager."""
@@ -197,6 +205,7 @@ class Plinko(Game):
 
     def setup_board(self):
         """Set up the Plinko board by cropping the 16-row layout to the desired number of rows."""
+        self._board_cache_key = None
         self.space.remove(*self.space.bodies, *self.space.shapes)
         self.pegs = []
         self.slots = []
@@ -271,22 +280,11 @@ class Plinko(Game):
                 self.slots.append((x, y))
 
         # Prevent ball-ball collisions
-        handler = self.space.add_collision_handler(3, 3)
-        handler.begin = lambda arbiter, space, data: False
-
-    def setup_collision_handlers(self):
-        """Set up collision handler for ball-peg collisions to apply center bias."""
-        def post_solve_ball_peg(arbiter, space, data):
-            ball_shape = arbiter.shapes[0] if arbiter.shapes[0].collision_type == 3 else arbiter.shapes[1]
-            ball_body = ball_shape.body
-            vx = ball_body.velocity.x
-            vy = ball_body.velocity.y
-            bias_strength = self.center_bias_factor * random.uniform(0.8, 1.1)
-            ball_body.velocity = (vx - bias_strength * vx, vy)
-            return True
-
-        handler = self.space.add_collision_handler(1, 3)
-        handler.post_solve = post_solve_ball_peg
+        self.space.on_collision(
+            3,
+            3,
+            begin=lambda _arbiter, _space, _data: False
+        )
 
     def drop_ball(self):
         """Drop multiple balls based on slider value, respecting max ball limit."""
@@ -311,23 +309,68 @@ class Plinko(Game):
 
         top_pegs = [peg for peg in self.pegs if abs(peg[1] - (self.board_offset_y + self.peg_spacing)) < 1e-6]
         top_pegs.sort(key=lambda p: p[0])
-        left_peg, middle_peg, right_peg = top_pegs
+        middle_peg = top_pegs[1]
 
         for _ in range(balls_to_drop):
-            offset_x = random.uniform(-7, 7)
-            x = middle_peg[0] + offset_x
+            x = middle_peg[0] + random.uniform(-5, 5)
             y = middle_peg[1] - self.peg_radius - self.ball_radius - self.peg_spacing / 2
 
-            mass = 1
-            moment = pymunk.moment_for_circle(mass, 0, self.ball_radius)
-            body = pymunk.Body(mass, moment)
-            body.position = (x, y)
-            shape = pymunk.Circle(body, self.ball_radius)
-            shape.elasticity = self.ball_elasticity
-            shape.collision_type = 3
-            self.space.add(body, shape)
+            directions = [random.choice((-1, 1)) for _ in range(self.rows)]
+            target_slot = sum(direction == 1 for direction in directions)
+            peg_contact_offset = self.peg_radius + self.ball_radius
+            contact_y = self.board_offset_y + self.peg_spacing - peg_contact_offset
+            route = [(
+                x,
+                y,
+                middle_peg[0],
+                contact_y,
+                0,
+                random.uniform(-0.04, 0.04) * self.peg_spacing,
+                math.hypot(middle_peg[0] - x, contact_y - y)
+            )]
+            route_x = middle_peg[0]
+            route_y = contact_y
+            for row, direction in enumerate(directions):
+                route_x += direction * self.peg_spacing / 2
+                if row == self.rows - 1:
+                    route_x = self.slots[0][0] + (target_slot + 0.5) * (
+                        self.slot_width / self.slots_size_multi
+                    )
+                    next_y = (
+                        self.board_offset_y + self.rows * self.peg_spacing
+                        + self.peg_spacing / 2 - self.ball_radius
+                    )
+                else:
+                    next_y = (
+                        self.board_offset_y + (row + 2) * self.peg_spacing
+                        - peg_contact_offset
+                    )
+                vertical_distance = next_y - route_y
+                bounce_height = vertical_distance * random.uniform(0.55, 0.75)
+                curve = direction * self.peg_spacing * random.uniform(0.03, 0.07)
+                segment_length = math.hypot(route_x - x, next_y - route_y)
+                route.append((
+                    x,
+                    route_y,
+                    route_x,
+                    next_y,
+                    bounce_height,
+                    curve,
+                    segment_length
+                ))
+                x = route_x
+                route_y = next_y
+            path_length = sum(segment[6] for segment in route)
+
             self.balls.append({
-                "body": body,
+                "position": route[0][:2],
+                "route": route,
+                "route_distance": 0,
+                "route_length": path_length,
+                "route_segment_index": 0,
+                "route_segment_distance": 0,
+                "fall_rate": self.ball_fall_rate * random.uniform(0.9, 1.1),
+                "target_slot": target_slot,
                 "landed": False,
                 "bet": bet_amount,
                 "multiplier": 0.0
@@ -345,22 +388,17 @@ class Plinko(Game):
 
         while self.timer >= update_rate:
             self.timer -= update_rate
-            self.space.step(update_rate)
             for ball in self.balls[:]:
                 if not ball["landed"]:
-                    velocity = ball["body"].velocity
-                    new_velocity = (velocity.x * self.x_damping_factor, velocity.y * self.y_damping_factor)
-                    ball["body"].velocity = new_velocity
+                    step_distance = self.peg_spacing * ball["fall_rate"] * update_rate
+                    ball["route_distance"] += step_distance
+                    distance = ball["route_distance"]
+                    route = ball["route"]
 
-                    ball_pos = ball["body"].position
-                    ball_y = ball_pos.y
-                    if ball_y > self.board_offset_y + self.rows * self.peg_spacing + self.peg_spacing / 2 - self.ball_radius:
-                        ball_x = ball_pos.x
-                        slot_index = min(
-                            max(0, int((ball_x - self.slots[0][0]) / (self.slot_width * (1 / self.slots_size_multi)))),
-                            self.rows
-                        )
+                    if distance >= ball["route_length"]:
+                        ball["position"] = route[-1][2:4]
                         ball["landed"] = True
+                        slot_index = ball["target_slot"]
                         ball["slot"] = slot_index
                         ball["multiplier"] = self.multipliers[self.rows][self.risk_level][slot_index]
                         winnings = ball["bet"] * ball["multiplier"]
@@ -375,9 +413,24 @@ class Plinko(Game):
                             self.win_box_active = True
                             self.win_box_timer = current_time
                             self.ui_manager.show_win_box(f"{ball['multiplier']:.1f}x", winnings)
-                        shapes = list(ball["body"].shapes)
-                        self.space.remove(ball["body"], *shapes)
                         self.balls.remove(ball)
+                    else:
+                        ball["route_segment_distance"] += step_distance
+                        segment_index = ball["route_segment_index"]
+                        while (
+                            segment_index < len(route) - 1
+                            and ball["route_segment_distance"] >= route[segment_index][6]
+                        ):
+                            ball["route_segment_distance"] -= route[segment_index][6]
+                            segment_index += 1
+                        ball["route_segment_index"] = segment_index
+                        x1, y1, x2, y2, bounce_height, curve, segment_length = route[segment_index]
+                        progress = ball["route_segment_distance"] / segment_length
+                        arc = 4 * progress * (1 - progress)
+                        ball["position"] = (
+                            x1 + (x2 - x1) * progress + curve * math.sin(progress * math.pi),
+                            y1 + (y2 - y1) * progress - bounce_height * arc
+                        )
 
         # Handle slot animations
         for anim in self.slot_animations[:]:
@@ -410,54 +463,123 @@ class Plinko(Game):
         """Draw the Plinko board, pegs, slots, and balls."""
         slot_width_multiplier = 1.2
         slot_y_offset = 10
-        surface_width = self.peg_layout_width + 2 * (self.slot_width * slot_width_multiplier + self.slot_width * 0.5)
-        surface_height = self.peg_spacing + self.rows * self.peg_spacing + self.peg_spacing / 2 + self.slot_height + slot_y_offset + self.slot_height
-        board_surface = pygame.Surface((surface_width, surface_height), pygame.SRCALPHA)
-
+        surface_width = int(round(
+            self.peg_layout_width
+            + 2 * (self.slot_width * slot_width_multiplier + self.slot_width * 0.5)
+        ))
+        surface_height = int(round(
+            self.peg_spacing + self.rows * self.peg_spacing + self.peg_spacing / 2
+            + self.slot_height + slot_y_offset + self.slot_height
+        ))
         x_offset = (surface_width - self.peg_layout_width) / 2
         y_offset = self.peg_spacing
+        multipliers = self.multipliers.get(self.rows, {}).get(self.risk_level, [])
+        cache_key = (
+            self.rows,
+            self.risk_level,
+            self.board_width,
+            self.board_height,
+            self.board_offset_x,
+            self.board_offset_y,
+            self.peg_spacing,
+            self.peg_layout_width,
+            self.slot_width,
+            self.slot_height,
+            self.peg_radius,
+            tuple(multipliers),
+        )
 
-        # Draw pegs
-        for peg in self.pegs:
-            x = peg[0] - self.board_offset_x - (self.board_width - self.peg_layout_width) / 2 + x_offset
-            y = peg[1] - self.board_offset_y + y_offset
-            pygame.draw.circle(board_surface, self.colors["white"], (x, y), self.peg_radius)
+        if self._board_cache_key != cache_key:
+            board_surface = pygame.Surface((surface_width, surface_height), pygame.SRCALPHA)
 
-        # Draw slots
-        num_slots = self.rows + 1
-        for i in range(num_slots):
-            x = self.slots[i][0] - self.board_offset_x - (self.board_width - self.peg_layout_width) / 2 + x_offset
-            y = self.slots[i][1] - self.board_offset_y + y_offset + slot_y_offset
-            width = self.slot_width * slot_width_multiplier
-            height = self.slot_height
-            scale = 1.0
-            for anim in self.slot_animations:
-                if anim["slot_index"] == i:
-                    scale = anim["scale"]
-                    break
-            scaled_width = width * scale
-            scaled_height = height * scale
-            scaled_slot_x = x + (width - scaled_width) / 2
-            scaled_slot_y = y + (height - scaled_height) / 2
-            rect = pygame.Rect(scaled_slot_x, scaled_slot_y, scaled_width, scaled_height)
-            pygame.draw.rect(board_surface, self.colors["tile_dark"], rect, border_radius=4)
-            pygame.draw.rect(board_surface, self.colors["hover"], rect, 2, border_radius=4)
-            try:
-                multiplier = self.multipliers[self.rows][self.risk_level][i]
-            except (KeyError, IndexError):
-                multiplier = 0.0
+            for peg in self.pegs:
+                x = peg[0] - self.board_offset_x - (self.board_width - self.peg_layout_width) / 2 + x_offset
+                y = peg[1] - self.board_offset_y + y_offset
+                pygame.draw.circle(board_surface, self.colors["white"], (x, y), self.peg_radius)
+
+            self._board_slots = []
             font = pygame.font.Font(None, 18)
-            text_surf = font.render(f"{multiplier:.1f}x", True, self.colors["white"])
-            board_surface.blit(text_surf, text_surf.get_rect(center=(x + width / 2, y + height / 2)))
+            for i, slot in enumerate(self.slots):
+                x = slot[0] - self.board_offset_x - (self.board_width - self.peg_layout_width) / 2 + x_offset
+                y = slot[1] - self.board_offset_y + y_offset + slot_y_offset
+                width = self.slot_width * slot_width_multiplier
+                height = self.slot_height
+                try:
+                    multiplier = multipliers[i]
+                except IndexError:
+                    multiplier = 0.0
+                text_surf = font.render(f"{multiplier:.1f}x", True, self.colors["white"])
 
-        # Draw balls
+                rect = pygame.Rect(x, y, width, height)
+                pygame.draw.rect(board_surface, self.colors["tile_dark"], rect, border_radius=4)
+                pygame.draw.rect(board_surface, self.colors["hover"], rect, 2, border_radius=4)
+                board_surface.blit(text_surf, text_surf.get_rect(center=(x + width / 2, y + height / 2)))
+                self._board_slots.append((x, y, width, height, text_surf))
+
+            self._board_background = pygame.transform.smoothscale(
+                board_surface,
+                (int(round(self.board_width)), int(round(self.board_height)))
+            )
+            self._board_cache_key = cache_key
+
+        self.screen.blit(
+            self._board_background,
+            (int(round(self.board_offset_x)), int(round(self.board_offset_y)))
+        )
+        scale_x = self.board_width / surface_width
+        scale_y = self.board_height / surface_height
+        slot_scales = {}
+        for anim in self.slot_animations:
+            slot_scales.setdefault(anim["slot_index"], anim["scale"])
+
+        for i, (x, y, width, height, text_surf) in enumerate(self._board_slots):
+            scale = slot_scales.get(i)
+            if scale is None:
+                continue
+
+            center = (
+                self.board_offset_x + (x + width / 2) * scale_x,
+                self.board_offset_y + (y + height / 2) * scale_y
+            )
+            full_rect = pygame.Rect(
+                round(self.board_offset_x + x * scale_x),
+                round(self.board_offset_y + y * scale_y),
+                round(width * scale_x),
+                round(height * scale_y)
+            )
+            pygame.draw.rect(self.screen, self.colors["dark_bg"], full_rect)
+
+            scaled_width = width * scale * scale_x
+            scaled_height = height * scale * scale_y
+            rect = pygame.Rect(
+                round(center[0] - scaled_width / 2),
+                round(center[1] - scaled_height / 2),
+                round(scaled_width),
+                round(scaled_height)
+            )
+            pygame.draw.rect(
+                self.screen,
+                self.colors["tile_dark"],
+                rect,
+                border_radius=max(1, round(4 * min(scale_x, scale_y)))
+            )
+            pygame.draw.rect(
+                self.screen,
+                self.colors["hover"],
+                rect,
+                max(1, round(2 * min(scale_x, scale_y))),
+                border_radius=max(1, round(4 * min(scale_x, scale_y)))
+            )
+            self.screen.blit(text_surf, text_surf.get_rect(center=(round(center[0]), round(center[1]))))
+
+        radius = max(1, round(self.ball_radius * min(scale_x, scale_y)))
         for ball in self.balls:
             if not ball["landed"]:
-                ball_pos = ball["body"].position
-                x = ball_pos.x - self.board_offset_x - (self.board_width - self.peg_layout_width) / 2 + x_offset
-                y = ball_pos.y - self.board_offset_y + y_offset
-                pygame.draw.circle(board_surface, self.colors["red"], (int(x), int(y)), self.ball_radius)
-
-        # Scale and blit the board surface
-        scaled_surface = pygame.transform.smoothscale(board_surface, (self.board_width, self.board_height))
-        self.screen.blit(scaled_surface, (self.board_offset_x, self.board_offset_y))
+                ball_pos = ball["position"]
+                x = ball_pos[0] - self.board_offset_x - (self.board_width - self.peg_layout_width) / 2 + x_offset
+                y = ball_pos[1] - self.board_offset_y + y_offset
+                screen_pos = (
+                    round(self.board_offset_x + x * scale_x),
+                    round(self.board_offset_y + y * scale_y)
+                )
+                pygame.draw.circle(self.screen, self.colors["red"], screen_pos, radius)

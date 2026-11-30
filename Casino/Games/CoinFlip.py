@@ -2,6 +2,7 @@ import pygame
 import random
 import math
 from Game import Game
+from CONSTANTS import get_return_ratio
 
 
 class CoinFlip(Game):
@@ -173,7 +174,7 @@ class CoinFlip(Game):
         self.final_animation = False
 
     def multiplier_func(self, i):
-        return round((2 ** i) * 0.97, 2)
+        return (2 ** i) * get_return_ratio()
 
     def calculate_multiplier(self):
         return self.multiplier_func(self.streak)

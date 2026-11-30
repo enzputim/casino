@@ -3,6 +3,7 @@ import random
 import math
 from Game import Game
 from Particles import Particle
+from CONSTANTS import get_return_ratio
 
 class Pump(Game):
     name = "Pump"
@@ -195,7 +196,9 @@ class Pump(Game):
 
     def _calculate_multiplier(self, pumps):
         capped_pumps = min(pumps, self.max_clicks[self.difficulty])
-        return round(self.multipliers[self.difficulty][capped_pumps - 1] * 0.9795, 2) if capped_pumps > 0 else 1.0
+        if capped_pumps == 0:
+            return 1.0
+        return self.multipliers[self.difficulty][capped_pumps - 1] * get_return_ratio()
 
     def _calculate_growth_per_click(self):
         return (self.balloon_max_size - self.balloon_base_size) / self.max_clicks[self.difficulty]

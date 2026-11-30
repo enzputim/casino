@@ -18,7 +18,8 @@ class Tile:
     def update(self, dt, mouse_pos, can_interact=False):
         self.is_hovered = can_interact and self.screen_rect.collidepoint(mouse_pos)
         target_scale = self.hover_target if self.is_hovered else 1.0
-        self.hover_scale += (target_scale - self.hover_scale) * self.hover_speed * dt
+        blend = 1 - math.exp(-self.hover_speed * dt)
+        self.hover_scale += (target_scale - self.hover_scale) * blend
 
     def draw(self, surface, offset_x=0, offset_y=0):
         scaled_width = int(self.rect.width * self.hover_scale)
@@ -52,7 +53,7 @@ class Tile:
         self.is_hovered = False
 
 class GameTile(Tile):
-    def __init__(self, x, y, width, height, border_radius, colors, is_safe=True, reveal_duration=300, size_mult=0.15, hover_target=1.1):
+    def __init__(self, x, y, width, height, border_radius, colors, is_safe=True, reveal_duration=300, size_mult=0.05, hover_target=1.1):
         super().__init__(x, y, width, height, border_radius, colors, hover_target=hover_target)
         self.is_safe = is_safe
         self.is_revealed = False
@@ -60,6 +61,7 @@ class GameTile(Tile):
         self.reveal_start_time = 0
         self.reveal_duration = reveal_duration
         self.reveal_scale = 1.0
+        self.reveal_start_scale = 1.0
         self.size_multi = size_mult
         self.highlighted = False
 
@@ -67,13 +69,18 @@ class GameTile(Tile):
         if not self.is_revealing and not self.is_revealed:
             self.is_revealing = True
             self.reveal_start_time = current_time
+            self.reveal_start_scale = self.hover_scale
+            self.hover_scale = 1.0
+            self.is_hovered = False
 
     def update(self, dt, mouse_pos, current_time, can_interact=False):
 
         if self.is_revealing:
             elapsed = current_time - self.reveal_start_time
             progress = min(elapsed / self.reveal_duration, 1.0)
-            self.reveal_scale = 1.0 + self.size_multi * math.sin(progress * math.pi)
+            eased_progress = progress * progress * (3 - 2 * progress)
+            start_scale = self.reveal_start_scale + (1.0 - self.reveal_start_scale) * eased_progress
+            self.reveal_scale = start_scale + self.size_multi * math.sin(progress * math.pi)
             if progress >= 1.0:
                 self.is_revealing = False
                 self.is_revealed = True
@@ -91,7 +98,7 @@ class GameTile(Tile):
             super().update(dt, mouse_pos, can_interact)
 
     def draw(self, surface, offset_x=0, offset_y=0):
-        total_scale = self.hover_scale * (self.reveal_scale if self.is_revealing else 1.0)
+        total_scale = self.reveal_scale if self.is_revealing else self.hover_scale
         scaled_width = int(self.rect.width * total_scale)
         scaled_height = int(self.rect.height * total_scale)
         offset_x_local = self.rect.x + (self.rect.width - scaled_width) // 2
@@ -110,10 +117,11 @@ class GameTile(Tile):
     def reset_animation(self):
         super().reset_animation()
         self.reveal_scale = 1.0
+        self.reveal_start_scale = 1.0
         self.is_revealing = False
 
 class KenoTile(Tile):
-    def __init__(self, x, y, width, height, border_radius, colors, number, is_selected=False, is_drawn=False, reveal_duration=200, shrink_mult=0.2, hover_target=1.07):
+    def __init__(self, x, y, width, height, border_radius, colors, number, is_selected=False, is_drawn=False, reveal_duration=200, shrink_mult=0.05, hover_target=1.07):
         super().__init__(x, y, width, height, border_radius, colors, hover_target=hover_target)
         self.number = number
         self.is_selected = is_selected
@@ -123,6 +131,7 @@ class KenoTile(Tile):
         self.reveal_start_time = 0
         self.reveal_duration = reveal_duration
         self.reveal_scale = 1.0
+        self.reveal_start_scale = 1.0
         self.shrink_mult = shrink_mult
         self.base_alpha = 255
         self.transition_alpha = 0
@@ -137,8 +146,11 @@ class KenoTile(Tile):
         if not self.is_revealing and not self.is_revealed:
             self.is_revealing = True
             self.reveal_start_time = current_time
+            self.reveal_start_scale = self.hover_scale
+            self.hover_scale = 1.0
+            self.is_hovered = False
             if self.is_drawn:
-                self.drawn_scale = 0.9
+                self.drawn_scale = 1.0 - self.shrink_mult
                 self.drawn_alpha = 255 if self.is_selected else 60
 
     def update(self, dt, mouse_pos, current_time, can_interact=False):
@@ -146,11 +158,13 @@ class KenoTile(Tile):
         if self.is_revealing:
             elapsed = current_time - self.reveal_start_time
             progress = min(elapsed / self.reveal_duration, 1.0)
-            self.reveal_scale = 1.0 - self.shrink_mult * math.sin(progress * math.pi)
+            target_scale = self.drawn_scale if self.is_drawn else 1.0
+            eased_progress = progress * progress * (3 - 2 * progress)
+            self.reveal_scale = self.reveal_start_scale + (target_scale - self.reveal_start_scale) * eased_progress
             if progress >= 1.0:
                 self.is_revealing = False
                 self.is_revealed = True
-                self.reveal_scale = 1.0
+                self.reveal_scale = target_scale
 
         if self.is_revealed and self.is_drawn:
             self.base_color = self.colors['green'] if self.is_selected else self.colors['red']
@@ -165,7 +179,12 @@ class KenoTile(Tile):
         super().update(dt, mouse_pos, can_interact)
 
     def draw(self, surface, offset_x=0, offset_y=0):
-        total_scale = self.hover_scale * (self.reveal_scale if self.is_revealing else self.drawn_scale if self.is_drawn else 1.0)
+        if self.is_revealing:
+            total_scale = self.reveal_scale
+        elif self.is_drawn:
+            total_scale = self.drawn_scale
+        else:
+            total_scale = self.hover_scale
         scaled_width = int(self.rect.width * total_scale)
         scaled_height = int(self.rect.height * total_scale)
         offset_x_local = self.rect.x + (self.rect.width - scaled_width) // 2
@@ -184,6 +203,7 @@ class KenoTile(Tile):
     def reset_animation(self):
         super().reset_animation()
         self.reveal_scale = 1.0
+        self.reveal_start_scale = 1.0
         self.is_revealing = False
         self.drawn_scale = 1.0
         self.drawn_alpha = 255

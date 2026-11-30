@@ -200,7 +200,8 @@ class MainMenu:
                 self.cursor_timer = pygame.time.get_ticks()
                 self.input_cursor = not self.input_cursor
 
-        for btn in self.buttons.values():
+        for key, btn in self.buttons.items():
+            previous_scale = btn.scale
             if self.current_view == "menu" and btn.text != f"${self.balance:.2f}":
                 original_rect = btn.rect
                 btn.rect = original_rect.move(0, self.scroll_y)
@@ -208,6 +209,14 @@ class MainMenu:
                 btn.rect = original_rect
             else:
                 btn.update(dt, mouse_pos)
+
+            if key.startswith("game_"):
+                target_scale = 1.15 if btn.is_hovered else 1.0
+                scale_step = 3 * dt
+                if previous_scale < target_scale:
+                    btn.scale = min(previous_scale + scale_step, target_scale)
+                else:
+                    btn.scale = max(previous_scale - scale_step, target_scale)
 
     def draw(self):
         self.screen.fill(self.background_color)
@@ -237,12 +246,9 @@ class MainMenu:
                                        (0, 0, btn.rect.width + 30, btn.rect.height + 30),
                                        border_radius=15)
                         self.screen.blit(glow, (btn.rect.x - 15, btn.rect.y - 15))
-                        btn.scale = min(btn.scale + 3 * 0.016, 1.15)
                         pygame.draw.rect(self.screen, self.colors['gray'],
                                        (btn.rect.x - 2, btn.rect.y - 2, btn.rect.width + 4, btn.rect.height + 4),
                                        2, border_radius=12)
-                    else:
-                        btn.scale = max(btn.scale - 3 * 0.016, 1.0)
                     btn.draw(self.screen)
                     icon_rect = game.icon.get_rect(center=btn.rect.center)
                     self.screen.blit(game.icon, icon_rect)

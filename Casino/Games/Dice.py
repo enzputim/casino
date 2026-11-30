@@ -2,6 +2,7 @@ import pygame
 import random
 import math
 from Game import Game
+from CONSTANTS import get_return_ratio
 
 class Dice(Game):
     name = "Dice"
@@ -173,15 +174,18 @@ class Dice(Game):
             }
         )
 
+    def is_roll_win(self):
+        return self.current_roll > self.target if self.roll_over else self.current_roll < self.target
+
     def calculate_multiplier(self):
         win_chance = (100.00 - self.target) / 100.00 if self.roll_over else self.target / 100.00
         win_chance = min(99.99, max(0.0001, win_chance))
-        return round((1 / win_chance) * 0.97, 2)
+        return get_return_ratio() / win_chance
 
     def update_from_multiplier(self, value):
         if value <= 0:
             return
-        win_chance = (0.97 / value) * 100
+        win_chance = (get_return_ratio() / value) * 100
         self.target = 100.00 - win_chance if self.roll_over else win_chance
         self.target = max(0.01, min(99.99, round(self.target, 2)))
         if 'win_chance' in self.ui_manager.values:
@@ -231,7 +235,7 @@ class Dice(Game):
         self.roll_pending = True
         self.roll_start_time = pygame.time.get_ticks()
         self.previous_roll = self.current_roll
-        self.current_roll = round(random.uniform(0, 100), 2)
+        self.current_roll = random.uniform(0, 100)
         self.dice_moving = True
         self.dice_move_start = pygame.time.get_ticks()
         self.dice_start_x = self.die_x
@@ -275,7 +279,7 @@ class Dice(Game):
             elapsed = pygame.time.get_ticks() - self.roll_start_time
             if elapsed >= self.ROLL_DURATION:
                 self.roll_pending = False
-                won = (self.current_roll > self.target) if self.roll_over else (self.current_roll < self.target)
+                won = self.is_roll_win()
                 self.grow_animating = True
                 self.grow_start = pygame.time.get_ticks()
                 self.grow_scale = self.shrink_scale
@@ -299,7 +303,7 @@ class Dice(Game):
                 self.grow_scale = 1.2 - 0.2 * ((progress - 0.6) / 0.4)
             if progress >= 1.0:
                 self.grow_animating = False
-                self.game_state = "won" if (self.current_roll > self.target) == self.roll_over else "lost"
+                self.game_state = "won" if self.is_roll_win() else "lost"
                 self.grow_scale = 1.0
 
         self.ui_manager.update(dt, mouse_pos)
@@ -403,9 +407,7 @@ class Dice(Game):
             if self.roll_pending else f"{self.current_roll:.2f}")
 
         text_color = (100, 100, 100) if self.roll_pending or self.dice_moving else (
-            self.colors['green'] if (
-                (self.current_roll > self.target) if self.roll_over else (self.current_roll < self.target))
-            else self.colors['red'])
+            self.colors['green'] if self.is_roll_win() else self.colors['red'])
 
         font_size = max(16, int(24 * current_scale))
         font = pygame.font.SysFont('Arial', font_size, bold=True)

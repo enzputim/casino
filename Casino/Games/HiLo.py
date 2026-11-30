@@ -2,6 +2,7 @@ import pygame
 import random
 import math
 from Game import Game
+from CONSTANTS import get_return_ratio
 
 
 class HiLo(Game):
@@ -15,6 +16,7 @@ class HiLo(Game):
         self.current_bet = 0.0
         self.streak = 0
         self.multiplier = 1.0
+        self.probability_product = 1.0
         self.current_card = None
         self.card_deck = []
         self.card_history = []
@@ -115,10 +117,10 @@ class HiLo(Game):
 
     def calculate_multiplier(self, probability):
         """Calculate multiplier with house edge."""
-        if probability == 0:
-            return 1.0
+        if probability <= 0:
+            return 0.0
         prob = probability / 100
-        return max(1.0, round((1 / prob) * 0.99, 2))
+        return get_return_ratio() / prob
 
     def configure_ui(self):
         """Configure UI elements with button arrangement, adjusting labels for Ace/King."""
@@ -300,6 +302,7 @@ class HiLo(Game):
         self.game_state = "active"
         self.streak = 0
         self.multiplier = 1.0
+        self.probability_product = 1.0
         self.scroll_offset = 0
         self.target_scroll_offset = 0
         self.update_odds()
@@ -316,6 +319,7 @@ class HiLo(Game):
             self.current_bet = 0.0
             self.streak = 0
             self.multiplier = 1.0
+            self.probability_product = 1.0
             self.card_history.clear()
             self.scroll_offset = 0
             self.target_scroll_offset = 0
@@ -440,7 +444,8 @@ class HiLo(Game):
         self.is_animating = True
 
         if correct:
-            self.multiplier *= guess_multiplier
+            self.probability_product *= prob / 100
+            self.multiplier = get_return_ratio() / self.probability_product
             self.streak += 1
         else:
             self.wrong_pick = True
@@ -470,6 +475,7 @@ class HiLo(Game):
 
         self.streak = 0
         self.multiplier = 1.0
+        self.probability_product = 1.0
         self.current_bet = 0.0
         self.reset_deck()
         self.current_card = self.draw_card_from_deck()
@@ -577,7 +583,7 @@ class HiLo(Game):
         if 'cashout' in self.ui_manager.values:
             self.ui_manager.values['cashout'].text = f"Cashout {self.multiplier:.2f}x"
             self.ui_manager.values['cashout'].disabled = not (
-                    self.game_state == "active" and not self.is_animating and self.multiplier > 1.0)
+                    self.game_state == "active" and not self.is_animating and self.streak > 0)
 
     def draw(self):
         """Render game elements with screen shake for loss animation."""

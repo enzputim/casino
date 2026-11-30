@@ -2,6 +2,7 @@ import pygame
 import random
 import math
 from Game import Game
+from CONSTANTS import get_return_ratio
 
 class Limbo(Game):
     name = "Limbo"
@@ -131,14 +132,11 @@ class Limbo(Game):
         )
 
     def calculate_win_chance(self):
-        house_edge = 0.01
-        return round((1 - house_edge) / self.target_multiplier * 100, 2)
+        return get_return_ratio() / self.target_multiplier * 100
 
     def generate_multiplier(self):
-        house_edge = 0.01
-        rand = random.uniform(0, 1)
-        value = (1 - house_edge) / rand
-        return round(max(1, value), 2)
+        rand = (random.getrandbits(53) + 1) / (1 << 53)
+        return get_return_ratio() / rand
 
     def start_game(self):
         if (self.get_balance() < self.ui_manager.get_value('bet_amount') or
