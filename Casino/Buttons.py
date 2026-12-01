@@ -28,8 +28,15 @@ class Button(UIComponent):
         base_color = self.game.colors['disabled'] if self.disabled or not self.is_interactive else self.color
         color = tuple(min(c + 30, 255) for c in base_color) if self.is_hovered and not self.disabled and self.is_interactive else base_color
         scaled_rect = self._get_scaled_rect()
+        if self.is_hovered and not self.disabled and self.is_interactive:
+            shadow_rect = scaled_rect.move(0, 4)
+            shadow = pygame.Surface(shadow_rect.size, pygame.SRCALPHA)
+            pygame.draw.rect(shadow, (*self.game.colors['very_dark_gray'], 100),
+                             shadow.get_rect(), border_radius=10)
+            surface.blit(shadow, shadow_rect.topleft)
         pygame.draw.rect(surface, color, scaled_rect, border_radius=10)
-        pygame.draw.rect(surface, "black", scaled_rect, 2, border_radius=10)
+        border_color = tuple(min(c + 24, 255) for c in color)
+        pygame.draw.rect(surface, border_color, scaled_rect, 1, border_radius=10)
 
         text_color = (100, 100, 110) if self.disabled or not self.is_interactive else self.text_color
         text_surf = self.font.render(self.text, True, text_color)

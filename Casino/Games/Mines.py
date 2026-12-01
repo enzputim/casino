@@ -253,7 +253,7 @@ class Mines(Game):
         if won:
             self.current_win_amount = self.ui_manager.get_value('bet_amount') * self.cashout_multiplier
             self.update_balance(self.current_win_amount)
-            self.ui_manager.show_win_box(f"{self.cashout_multiplier}x", self.current_win_amount)
+            self.ui_manager.show_win_box(f"{self.cashout_multiplier:.2f}x", self.current_win_amount)
         for row in range(self.grid_size):
             for col in range(self.grid_size):
                 self.tiles[row][col].reset_animation()

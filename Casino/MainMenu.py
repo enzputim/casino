@@ -74,11 +74,11 @@ class MainMenu:
     def create_buttons(self):
         self.buttons = {}
         if self.current_view == "menu":
-            cols = 4
+            cols = 5 if self.width >= 1500 else 4
             icon_size = 180
-            margin = 60
+            margin = 46
             start_x = (self.width - (cols * icon_size + (cols - 1) * margin)) // 2
-            start_y = 200
+            start_y = 210
 
             rows = (len(self.games) + cols - 1) // cols
             content_height = rows * (icon_size + margin + 40)
@@ -228,8 +228,11 @@ class MainMenu:
         pygame.display.flip()
 
     def draw_menu(self):
-        title = self.fonts['title'].render("PyStake Games", True, self.colors['gray'])
-        #self.screen.blit(title, (self.width // 2 - title.get_width() // 2, 70))
+        pygame.draw.rect(self.screen, self.colors['sidebar'], (0, 0, self.width, 150))
+        pygame.draw.line(self.screen, self.colors['tile_light'], (0, 149), (self.width, 149), 2)
+
+        title = self.fonts['title'].render("PyStake", True, self.colors['white'])
+        self.screen.blit(title, (60, 44))
 
         scroll_area = pygame.Rect(0, 150, self.width, self.height - 150)
         self.screen.set_clip(scroll_area)
@@ -311,7 +314,7 @@ class MainMenu:
                     self.create_buttons()
                 pygame.display.flip()
             else:
-                self.update(dt, mouse_pos)
+100                self.update(dt, mouse_pos)
                 self.draw()
 
         pygame.quit()

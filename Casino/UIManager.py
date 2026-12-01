@@ -257,8 +257,26 @@ class UIManager:
             self.components['win_box'].update(dt, mouse_pos)
 
     def draw(self, surface):
-        pygame.draw.rect(surface, self.game.colors['sidebar'], (0, 0, self.game.sidebar_width, self.game.height))
-        self.game.draw_text(f"Balance: ${self.game.get_balance():.2f}", 'small', self.game.colors['white'], 20, 20)
+        sidebar = pygame.Rect(0, 0, self.game.sidebar_width, self.game.height)
+        pygame.draw.rect(surface, self.game.colors['sidebar'], sidebar)
+        pygame.draw.line(surface, self.game.colors['tile_light'],
+                         (self.game.sidebar_width - 1, 0),
+                         (self.game.sidebar_width - 1, self.game.height), 2)
+
+        balance_rect = pygame.Rect(30, 58, self.game.sidebar_width - 60, 72)
+        pygame.draw.rect(surface, self.game.colors['tile_dark'], balance_rect, border_radius=12)
+        pygame.draw.rect(surface, self.game.colors['tile_light'], balance_rect, 1, border_radius=12)
+
+        balance_label = pygame.font.SysFont('Arial', 13, bold=True).render("AVAILABLE BALANCE", True, self.game.colors['gray'])
+        balance_value = pygame.font.SysFont('Arial', 28, bold=True).render(
+            f"${self.game.get_balance():,.2f}", True, self.game.colors['white']
+        )
+        surface.blit(balance_label, (balance_rect.x + 16, balance_rect.y + 11))
+        surface.blit(balance_value, (balance_rect.x + 16, balance_rect.y + 34))
+
+        pygame.draw.line(surface, self.game.colors['tile_light'],
+                         (30, 145), (self.game.sidebar_width - 30, 145), 1)
+
         for category in ['bet_amount', 'value', 'sliders', 'bet', 'difficulty', 'custom', 'active_buttons', 'active_labels', 'text_labels']:
             for component in self.components[category]:
                 component.draw(surface)
