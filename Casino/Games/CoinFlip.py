@@ -187,7 +187,7 @@ class CoinFlip(Game):
             winnings = self.ui_manager.get_value('bet_amount') * self.multiplier
             self.current_win_amount = winnings
             self.update_balance(winnings)
-            self.ui_manager.show_win_box(f"{self.multiplier:.2f}x", self.current_win_amount)
+            self.ui_manager.show_balance_reward()
         self.streak = 0
         for box in self.multiplier_boxes:
             box["active"] = False

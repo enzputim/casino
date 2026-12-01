@@ -312,9 +312,9 @@ class MainMenu:
                     self.current_view = "menu"
                     self.current_game = None
                     self.create_buttons()
-                pygame.display.flip()
+                pygame.display.flip()       
             else:
-100                self.update(dt, mouse_pos)
+                self.update(dt, mouse_pos)
                 self.draw()
 
         pygame.quit()

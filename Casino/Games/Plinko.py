@@ -412,7 +412,7 @@ class Plinko(Game):
                         if ball["multiplier"] > 1:
                             self.win_box_active = True
                             self.win_box_timer = current_time
-                            self.ui_manager.show_win_box(f"{ball['multiplier']:.1f}x", winnings)
+                            self.ui_manager.show_balance_reward()
                         self.balls.remove(ball)
                     else:
                         ball["route_segment_distance"] += step_distance

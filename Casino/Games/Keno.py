@@ -422,7 +422,7 @@ class Keno(Game):
             self.update_balance(self.current_win_amount)
             center_x = self.grid_offset_x + (self.grid_cols * (self.tile_width + self.tile_spacing) - self.tile_spacing) // 2
             center_y = self.grid_offset_y + (self.grid_rows * (self.tile_height + self.tile_spacing) - self.tile_spacing) // 2
-            self.ui_manager.show_win_box(f"{self.multiplier:.2f}x", self.current_win_amount)
+            self.ui_manager.show_balance_reward()
         else:
             self.reset_drawn_tiles()
             self.shake_intensity = 6

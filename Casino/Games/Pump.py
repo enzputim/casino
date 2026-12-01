@@ -247,7 +247,7 @@ class Pump(Game):
         self.result_box_start_time = pygame.time.get_ticks() if won else 0
         self.is_game_ended = True
         if won:
-            self.ui_manager.show_win_box(f"{self.multiplier:.2f}x", self.current_win_amount)
+            self.ui_manager.show_balance_reward()
         if not won:
             # Start shake animation
             self.shake_active = True

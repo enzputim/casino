@@ -301,7 +301,7 @@ class DragonTower(Game):
         if won:
             self.current_win_amount = self.ui_manager.get_value('bet_amount') * self.cashout_multiplier
             self.update_balance(self.current_win_amount)
-            self.ui_manager.show_win_box(f"{self.cashout_multiplier:.2f}x", self.current_win_amount)
+            self.ui_manager.show_balance_reward()
             center_x = self.grid_offset_x + (self.tiles_per_row * (self.tile_width + self.tile_spacing) - self.tile_spacing) // 2
             center_y = self.grid_offset_y + (self.rows * (self.tile_height + self.tile_spacing) - self.tile_spacing) // 2
         else:
