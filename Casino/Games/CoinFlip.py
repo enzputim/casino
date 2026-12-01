@@ -93,6 +93,7 @@ class CoinFlip(Game):
                 ("heads", "Heads", "blue", lambda: self.flip_coin("heads")),
                 ("tails", "Tails", "orange", lambda: self.flip_coin("tails"))
             ],
+            y=250,
             button_width=150,
             behaviors={
                 "idle_visibility": "hidden",
@@ -107,6 +108,7 @@ class CoinFlip(Game):
             text="Cashout 0x",
             color_key="gold",
             width=320,
+            y=320,
             behaviors={
                 "idle_visibility": "hidden",
                 "won_visibility": "hidden",

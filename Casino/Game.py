@@ -50,6 +50,7 @@ class Game(ABC):
         pass
 
     def set_initial_delay(self):
+        self.ui_manager.sync_balance_display()
         self.initial_delay = True
 
     def run_frame(self, events, dt, mouse_pos):
