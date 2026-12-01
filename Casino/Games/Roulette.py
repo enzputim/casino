@@ -474,7 +474,7 @@ class Roulette(Game):
         self.result_timer = pygame.time.get_ticks()
         self.update_balance(self.current_win_amount)
         if self.game_state == 'won':
-            self.ui_manager.show_win_box("Profit!", self.current_win_amount -self.total_bet)
+            self.ui_manager.show_balance_reward()
 
 
     def draw(self):

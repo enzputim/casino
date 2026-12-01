@@ -1,3 +1,4 @@
+import math
 import pygame
 from Buttons import Button, ValueButton, MultiplierButton, Slider
 from UIComponents import TextLabel, WinBox
@@ -24,6 +25,15 @@ class UIManager:
         self.active_sidebar_layout = self.layout.get_active_sidebar_layout()
         self.centered_button_layout = self.layout.get_centered_button_layout(self.game.sidebar_width)
         self.pending_difficulty_buttons = []
+        self.displayed_balance = self.game.get_balance()
+        self.balance_animation_from = self.displayed_balance
+        self.balance_animation_target = self.displayed_balance
+        self.balance_animation_elapsed = 0.0
+        self.balance_animation_duration = 0.24
+        self.balance_animating = False
+        self.balance_pop_pending = False
+        self.balance_pop_timer = 0.0
+        self.balance_flash_timer = 0.0
 
     def add_bet_amount(self, initial_value=1.0, dynamic_max_func=None, behaviors=None, callback=None, dynamic_limiting=True):
         component = ValueButton(
@@ -140,9 +150,16 @@ class UIManager:
     def add_win_box(self, behaviors=None):
         self.components['win_box'] = WinBox(self.game, behaviors)
 
-    def show_win_box(self, message, amount):
-        if self.components['win_box']:
-            self.components['win_box'].show(message, amount)
+    def show_balance_reward(self):
+        target_balance = self.game.get_balance()
+        if target_balance <= self.displayed_balance:
+            return
+        if not self.balance_animating:
+            self.balance_animation_from = self.displayed_balance
+            self.balance_animation_elapsed = 0.0
+            self.balance_pop_pending = True
+        self.balance_animation_target = target_balance
+        self.balance_animating = True
 
     def stop_win_box(self):
         if self.components['win_box']:
@@ -238,6 +255,35 @@ class UIManager:
 
     def update(self, dt, mouse_pos):
         self.set_difficulty_buttons()
+        current_balance = self.game.get_balance()
+        if self.balance_animating:
+            if current_balance != self.balance_animation_target:
+                self.displayed_balance = current_balance
+                self.balance_animation_target = current_balance
+                self.balance_animating = False
+                self.balance_pop_pending = False
+            else:
+                self.balance_animation_elapsed = min(
+                    self.balance_animation_elapsed + dt, self.balance_animation_duration
+                )
+                progress = self.balance_animation_elapsed / self.balance_animation_duration
+                eased_progress = 1 - (1 - progress) ** 3
+                self.displayed_balance = self.balance_animation_from + (
+                    self.balance_animation_target - self.balance_animation_from
+                ) * eased_progress
+                if progress >= 1:
+                    self.displayed_balance = self.balance_animation_target
+                    self.balance_animating = False
+                    if self.balance_pop_pending:
+                        self.balance_pop_timer = 0.16
+                        self.balance_flash_timer = 0.42
+                        self.balance_pop_pending = False
+        else:
+            self.displayed_balance = current_balance
+
+        self.balance_pop_timer = max(0.0, self.balance_pop_timer - dt)
+        self.balance_flash_timer = max(0.0, self.balance_flash_timer - dt)
+
         # Check if balance is sufficient for total bet
         bet_button = self.values.get('bet')
         if bet_button and hasattr(self.game, 'get_balance'):
@@ -252,18 +298,50 @@ class UIManager:
                 if hasattr(component, 'dynamic_visibility'):
                     component.is_visible = component.dynamic_visibility
                 component.update(dt, mouse_pos)
-        if self.components['win_box']:
-            self.components['win_box'].update_behavior(self.game.game_state)
-            self.components['win_box'].update(dt, mouse_pos)
 
     def draw(self, surface):
-        pygame.draw.rect(surface, self.game.colors['sidebar'], (0, 0, self.game.sidebar_width, self.game.height))
-        self.game.draw_text(f"Balance: ${self.game.get_balance():.2f}", 'small', self.game.colors['white'], 20, 20)
+        sidebar = pygame.Rect(0, 0, self.game.sidebar_width, self.game.height)
+        pygame.draw.rect(surface, self.game.colors['sidebar'], sidebar)
+        pygame.draw.line(surface, self.game.colors['tile_light'],
+                         (self.game.sidebar_width - 1, 0),
+                         (self.game.sidebar_width - 1, self.game.height), 2)
+
+        balance_rect = pygame.Rect(30, 58, self.game.sidebar_width - 60, 72)
+        pygame.draw.rect(surface, self.game.colors['tile_dark'], balance_rect, border_radius=12)
+        reward_active = self.balance_animating or self.balance_flash_timer > 0
+        if reward_active:
+            tint = pygame.Surface(balance_rect.size, pygame.SRCALPHA)
+            tint_alpha = 38 if self.balance_animating else int(38 * self.balance_flash_timer / 0.42)
+            pygame.draw.rect(
+                tint, (*self.game.colors['green'], tint_alpha), tint.get_rect(), border_radius=12
+            )
+            surface.blit(tint, balance_rect.topleft)
+        border_color = self.game.colors['green'] if reward_active else self.game.colors['tile_light']
+        pygame.draw.rect(surface, border_color, balance_rect, 1, border_radius=12)
+
+        balance_label = pygame.font.SysFont('Arial', 13, bold=True).render("AVAILABLE BALANCE", True, self.game.colors['gray'])
+        value_color = self.game.colors['neon_green'] if reward_active else self.game.colors['white']
+        balance_value = pygame.font.SysFont('Arial', 28, bold=True).render(
+            f"${self.displayed_balance:,.2f}", True, value_color
+        )
+        if self.balance_pop_timer > 0:
+            pop_progress = 1 - self.balance_pop_timer / 0.16
+            pop_scale = 1 + 0.07 * math.sin(math.pi * pop_progress)
+            balance_value = pygame.transform.scale(
+                balance_value,
+                (int(balance_value.get_width() * pop_scale),
+                 int(balance_value.get_height() * pop_scale))
+            )
+        surface.blit(balance_label, (balance_rect.x + 16, balance_rect.y + 11))
+        value_rect = balance_value.get_rect(midleft=(balance_rect.x + 16, balance_rect.y + 50))
+        surface.blit(balance_value, value_rect)
+
+        pygame.draw.line(surface, self.game.colors['tile_light'],
+                         (30, 145), (self.game.sidebar_width - 30, 145), 1)
+
         for category in ['bet_amount', 'value', 'sliders', 'bet', 'difficulty', 'custom', 'active_buttons', 'active_labels', 'text_labels']:
             for component in self.components[category]:
                 component.draw(surface)
-        if self.components['win_box']:
-            self.components['win_box'].draw(surface)
 
     def handle_event(self, event, mouse_pos):
         handled = False

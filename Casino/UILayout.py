@@ -7,10 +7,10 @@ class UILayout:
         self.screen_width = game.width
         self.screen_height = game.height
         self.spacing = 48
-        self.default_y_offset = 160
-        self.active_y_offset = 110
+        self.default_y_offset = 200
+        self.active_y_offset = 165
         self.button_row_y_offset = 230  # Persistent y-offset for active button rows
-        self.idle_button_row_y_offset = 160  # Persistent y-offset for idle button rows
+        self.idle_button_row_y_offset = 200  # Persistent y-offset for idle button rows
 
     def get_sidebar_layout(self):
         return {
@@ -92,6 +92,6 @@ class UILayout:
         elif layout['region'] == 'button_row':
             self.button_row_y_offset = 230
         elif layout['region'] == 'idle_button_row':
-            self.idle_button_row_y_offset = 160
+            self.idle_button_row_y_offset = 200
         elif layout['region'] == 'centered_button':
             layout['y_offset'] = 290

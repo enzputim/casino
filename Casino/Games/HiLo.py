@@ -471,7 +471,7 @@ class HiLo(Game):
             winnings = self.current_bet * self.multiplier
             self.current_win_amount = winnings
             self.update_balance(winnings)
-            self.ui_manager.show_win_box(f"{self.multiplier:.2f}x", self.current_win_amount)
+            self.ui_manager.show_balance_reward()
 
         self.streak = 0
         self.multiplier = 1.0

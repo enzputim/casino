@@ -123,43 +123,54 @@ class WinBox(UIComponent):
 
     def draw(self, surface):
         if self.win_box_alpha > 0 and self.win_box_scale > 0:
-            box_width, box_height = 200, 160
+            box_width, box_height = 340, 190
             scaled_width = int(box_width * self.win_box_scale)
             scaled_height = int(box_height * self.win_box_scale)
             box_surface = pygame.Surface((box_width, box_height), pygame.SRCALPHA)
             pygame.draw.rect(box_surface, (*self.game.colors['tile_dark'], int(self.win_box_alpha)),
-                           (0, 0, box_width, box_height), border_radius=10)
-            border_color = tuple(min(255, c + 40) for c in self.game.colors['green'])
+                           (0, 0, box_width, box_height), border_radius=18)
+            border_color = tuple(min(255, c + 25) for c in self.game.colors['green'])
             pygame.draw.rect(box_surface, (*border_color, int(self.win_box_alpha)),
-                           (0, 0, box_width, box_height), 3, border_radius=10)
-            line_y = box_height / 2 + 10
-            padding_x = box_width * 0.3
+                           (0, 0, box_width, box_height), 2, border_radius=18)
+            pygame.draw.rect(box_surface, (*self.game.colors['green'], int(self.win_box_alpha)),
+                           (24, 0, box_width - 48, 4), border_radius=2)
+            line_y = 112
+            padding_x = 28
             pygame.draw.line(box_surface, (*self.game.colors["tile_light"], int(self.win_box_alpha)),
-                           (padding_x, line_y), (box_width - padding_x, line_y), 3)
+                           (padding_x, line_y), (box_width - padding_x, line_y), 1)
             scaled_surface = pygame.transform.scale(box_surface, (scaled_width, scaled_height))
             surface.blit(scaled_surface, (self.center_x - scaled_surface.get_width() // 2,
                                        self.center_y - scaled_surface.get_height() // 2))
-            # Draw text if text_scale is positive and not fading out
             if not self.ending or self.elapsed > self.reset_delay:
                 if self.text_scale > 0:
-                    pulse_color = tuple(min(255, max(0, c + 10 * math.sin(self.pulse_timer * 2)))
-                                     for c in self.game.colors['green'])
-                    # Render and scale message text
-                    message_surface = self.game.fonts['large'].render(self.current_message, True, pulse_color)
-                    scaled_message_width = int(message_surface.get_width() * self.text_scale)
-                    scaled_message_height = int(message_surface.get_height() * self.text_scale)
-                    scaled_message = pygame.transform.scale(message_surface,
-                                                         (scaled_message_width, scaled_message_height))
+                    header = self.game.fonts['very_small'].render(
+                        "ROUND RESULT", True, self.game.colors['gray']
+                    )
+                    header.set_alpha(int(self.win_box_alpha))
+                    surface.blit(header, header.get_rect(center=(self.center_x, self.center_y - 72)))
+
+                    pulse_color = tuple(
+                        int(min(255, max(0, c + 10 * math.sin(self.pulse_timer * 2))))
+                        for c in self.game.colors['green']
+                    )
+                    message_surface = self.game.fonts['medium'].render(self.current_message, True, pulse_color)
+                    scaled_message = pygame.transform.scale(
+                        message_surface,
+                        (max(1, int(message_surface.get_width() * self.text_scale)),
+                         max(1, int(message_surface.get_height() * self.text_scale)))
+                    )
+                    scaled_message.set_alpha(int(self.win_box_alpha))
                     surface.blit(scaled_message,
-                               (self.center_x - scaled_message.get_width() // 2,
-                                self.center_y - 20 - scaled_message.get_height() // 2))
-                    # Render and scale amount text
-                    amount_surface = self.game.fonts['small'].render(f"+${self.current_amount:.2f}",
-                                                                  True, self.game.colors['green'])
-                    scaled_amount_width = int(amount_surface.get_width() * self.text_scale)
-                    scaled_amount_height = int(amount_surface.get_height() * self.text_scale)
-                    scaled_amount = pygame.transform.scale(amount_surface,
-                                                        (scaled_amount_width, scaled_amount_height))
+                                 scaled_message.get_rect(center=(self.center_x, self.center_y - 25)))
+
+                    amount_surface = self.game.fonts['small'].render(
+                        f"+${self.current_amount:,.2f}", True, self.game.colors['white']
+                    )
+                    scaled_amount = pygame.transform.scale(
+                        amount_surface,
+                        (max(1, int(amount_surface.get_width() * self.text_scale)),
+                         max(1, int(amount_surface.get_height() * self.text_scale)))
+                    )
+                    scaled_amount.set_alpha(int(self.win_box_alpha))
                     surface.blit(scaled_amount,
-                               (self.center_x - scaled_amount.get_width() // 2,
-                                self.center_y + 35 - scaled_amount.get_height() // 2))
+                                 scaled_amount.get_rect(center=(self.center_x, self.center_y + 52)))
