@@ -11,9 +11,9 @@ The balance is simulated in memory for gameplay; it is not connected to payments
 
 Python 3.15.2 has been tested on Windows. The `pygame-ce` package provides the `pygame` import used by the game.
 
-## Setup and run
+## Setup
 
-Run these commands from the repository root.
+Create a virtual environment and install the dependencies from the repository root.
 
 ### Windows (PowerShell)
 
@@ -21,7 +21,6 @@ Run these commands from the repository root.
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe Casino\MainMenu.py
 ```
 
 ### macOS or Linux
@@ -30,7 +29,22 @@ py -m venv .venv
 python3 -m venv .venv
 ./.venv/bin/python -m pip install --upgrade pip
 ./.venv/bin/python -m pip install -r requirements.txt
-./.venv/bin/python Casino/MainMenu.py
+```
+
+## Run
+
+Start the game from the repository root:
+
+### Windows (PowerShell)
+
+```powershell
+.\.venv\Scripts\python.exe MainMenu.py
+```
+
+### macOS or Linux
+
+```sh
+./.venv/bin/python MainMenu.py
 ```
 
 ## How to play

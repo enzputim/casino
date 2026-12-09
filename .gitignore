@@ -5,6 +5,7 @@ __pycache__/
 
 # Virtual environments
 .venv/
+.venv-*/
 venv/
 env/
 ENV/
@@ -28,6 +29,7 @@ dist/
 *.egg-info/
 
 # Editor and operating-system files
+.vscode/
 .idea/
 .DS_Store
 Thumbs.db
