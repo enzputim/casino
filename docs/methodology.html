@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Methodology - PyStake BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .chart-container { position: relative; height: 300px; width: 100%; }
+        .kpi-card { transition: transform 0.2s; }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .sidebar-link { transition: all 0.2s; }
+        .sidebar-link:hover { background: rgba(60, 180, 120, 0.1); }
+        .sidebar-link.active { background: rgba(60, 180, 120, 0.2); border-left: 3px solid #3CB478; }
+        .heatmap-cell { transition: background 0.2s; }
+        .heatmap-cell:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-900 border-r border-slate-800 flex flex-col z-10">
+            <div class="p-6 border-b border-slate-800">
+                <h1 class="text-xl font-bold text-emerald-400 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    PyStake BI
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">Business Intelligence Dashboard</p>
+            </div>
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <a href="index.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Executive Dashboard
+                </a>
+                <a href="unit-economics.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Unit Economics
+                </a>
+                <a href="player-segments.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    Player Segments
+                </a>
+                <a href="retention.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Retention & Cohorts
+                </a>
+                <a href="monte-carlo.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    Monte Carlo Validation
+                </a>
+                <a href="methodology.html" class="sidebar-link active flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Methodology
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <a href="https://github.com/enzputim/casino" target="_blank" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    View Source
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 min-h-screen">
+            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-sm border-b border-slate-800 z-20">
+                <div class="px-6 py-4 flex items-center justify-between">
+                    <h2 class="text-2xl font-bold text-white">Methodology</h2>
+                    <div class="flex items-center gap-4 text-sm text-slate-400">
+                        <span>Last updated: <span id="last-updated">2026-12-14T20:54:37.372873Z</span></span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-6 md:p-8 lg:p-10">
+                
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Metric Definitions</h2>
+    <div class="space-y-4">
+        
+        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
+            <h3 class="font-semibold text-emerald-300 mb-1">House Edge</h3>
+            <p class="text-slate-300 text-sm">1 - (Total Payouts / Total Bets) = Total Losses / Total Bets</p>
+        </div>
+        
+        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
+            <h3 class="font-semibold text-emerald-300 mb-1">Hold Percentage</h3>
+            <p class="text-slate-300 text-sm">Same as house edge; the percentage of wagered money the house keeps</p>
+        </div>
+        
+        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
+            <h3 class="font-semibold text-emerald-300 mb-1">Arpu</h3>
+            <p class="text-slate-300 text-sm">Average Revenue Per User = Total Revenue / Total Players</p>
+        </div>
+        
+        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
+            <h3 class="font-semibold text-emerald-300 mb-1">Arppu</h3>
+            <p class="text-slate-300 text-sm">Average Revenue Per Paying User = Total Revenue / Players Who Bet</p>
+        </div>
+        
+        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
+            <h3 class="font-semibold text-emerald-300 mb-1">Ltv</h3>
+            <p class="text-slate-300 text-sm">Lifetime Value = Avg Weekly Revenue / Weekly Churn Rate * 52 (annualized)</p>
+        </div>
+        
+        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
+            <h3 class="font-semibold text-emerald-300 mb-1">Rfm</h3>
+            <p class="text-slate-300 text-sm">Recency (days since last session), Frequency (sessions), Monetary (net revenue)</p>
+        </div>
+        
+        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
+            <h3 class="font-semibold text-emerald-300 mb-1">Pareto</h3>
+            <p class="text-slate-300 text-sm">Top 20% of players by revenue share</p>
+        </div>
+        
+        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
+            <h3 class="font-semibold text-emerald-300 mb-1">Cohort Retention</h3>
+            <p class="text-slate-300 text-sm">% of cohort returning in Week N after signup</p>
+        </div>
+        
+        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
+            <h3 class="font-semibold text-emerald-300 mb-1">Churn Risk</h3>
+            <p class="text-slate-300 text-sm">Weighted score: 40% recency, 20% frequency, 20% revenue, 20% engagement</p>
+        </div>
+        
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Key Assumptions</h2>
+    <div class="space-y-3">
+        
+        <div class="flex gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <svg class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            <p>Simulated balance only — no real money</p>
+        </div>
+        
+        <div class="flex gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <svg class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            <p>Player ID persists across sessions (UUID stored locally)</p>
+        </div>
+        
+        <div class="flex gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <svg class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            <p>House edge theoretical = 1% (RETURN = 99% in CONSTANTS.py)</p>
+        </div>
+        
+        <div class="flex gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <svg class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            <p>Churn rates by segment are estimated (Whale 5%, High Value 10%, Regular 15%, Minnow 20%)</p>
+        </div>
+        
+        <div class="flex gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <svg class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            <p>Sessions defined by MainMenu deposit → game play → return to menu</p>
+        </div>
+        
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Data Pipeline</h2>
+    <div class="space-y-4">
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-400 font-bold text-lg">1</span>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Event Emission</h3>
+                <p class="text-slate-400 text-sm">Games decorated with <code>@track_business_events</code> emit SessionStart, Bet, Win, Loss, SessionEnd events to SQLite.</p>
+            </div>
+        </div>
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-400 font-bold text-lg">2</span>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Storage</h3>
+                <p class="text-slate-400 text-sm">SQLite with WAL mode. Tables: <code>events</code>, <code>sessions</code>, <code>players</code>. Indexed on (game, timestamp), (player, session).</p>
+            </div>
+        </div>
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-400 font-bold text-lg">3</span>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Aggregation</h3>
+                <p class="text-slate-400 text-sm">Pandas reads from SQL, computes metrics: house edge, ARPU, LTV, retention, segmentation. All functions return DataFrames.</p>
+            </div>
+        </div>
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-400 font-bold text-lg">4</span>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Segmentation</h3>
+                <p class="text-slate-400 text-sm">RFM scoring (quintiles), Pareto (top 20%), whale/minnow by revenue percentiles, churn risk (weighted factors).</p>
+            </div>
+        </div>
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-400 font-bold text-lg">5</span>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Reporting</h3>
+                <p class="text-slate-400 text-sm">Jinja2 templates + Chart.js (CDN) → static HTML in <code>docs/</code>. Zero build step. Deployed to GitHub Pages.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">House Edge Calculation</h2>
+    <div class="prose prose-invert max-w-none text-slate-300 space-y-3">
+        <p>The theoretical house edge is defined in <code>CONSTANTS.py</code>:</p>
+        <pre class="bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code>RETURN = 99.0  # 99% return to player
+
+def get_return_ratio():
+    return RETURN / 100.0  # 0.99
+
+def payout_scale(current_return):
+    return get_return_ratio() / current_return</code></pre>
+        <p>For each bet, the game calculates its <code>current_return</code> (win probability × payout multiplier). The <code>payout_scale</code> adjusts the payout so the long-term RTP = 99%.</p>
+        <p><strong>Actual house edge</strong> from events:</p>
+        <pre class="bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code>house_edge = 1 - (total_payouts / total_bets)
+       = total_losses / total_bets</code></pre>
+        <p>This is calculated per game and overall. The theoretical edge (1%) is the target; actual edge converges to it over large samples.</p>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Segmentation Logic</h2>
+    <div class="space-y-4">
+        <div class="p-4 bg-slate-800/50 rounded-lg">
+            <h3 class="font-semibold text-white mb-2">RFM (Recency, Frequency, Monetary)</h3>
+            <ul class="text-slate-300 text-sm space-y-1 list-disc list-inside">
+                <li><strong>Recency:</strong> Days since last session. Lower = better. Scored 1-5 via quintiles (5 = most recent).</li>
+                <li><strong>Frequency:</strong> Total sessions. Higher = better. Scored 1-5 via quintiles (capped at 95th percentile).</li>
+                <li><strong>Monetary:</strong> Net revenue (house wins). Higher = better. Scored 1-5 via quintiles (capped at 95th percentile).</li>
+                <li><strong>Segments:</strong> Champions (555), Loyal (333+), New (high R, low F), At Risk (low R, high F/M), Lost (111), etc.</li>
+            </ul>
+        </div>
+        <div class="p-4 bg-slate-800/50 rounded-lg">
+            <h3 class="font-semibold text-white mb-2">Whale / Minnow (Pareto-based)</h3>
+            <ul class="text-slate-300 text-sm space-y-1 list-disc list-inside">
+                <li><strong>Whale:</strong> Top 5% by lifetime revenue</li>
+                <li><strong>High Value:</strong> 80th-95th percentile</li>
+                <li><strong>Regular:</strong> 20th-80th percentile</li>
+                <li><strong>Minnow:</strong> Bottom 20%</li>
+            </ul>
+        </div>
+        <div class="p-4 bg-slate-800/50 rounded-lg">
+            <h3 class="font-semibold text-white mb-2">Churn Risk Score</h3>
+            <ul class="text-slate-300 text-sm space-y-1 list-disc list-inside">
+                <li><strong>Recency (40%):</strong> Days since last session / 60 (capped at 1)</li>
+                <li><strong>Frequency (20%):</strong> 1 - (actual sessions / expected sessions)</li>
+                <li><strong>Revenue (20%):</strong> 1 - (revenue per session / benchmark)</li>
+                <li><strong>Engagement (20%):</strong> 1 - (avg session duration / 30 min)</li>
+                <li><strong>Levels:</strong> Critical (≥70), High (50-69), Medium (30-49), Low (15-29), Minimal (<15)</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Cohort Retention</h2>
+    <div class="prose prose-invert max-w-none text-slate-300 space-y-2">
+        <p><strong>Cohort definition:</strong> Week of first session (Monday-Sunday).</p>
+        <p><strong>Retention metric:</strong> % of cohort players with ≥1 session in Week N.</p>
+        <p><strong>Week 0</strong> = signup week (always 100%). <strong>Week 1</strong> = first full week after signup.</p>
+        <p>Cohort revenue matrix shows cumulative LTV buildup per cohort over time.</p>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+    <h2 class="text-xl font-bold text-white mb-4">LTV Estimation</h2>
+    <div class="prose prose-invert max-w-none text-slate-300 space-y-2">
+        <p><strong>Formula:</strong> LTV = (Avg Weekly Revenue) / (Weekly Churn Rate) × 52</p>
+        <p>Weekly churn rates by segment (estimated from industry benchmarks):</p>
+        <ul class="list-disc list-inside space-y-1">
+            <li>Whale: 5% weekly churn</li>
+            <li>High Value: 10% weekly churn</li>
+            <li>Regular: 15% weekly churn</li>
+            <li>Minnow: 20% weekly churn</li>
+        </ul>
+        <p>This is a simplified model. Real LTV would use survival analysis or BG/NBD models.</p>
+    </div>
+</div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Format numbers
+        function formatNumber(num, decimals = 0) {
+            if (num === null || num === undefined) return '—';
+            if (num >= 1e9) return (num / 1e9).toFixed(decimals) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(decimals) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(decimals) + 'K';
+            return num.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        }
+
+        function formatCurrency(num, decimals = 2) {
+            return '$' + formatNumber(num, decimals);
+        }
+
+        function formatPercent(num, decimals = 1) {
+            return num.toFixed(decimals) + '%';
+        }
+
+        // Initialize charts from embedded data
+        document.addEventListener('DOMContentLoaded', function() {
+            
+        });
+    </script>
+    
+</body>
+</html>

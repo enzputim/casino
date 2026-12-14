@@ -5,6 +5,8 @@ from Buttons import Button
 from Game import Game
 import math
 from CONSTANTS import colors
+from analytics.tracker import track_balance_change, track_session_start, track_session_end, set_game_context, clear_game_context, get_or_create_tracker
+import uuid
 
 class MainMenu:
     def __init__(self):
@@ -20,6 +22,8 @@ class MainMenu:
         self.current_view = "initial_deposit"
         self.current_game = None
         self.games = []
+        self.player_id = f"player_{str(uuid.uuid4())[:8]}"
+        self._tracker = get_or_create_tracker(self.player_id)
         self.load_games()
 
         # Scroll State
@@ -67,6 +71,9 @@ class MainMenu:
         return self.balance
 
     def update_balance(self, amount):
+        # Track business events
+        track_balance_change(amount, self.player_id)
+        
         self.balance = max(0, round(self.balance + amount, 2))
         if 'balance' in self.buttons:
             self.buttons['balance'].text = f"${self.balance:.2f}"
@@ -129,14 +136,22 @@ class MainMenu:
         self.current_game = self.games[game_idx]
         self.current_game.set_initial_delay()
         self.current_view = "game"
+        
+        # Track session start and game context
+        if not self._tracker.session_started:
+            track_session_start(self.balance, self.player_id)
+        set_game_context(self.current_game.name)
+        
         self.create_buttons()
 
     def handle_events(self, events, mouse_pos):
         for event in events:
             if event.type == pygame.QUIT:
+                track_session_end(self.player_id)
                 return False
             elif event.type == pygame.KEYDOWN and self.current_view == "menu":
                 if event.key == pygame.K_ESCAPE:
+                    track_session_end(self.player_id)
                     return False
             elif event.type == pygame.KEYDOWN and self.input_active:
                 self.handle_input(event)
@@ -310,6 +325,8 @@ class MainMenu:
             if self.current_view == "game" and self.current_game:
                 if not self.current_game.run_frame(events, dt, mouse_pos):
                     self.current_view = "menu"
+                    # Track game end
+                    clear_game_context()
                     self.current_game = None
                     self.create_buttons()
                 pygame.display.flip()       

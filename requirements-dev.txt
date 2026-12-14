@@ -1,0 +1,24 @@
+# Development dependencies for PyStake
+# Install with: pip install -r requirements-dev.txt
+
+# Testing
+pytest>=8.0,<9
+pytest-cov>=4.1,<5
+pytest-mock>=3.12,<4
+
+# Linting & Formatting
+ruff>=0.5,<1
+
+# Type Checking
+mypy>=1.10,<2
+types-requests>=2.31,<3
+
+# Analytics & Reporting
+pandas>=2.2,<3
+jinja2>=3.1,<4
+
+# Database (for migrations if needed)
+alembic>=1.13,<2
+
+# Pre-commit hooks
+pre-commit>=3.6,<4

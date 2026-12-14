@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Dashboard - PyStake BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .chart-container { position: relative; height: 300px; width: 100%; }
+        .kpi-card { transition: transform 0.2s; }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .sidebar-link { transition: all 0.2s; }
+        .sidebar-link:hover { background: rgba(60, 180, 120, 0.1); }
+        .sidebar-link.active { background: rgba(60, 180, 120, 0.2); border-left: 3px solid #3CB478; }
+        .heatmap-cell { transition: background 0.2s; }
+        .heatmap-cell:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-900 border-r border-slate-800 flex flex-col z-10">
+            <div class="p-6 border-b border-slate-800">
+                <h1 class="text-xl font-bold text-emerald-400 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    PyStake BI
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">Business Intelligence Dashboard</p>
+            </div>
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <a href="index.html" class="sidebar-link active flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Executive Dashboard
+                </a>
+                <a href="unit-economics.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Unit Economics
+                </a>
+                <a href="player-segments.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    Player Segments
+                </a>
+                <a href="retention.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Retention & Cohorts
+                </a>
+                <a href="monte-carlo.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    Monte Carlo Validation
+                </a>
+                <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Methodology
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <a href="https://github.com/enzputim/casino" target="_blank" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    View Source
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 min-h-screen">
+            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-sm border-b border-slate-800 z-20">
+                <div class="px-6 py-4 flex items-center justify-between">
+                    <h2 class="text-2xl font-bold text-white">Executive Dashboard</h2>
+                    <div class="flex items-center gap-4 text-sm text-slate-400">
+                        <span>Last updated: <span id="last-updated">2026-12-14T20:54:34.102964Z</span></span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-6 md:p-8 lg:p-10">
+                
+<!-- KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Hold %</p>
+                <p class="text-3xl font-bold text-emerald-400 mt-1">-430.31%</p>
+            </div>
+            <div class="w-12 h-12 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">ARPU</p>
+                <p class="text-3xl font-bold text-blue-400 mt-1">$-53,441.62</p>
+            </div>
+            <div class="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Whale Revenue %</p>
+                <p class="text-3xl font-bold text-amber-400 mt-1">0%</p>
+            </div>
+            <div class="w-12 h-12 bg-amber-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 30 Retention</p>
+                <p class="text-3xl font-bold text-purple-400 mt-1">92.0%</p>
+            </div>
+            <div class="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Sessions</p>
+                <p class="text-3xl font-bold text-white mt-1">404</p>
+            </div>
+            <div class="w-12 h-12 bg-slate-600/10 rounded-lg flex items-center justify-center">
+                <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">House Edge by Game</h3>
+        <div class="chart-container">
+            <canvas id="houseEdgeChart"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Revenue by Game</h3>
+        <div class="chart-container">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Game Popularity (Bet Count)</h3>
+        <div class="chart-container">
+            <canvas id="popularityChart"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Pareto: Top 20% Players → Revenue Share</h3>
+        <div class="chart-container">
+            <canvas id="paretoChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Session Metrics Table -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h3 class="text-lg font-semibold text-white mb-4">Session Metrics</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="p-4 bg-slate-800/50 rounded-lg">
+            <p class="text-xs text-slate-400 uppercase tracking-wider">Avg Duration</p>
+            <p class="text-2xl font-bold text-white">33.6 min</p>
+        </div>
+        <div class="p-4 bg-slate-800/50 rounded-lg">
+            <p class="text-xs text-slate-400 uppercase tracking-wider">Median Duration</p>
+            <p class="text-2xl font-bold text-white">33.3 min</p>
+        </div>
+        <div class="p-4 bg-slate-800/50 rounded-lg">
+            <p class="text-xs text-slate-400 uppercase tracking-wider">Avg Bets/Session</p>
+            <p class="text-2xl font-bold text-white">$1.54K</p>
+        </div>
+        <div class="p-4 bg-slate-800/50 rounded-lg">
+            <p class="text-xs text-slate-400 uppercase tracking-wider">Avg Revenue/Session</p>
+            <p class="text-2xl font-bold text-white">$-6,614.06</p>
+        </div>
+    </div>
+</div>
+
+<!-- Top Games Table -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+    <h3 class="text-lg font-semibold text-white mb-4">Top Games by Volume</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                    <th class="pb-3">Game</th>
+                    <th class="pb-3 text-right">Bets</th>
+                    <th class="pb-3 text-right">Volume</th>
+                    <th class="pb-3 text-right">Unique Players</th>
+                    <th class="pb-3 text-right">% of Bets</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+                
+                <tr class="hover:bg-slate-800/50">
+                    <td class="py-3 font-medium">Blackjack</td>
+                    <td class="py-3 text-right">1160</td>
+                    <td class="py-3 text-right">$61.40K</td>
+                    <td class="py-3 text-right">50</td>
+                    <td class="py-3 text-right">9.6%</td>
+                </tr>
+                
+                <tr class="hover:bg-slate-800/50">
+                    <td class="py-3 font-medium">Plinko</td>
+                    <td class="py-3 text-right">1151</td>
+                    <td class="py-3 text-right">$59.89K</td>
+                    <td class="py-3 text-right">49</td>
+                    <td class="py-3 text-right">9.5%</td>
+                </tr>
+                
+                <tr class="hover:bg-slate-800/50">
+                    <td class="py-3 font-medium">Mines</td>
+                    <td class="py-3 text-right">1120</td>
+                    <td class="py-3 text-right">$57.60K</td>
+                    <td class="py-3 text-right">50</td>
+                    <td class="py-3 text-right">9.2%</td>
+                </tr>
+                
+                <tr class="hover:bg-slate-800/50">
+                    <td class="py-3 font-medium">Dice</td>
+                    <td class="py-3 text-right">1119</td>
+                    <td class="py-3 text-right">$57.64K</td>
+                    <td class="py-3 text-right">49</td>
+                    <td class="py-3 text-right">9.2%</td>
+                </tr>
+                
+                <tr class="hover:bg-slate-800/50">
+                    <td class="py-3 font-medium">HiLo</td>
+                    <td class="py-3 text-right">1114</td>
+                    <td class="py-3 text-right">$55.96K</td>
+                    <td class="py-3 text-right">50</td>
+                    <td class="py-3 text-right">9.2%</td>
+                </tr>
+                
+            </tbody>
+        </table>
+    </div>
+</div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Format numbers
+        function formatNumber(num, decimals = 0) {
+            if (num === null || num === undefined) return '—';
+            if (num >= 1e9) return (num / 1e9).toFixed(decimals) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(decimals) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(decimals) + 'K';
+            return num.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        }
+
+        function formatCurrency(num, decimals = 2) {
+            return '$' + formatNumber(num, decimals);
+        }
+
+        function formatPercent(num, decimals = 1) {
+            return num.toFixed(decimals) + '%';
+        }
+
+        // Initialize charts from embedded data
+        document.addEventListener('DOMContentLoaded', function() {
+            
+    // House Edge Chart
+    const houseEdgeData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fill": true, "label": "House Edge %", "tension": 0.3}], "labels": ["Blackjack", "Plinko", "Dice", "Mines", "Keno", "Roulette", "Limbo", "HiLo", "Pump", "CoinFlip"]};
+    new Chart(document.getElementById('houseEdgeChart'), {
+        type: 'bar',
+        data: houseEdgeData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+            }
+        }
+    });
+
+    // Revenue Chart
+    const revenueData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [-34226.3, -240226.94999999998, -253389.36, -255064.38, -258757.01, -258797.31999999998, -260556.59000000003, -267364.64, -269214.22, -284086.74], "fill": true, "label": "Revenue ($)", "tension": 0.3}], "labels": ["Keno", "DragonTower", "CoinFlip", "Pump", "Mines", "Roulette", "HiLo", "Limbo", "Dice", "Blackjack"]};
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'bar',
+        data: revenueData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => '$' + v } },
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+            }
+        }
+    });
+
+    // Popularity Chart
+    const popData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [1160, 1151, 1120, 1119, 1114, 1101, 1099, 1083, 1068, 1067], "fill": true, "label": "Bet Count", "tension": 0.3}], "labels": ["Blackjack", "Plinko", "Mines", "Dice", "HiLo", "Limbo", "CoinFlip", "Keno", "Pump", "DragonTower"]};
+    new Chart(document.getElementById('popularityChart'), {
+        type: 'bar',
+        data: popData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+            }
+        }
+    });
+
+    // Pareto Chart
+    const paretoData = {
+        labels: ['Top 20%', 'Bottom 80%'],
+        datasets: [{
+            label: 'Revenue Share',
+            data: [0, 100],
+            backgroundColor: ['rgba(245, 158, 11, 0.8)', 'rgba(100, 116, 139, 0.5)'],
+            borderWidth: 0,
+        }]
+    };
+    new Chart(document.getElementById('paretoChart'), {
+        type: 'doughnut',
+        data: paretoData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } },
+            cutout: '60%',
+        }
+    });
+
+        });
+    </script>
+    
+</body>
+</html>

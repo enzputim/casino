@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Methodology - PyStake BI{% endblock %}
+
+{% block page_title %}Methodology{% endblock %}
+
+{% block content %}
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Metric Definitions</h2>
+    <div class="space-y-4">
+        {% for name, definition in metrics_definitions.items() %}
+        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
+            <h3 class="font-semibold text-emerald-300 mb-1">{{ name.replace('_', ' ').title() }}</h3>
+            <p class="text-slate-300 text-sm">{{ definition }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Key Assumptions</h2>
+    <div class="space-y-3">
+        {% for assumption in assumptions %}
+        <div class="flex gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <svg class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            <p>{{ assumption }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Data Pipeline</h2>
+    <div class="space-y-4">
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-400 font-bold text-lg">1</span>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Event Emission</h3>
+                <p class="text-slate-400 text-sm">Games decorated with <code>@track_business_events</code> emit SessionStart, Bet, Win, Loss, SessionEnd events to SQLite.</p>
+            </div>
+        </div>
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-400 font-bold text-lg">2</span>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Storage</h3>
+                <p class="text-slate-400 text-sm">SQLite with WAL mode. Tables: <code>events</code>, <code>sessions</code>, <code>players</code>. Indexed on (game, timestamp), (player, session).</p>
+            </div>
+        </div>
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-400 font-bold text-lg">3</span>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Aggregation</h3>
+                <p class="text-slate-400 text-sm">Pandas reads from SQL, computes metrics: house edge, ARPU, LTV, retention, segmentation. All functions return DataFrames.</p>
+            </div>
+        </div>
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-400 font-bold text-lg">4</span>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Segmentation</h3>
+                <p class="text-slate-400 text-sm">RFM scoring (quintiles), Pareto (top 20%), whale/minnow by revenue percentiles, churn risk (weighted factors).</p>
+            </div>
+        </div>
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-400 font-bold text-lg">5</span>
+            </div>
+            <div>
+                <h3 class="font-semibold text-white">Reporting</h3>
+                <p class="text-slate-400 text-sm">Jinja2 templates + Chart.js (CDN) → static HTML in <code>docs/</code>. Zero build step. Deployed to GitHub Pages.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">House Edge Calculation</h2>
+    <div class="prose prose-invert max-w-none text-slate-300 space-y-3">
+        <p>The theoretical house edge is defined in <code>CONSTANTS.py</code>:</p>
+        <pre class="bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code>RETURN = 99.0  # 99% return to player
+
+def get_return_ratio():
+    return RETURN / 100.0  # 0.99
+
+def payout_scale(current_return):
+    return get_return_ratio() / current_return</code></pre>
+        <p>For each bet, the game calculates its <code>current_return</code> (win probability × payout multiplier). The <code>payout_scale</code> adjusts the payout so the long-term RTP = 99%.</p>
+        <p><strong>Actual house edge</strong> from events:</p>
+        <pre class="bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code>house_edge = 1 - (total_payouts / total_bets)
+       = total_losses / total_bets</code></pre>
+        <p>This is calculated per game and overall. The theoretical edge (1%) is the target; actual edge converges to it over large samples.</p>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Segmentation Logic</h2>
+    <div class="space-y-4">
+        <div class="p-4 bg-slate-800/50 rounded-lg">
+            <h3 class="font-semibold text-white mb-2">RFM (Recency, Frequency, Monetary)</h3>
+            <ul class="text-slate-300 text-sm space-y-1 list-disc list-inside">
+                <li><strong>Recency:</strong> Days since last session. Lower = better. Scored 1-5 via quintiles (5 = most recent).</li>
+                <li><strong>Frequency:</strong> Total sessions. Higher = better. Scored 1-5 via quintiles (capped at 95th percentile).</li>
+                <li><strong>Monetary:</strong> Net revenue (house wins). Higher = better. Scored 1-5 via quintiles (capped at 95th percentile).</li>
+                <li><strong>Segments:</strong> Champions (555), Loyal (333+), New (high R, low F), At Risk (low R, high F/M), Lost (111), etc.</li>
+            </ul>
+        </div>
+        <div class="p-4 bg-slate-800/50 rounded-lg">
+            <h3 class="font-semibold text-white mb-2">Whale / Minnow (Pareto-based)</h3>
+            <ul class="text-slate-300 text-sm space-y-1 list-disc list-inside">
+                <li><strong>Whale:</strong> Top 5% by lifetime revenue</li>
+                <li><strong>High Value:</strong> 80th-95th percentile</li>
+                <li><strong>Regular:</strong> 20th-80th percentile</li>
+                <li><strong>Minnow:</strong> Bottom 20%</li>
+            </ul>
+        </div>
+        <div class="p-4 bg-slate-800/50 rounded-lg">
+            <h3 class="font-semibold text-white mb-2">Churn Risk Score</h3>
+            <ul class="text-slate-300 text-sm space-y-1 list-disc list-inside">
+                <li><strong>Recency (40%):</strong> Days since last session / 60 (capped at 1)</li>
+                <li><strong>Frequency (20%):</strong> 1 - (actual sessions / expected sessions)</li>
+                <li><strong>Revenue (20%):</strong> 1 - (revenue per session / benchmark)</li>
+                <li><strong>Engagement (20%):</strong> 1 - (avg session duration / 30 min)</li>
+                <li><strong>Levels:</strong> Critical (≥70), High (50-69), Medium (30-49), Low (15-29), Minimal (<15)</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h2 class="text-xl font-bold text-white mb-4">Cohort Retention</h2>
+    <div class="prose prose-invert max-w-none text-slate-300 space-y-2">
+        <p><strong>Cohort definition:</strong> Week of first session (Monday-Sunday).</p>
+        <p><strong>Retention metric:</strong> % of cohort players with ≥1 session in Week N.</p>
+        <p><strong>Week 0</strong> = signup week (always 100%). <strong>Week 1</strong> = first full week after signup.</p>
+        <p>Cohort revenue matrix shows cumulative LTV buildup per cohort over time.</p>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+    <h2 class="text-xl font-bold text-white mb-4">LTV Estimation</h2>
+    <div class="prose prose-invert max-w-none text-slate-300 space-y-2">
+        <p><strong>Formula:</strong> LTV = (Avg Weekly Revenue) / (Weekly Churn Rate) × 52</p>
+        <p>Weekly churn rates by segment (estimated from industry benchmarks):</p>
+        <ul class="list-disc list-inside space-y-1">
+            <li>Whale: 5% weekly churn</li>
+            <li>High Value: 10% weekly churn</li>
+            <li>Regular: 15% weekly churn</li>
+            <li>Minnow: 20% weekly churn</li>
+        </ul>
+        <p>This is a simplified model. Real LTV would use survival analysis or BG/NBD models.</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Player Segments - PyStake BI{% endblock %}
+
+{% block page_title %}Player Segments{% endblock %}
+
+{% block content %}
+<!-- KPI Row -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Players</p>
+        <p class="text-3xl font-bold text-white mt-1" id="totalPlayers">—</p>
+    </div>
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Whales</p>
+        <p class="text-3xl font-bold text-amber-400 mt-1" id="whaleCount">—</p>
+    </div>
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Whale Revenue %</p>
+        <p class="text-3xl font-bold text-emerald-400 mt-1" id="whaleRevPct">—</p>
+    </div>
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Avg LTV</p>
+        <p class="text-3xl font-bold text-blue-400 mt-1" id="avgLTV">—</p>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">RFM Segments Revenue</h3>
+        <div class="chart-container">
+            <canvas id="rfmChart"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Whale/Minnow Revenue Split</h3>
+        <div class="chart-container">
+            <canvas id="whaleChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">LTV by Segment</h3>
+        <div class="chart-container">
+            <canvas id="ltvChart"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Churn Risk Funnel</h3>
+        <div class="chart-container">
+            <canvas id="churnChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- RFM Segment Detail Table -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h3 class="text-lg font-semibold text-white mb-4">RFM Segment Details</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full" id="rfmTable">
+            <thead>
+                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                    <th class="pb-3">Segment</th>
+                    <th class="pb-3 text-right">Players</th>
+                    <th class="pb-3 text-right">Avg Recency (days)</th>
+                    <th class="pb-3 text-right">Avg Frequency</th>
+                    <th class="pb-3 text-right">Avg Revenue</th>
+                    <th class="pb-3 text-right">Total Revenue</th>
+                    <th class="pb-3 text-right">Revenue Share</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Whale/Minnow Table -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h3 class="text-lg font-semibold text-white mb-4">Whale / Minnow Segmentation</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full" id="whaleTable">
+            <thead>
+                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                    <th class="pb-3">Segment</th>
+                    <th class="pb-3 text-right">Players</th>
+                    <th class="pb-3 text-right">Player %</th>
+                    <th class="pb-3 text-right">Total Revenue</th>
+                    <th class="pb-3 text-right">Revenue %</th>
+                    <th class="pb-3 text-right">Avg Revenue</th>
+                    <th class="pb-3 text-right">Avg Sessions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- LTV Table -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+    <h3 class="text-lg font-semibold text-white mb-4">LTV by Segment</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full" id="ltvTable">
+            <thead>
+                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                    <th class="pb-3">Segment</th>
+                    <th class="pb-3 text-right">Players</th>
+                    <th class="pb-3 text-right">Avg LTV</th>
+                    <th class="pb-3 text-right">Avg Weekly Rev</th>
+                    <th class="pb-3 text-right">Weekly Churn</th>
+                    <th class="pb-3 text-right">Total LTV</th>
+                    <th class="pb-3 text-right">LTV Share</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block chart_init %}
+    // RFM Chart
+    const rfmData = {{ rfm_segment_chart | tojson }};
+    new Chart(document.getElementById('rfmChart'), {
+        type: 'bar',
+        data: rfmData,
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => '$' + v } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+    });
+
+    // Whale Pareto Chart
+    const whaleData = {{ whale_pareto_chart | tojson }};
+    new Chart(document.getElementById('whaleChart'), {
+        type: 'doughnut',
+        data: whaleData,
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } }, cutout: '60%' }
+    });
+
+    // LTV Chart
+    const ltvData = {{ ltv_chart | tojson }};
+    new Chart(document.getElementById('ltvChart'), {
+        type: 'bar',
+        data: ltvData,
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => '$' + v } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+    });
+
+    // Churn Funnel
+    const churnData = {{ churn_funnel | tojson }};
+    new Chart(document.getElementById('churnChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Minimal', 'Low', 'Medium', 'High', 'Critical'],
+            datasets: [{
+                label: 'Players at Risk',
+                data: [churnData.minimal, churnData.low, churnData.medium, churnData.high, churnData.critical],
+                backgroundColor: ['rgba(34, 197, 94, 0.8)', 'rgba(74, 222, 128, 0.8)', 'rgba(234, 179, 8, 0.8)', 'rgba(249, 115, 22, 0.8)', 'rgba(239, 68, 68, 0.8)'],
+                borderWidth: 0,
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+    });
+
+    // Populate KPIs
+    const rfmSummary = {{ rfm_summary_table | tojson }};
+    const whaleSummary = {{ whale_summary_table | tojson }};
+    const ltvTable = {{ ltv_table | tojson }};
+
+    // Total players from RFM
+    const totalPlayers = rfmSummary.reduce((sum, s) => sum + s.player_count, 0);
+    document.getElementById('totalPlayers').textContent = totalPlayers.toLocaleString();
+
+    // Whale data
+    const whaleSeg = whaleSummary.find(s => s.segment === 'Whale');
+    if (whaleSeg) {
+        document.getElementById('whaleCount').textContent = whaleSeg.player_count.toLocaleString();
+        document.getElementById('whaleRevPct').textContent = whaleSeg.revenue_pct + '%';
+    }
+
+    // Avg LTV
+    const avgLTV = ltvTable.reduce((sum, s) => sum + s.avg_ltv * s.player_count, 0) / totalPlayers || 0;
+    document.getElementById('avgLTV').textContent = '$' + avgLTV.toLocaleString(undefined, {maximumFractionDigits: 0});
+
+    // RFM Table
+    const rfmTbody = document.querySelector('#rfmTable tbody');
+    rfmSummary.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/50';
+        tr.innerHTML = `
+            <td class="py-3 font-medium">${row.rfm_segment}</td>
+            <td class="py-3 text-right">${row.player_count}</td>
+            <td class="py-3 text-right">${row.avg_recency.toFixed(1)}</td>
+            <td class="py-3 text-right">${row.avg_frequency.toFixed(1)}</td>
+            <td class="py-3 text-right">$${row.avg_monetary.toFixed(2)}</td>
+            <td class="py-3 text-right">$${row.total_revenue.toLocaleString()}</td>
+            <td class="py-3 text-right font-bold text-emerald-400">${row.revenue_share_pct}%</td>
+        `;
+        rfmTbody.appendChild(tr);
+    });
+
+    // Whale Table
+    const whaleTbody = document.querySelector('#whaleTable tbody');
+    whaleSummary.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/50';
+        tr.innerHTML = `
+            <td class="py-3 font-medium ${row.segment === 'Whale' ? 'text-amber-400' : ''}">${row.segment}</td>
+            <td class="py-3 text-right">${row.player_count}</td>
+            <td class="py-3 text-right">${row.player_pct}%</td>
+            <td class="py-3 text-right">$${row.total_revenue.toLocaleString()}</td>
+            <td class="py-3 text-right font-bold">${row.revenue_pct}%</td>
+            <td class="py-3 text-right">$${row.avg_revenue.toFixed(2)}</td>
+            <td class="py-3 text-right">${row.avg_sessions.toFixed(1)}</td>
+        `;
+        whaleTbody.appendChild(tr);
+    });
+
+    // LTV Table
+    const ltvTbody = document.querySelector('#ltvTable tbody');
+    ltvTable.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/50';
+        tr.innerHTML = `
+            <td class="py-3 font-medium">${row.segment}</td>
+            <td class="py-3 text-right">${row.player_count}</td>
+            <td class="py-3 text-right">$${row.avg_ltv.toLocaleString()}</td>
+            <td class="py-3 text-right">$${row.avg_weekly_revenue.toFixed(2)}</td>
+            <td class="py-3 text-right">${(row.avg_weekly_churn * 100).toFixed(1)}%</td>
+            <td class="py-3 text-right">$${row.total_ltv.toLocaleString()}</td>
+            <td class="py-3 text-right font-bold text-emerald-400">${row.ltv_share_pct}%</td>
+        `;
+        ltvTbody.appendChild(tr);
+    });
+{% endblock %}

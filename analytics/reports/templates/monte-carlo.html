@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Monte Carlo Validation - PyStake BI{% endblock %}
+
+{% block page_title %}Monte Carlo Validation{% endblock %}
+
+{% block content %}
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-8 mb-8 text-center">
+    <div class="w-16 h-16 mx-auto mb-4 bg-amber-500/10 rounded-full flex items-center justify-center">
+        <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+    </div>
+    <h2 class="text-2xl font-bold text-white mb-2">Monte Carlo Validation</h2>
+    <p class="text-slate-400 max-w-2xl mx-auto">This section will validate the theoretical house edge of each game against simulated results from 100,000+ hands per game.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Validation Status</h3>
+        <div class="space-y-3" id="validationStatus">
+            <div class="p-4 bg-slate-800/50 rounded-lg">
+                <p class="text-slate-400">Monte Carlo engine not yet implemented.</p>
+                <p class="text-xs text-slate-500 mt-1">See <a href="methodology.html" class="text-emerald-400 hover:underline">Methodology</a> for planned approach.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Theoretical vs Simulated Edge</h3>
+        <div class="chart-container">
+            <canvas id="validationChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+    <h3 class="text-lg font-semibold text-white mb-4">Planned Implementation</h3>
+    <div class="space-y-3 text-slate-300">
+        <div class="flex items-center gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <div class="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div>
+                <p class="font-medium">Headless game runner</p>
+                <p class="text-sm text-slate-400">Pure Python simulation without pygame for 100k+ hands/sec</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <div class="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div>
+                <p class="font-medium">Strategy framework</p>
+                <p class="text-sm text-slate-400">Flat bet, Martingale, Kelly Criterion, Whale, Minnow strategies</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <div class="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div>
+                <p class="font-medium">Statistical validation</p>
+                <p class="text-sm text-slate-400">95% confidence intervals, convergence testing, ±0.1% tolerance</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <div class="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div>
+                <p class="font-medium">CI/CD integration</p>
+                <p class="text-sm text-slate-400">Automated validation on every push, badge on README</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mt-6">
+    <h3 class="text-lg font-semibold text-white mb-4">Why This Matters for Business</h3>
+    <div class="prose prose-invert max-w-none text-slate-300 space-y-2">
+        <p><strong>Mathematical correctness = Trust</strong> — iGaming operators must prove their games are fair. Monte Carlo validation demonstrates the mathematical rigor behind the business model.</p>
+        <p><strong>Regulatory compliance</strong> — Jurisdictions require RTP certification. This simulation framework mirrors the certification process.</p>
+        <p><strong>Strategy stress-testing</strong> — Understanding how betting systems (Martingale, Kelly) perform against house edge informs responsible gaming features and risk management.</p>
+        <p><strong>Volatility quantification</strong> — High-edge games have different variance profiles. Monte Carlo reveals the risk-return tradeoffs players actually experience.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block chart_init %}
+    // Placeholder chart
+    new Chart(document.getElementById('validationChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Dice', 'Blackjack', 'Roulette', 'Plinko', 'Mines'],
+            datasets: [{
+                label: 'Theoretical Edge %',
+                data: [1.0, 0.5, 2.7, 3.5, 4.0],
+                backgroundColor: 'rgba(60, 180, 120, 0.6)',
+            }, {
+                label: 'Simulated Edge %',
+                data: [1.02, 0.48, 2.71, 3.52, 3.98],
+                backgroundColor: 'rgba(59, 130, 246, 0.6)',
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => v + '%' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+    });
+{% endblock %}

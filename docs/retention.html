@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retention & Cohorts - PyStake BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .chart-container { position: relative; height: 300px; width: 100%; }
+        .kpi-card { transition: transform 0.2s; }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .sidebar-link { transition: all 0.2s; }
+        .sidebar-link:hover { background: rgba(60, 180, 120, 0.1); }
+        .sidebar-link.active { background: rgba(60, 180, 120, 0.2); border-left: 3px solid #3CB478; }
+        .heatmap-cell { transition: background 0.2s; }
+        .heatmap-cell:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-900 border-r border-slate-800 flex flex-col z-10">
+            <div class="p-6 border-b border-slate-800">
+                <h1 class="text-xl font-bold text-emerald-400 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    PyStake BI
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">Business Intelligence Dashboard</p>
+            </div>
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <a href="index.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Executive Dashboard
+                </a>
+                <a href="unit-economics.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Unit Economics
+                </a>
+                <a href="player-segments.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    Player Segments
+                </a>
+                <a href="retention.html" class="sidebar-link active flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Retention & Cohorts
+                </a>
+                <a href="monte-carlo.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    Monte Carlo Validation
+                </a>
+                <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Methodology
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <a href="https://github.com/enzputim/casino" target="_blank" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    View Source
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 min-h-screen">
+            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-sm border-b border-slate-800 z-20">
+                <div class="px-6 py-4 flex items-center justify-between">
+                    <h2 class="text-2xl font-bold text-white">Retention & Cohorts</h2>
+                    <div class="flex items-center gap-4 text-sm text-slate-400">
+                        <span>Last updated: <span id="last-updated">2026-12-14T20:54:37.358319Z</span></span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-6 md:p-8 lg:p-10">
+                
+<!-- KPI Row -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 1 Retention</p>
+        <p class="text-3xl font-bold text-emerald-400 mt-1">4.0%</p>
+    </div>
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 7 Retention</p>
+        <p class="text-3xl font-bold text-blue-400 mt-1">58.0%</p>
+    </div>
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 30 Retention</p>
+        <p class="text-3xl font-bold text-purple-400 mt-1">92.0%</p>
+    </div>
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Players</p>
+        <p class="text-3xl font-bold text-white mt-1">50</p>
+    </div>
+</div>
+
+<!-- Cohort Retention Heatmap -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h3 class="text-lg font-semibold text-white mb-4">Cohort Retention Matrix (Weekly)</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm" id="cohortHeatmap">
+            <thead>
+                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                    <th class="pb-3 px-3 sticky left-0 bg-slate-900 z-10">Cohort Week</th>
+                    
+                    <th class="pb-3 px-3 text-center">Week 0</th>
+                    
+                    <th class="pb-3 px-3 text-center">Week 1</th>
+                    
+                    <th class="pb-3 px-3 text-center">Week 2</th>
+                    
+                    <th class="pb-3 px-3 text-center">Week 3</th>
+                    
+                    <th class="pb-3 px-3 text-center">Week 4</th>
+                    
+                    <th class="pb-3 px-3 text-center">Week 5</th>
+                    
+                    <th class="pb-3 px-3 text-center">Week 6</th>
+                    
+                    <th class="pb-3 px-3 text-center">Week 7</th>
+                    
+                    <th class="pb-3 px-3 text-center">Week 8</th>
+                    
+                    <th class="pb-3 px-3 text-center">Week 9</th>
+                    
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+            </tbody>
+        </table>
+    </div>
+    <p class="text-xs text-slate-500 mt-3">Values show % of cohort active in each week. Week 0 = signup week.</p>
+</div>
+
+<!-- Session Frequency -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Session Frequency Distribution</h3>
+        <div class="chart-container">
+            <canvas id="freqChart"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Cohort Revenue Buildup (LTV)</h3>
+        <div class="chart-container">
+            <canvas id="cohortRevChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Cohort Revenue Table -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+    <h3 class="text-lg font-semibold text-white mb-4">Cohort Revenue by Week</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm" id="cohortRevTable">
+            <thead>
+                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                    <th class="pb-3 px-3 sticky left-0 bg-slate-900 z-10">Cohort Week</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Format numbers
+        function formatNumber(num, decimals = 0) {
+            if (num === null || num === undefined) return '—';
+            if (num >= 1e9) return (num / 1e9).toFixed(decimals) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(decimals) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(decimals) + 'K';
+            return num.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        }
+
+        function formatCurrency(num, decimals = 2) {
+            return '$' + formatNumber(num, decimals);
+        }
+
+        function formatPercent(num, decimals = 1) {
+            return num.toFixed(decimals) + '%';
+        }
+
+        // Initialize charts from embedded data
+        document.addEventListener('DOMContentLoaded', function() {
+            
+    // Session Frequency Chart
+    const freqData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [0.0, 84.0, 14.0, 2.0, 0.0, 0.0], "fill": true, "label": "% of Players", "tension": 0.3}], "labels": ["0-1", "1-2", "2-3", "3-5", "5-10", "10+"]};
+    new Chart(document.getElementById('freqChart'), {
+        type: 'bar',
+        data: freqData,
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => v + '%' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+    });
+
+    // Cohort Revenue Chart (line chart per cohort)
+    const cohortRevData = "[{\"cohort_week\":\"2026-10-12\\/2026-10-18\",\"Week 0\":-98143.87,\"Week 1\":-138657.14,\"Week 2\":-111913.93,\"Week 3\":-135608.2,\"Week 4\":-183416.69,\"Week 5\":-232634.98,\"Week 6\":-110525.98,\"Week 7\":-168179.04,\"Week 8\":-139490.04,\"Week 9\":-30368.25,\"Week 0_cum\":-98143.87,\"Week 1_cum\":-236801.01,\"Week 2_cum\":-348714.94,\"Week 3_cum\":-484323.14,\"Week 4_cum\":-667739.8300000001,\"Week 5_cum\":-900374.8100000001,\"Week 6_cum\":-1010900.79,\"Week 7_cum\":-1179079.8300000001,\"Week 8_cum\":-1318569.8700000001,\"Week 9_cum\":-1348938.1200000001},{\"cohort_week\":\"2026-10-19\\/2026-10-25\",\"Week 0\":-90939.35,\"Week 1\":-250233.44,\"Week 2\":-161592.9,\"Week 3\":-99674.53,\"Week 4\":-154902.89,\"Week 5\":-142917.96,\"Week 6\":-158995.13,\"Week 7\":-218699.49,\"Week 8\":-15929.42,\"Week 9\":0.0,\"Week 0_cum\":-90939.35,\"Week 1_cum\":-341172.79,\"Week 2_cum\":-502765.69,\"Week 3_cum\":-602440.22,\"Week 4_cum\":-757343.11,\"Week 5_cum\":-900261.0700000001,\"Week 6_cum\":-1059256.2000000002,\"Week 7_cum\":-1277955.6900000002,\"Week 8_cum\":-1293885.1100000001,\"Week 9_cum\":-1293885.1100000001},{\"cohort_week\":\"2026-10-26\\/2026-11-01\",\"Week 0\":-4594.58,\"Week 1\":0.0,\"Week 2\":0.0,\"Week 3\":-1432.45,\"Week 4\":-1798.4,\"Week 5\":0.0,\"Week 6\":-1648.18,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-4594.58,\"Week 1_cum\":-4594.58,\"Week 2_cum\":-4594.58,\"Week 3_cum\":-6027.03,\"Week 4_cum\":-7825.43,\"Week 5_cum\":-7825.43,\"Week 6_cum\":-9473.61,\"Week 7_cum\":-9473.61,\"Week 8_cum\":-9473.61,\"Week 9_cum\":-9473.61},{\"cohort_week\":\"2026-11-02\\/2026-11-08\",\"Week 0\":-2833.57,\"Week 1\":-1736.29,\"Week 2\":-247.21,\"Week 3\":-1387.18,\"Week 4\":-220.65,\"Week 5\":-247.71,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-2833.57,\"Week 1_cum\":-4569.86,\"Week 2_cum\":-4817.07,\"Week 3_cum\":-6204.25,\"Week 4_cum\":-6424.9,\"Week 5_cum\":-6672.61,\"Week 6_cum\":-6672.61,\"Week 7_cum\":-6672.61,\"Week 8_cum\":-6672.61,\"Week 9_cum\":-6672.61},{\"cohort_week\":\"2026-11-09\\/2026-11-15\",\"Week 0\":-206.12,\"Week 1\":-301.35,\"Week 2\":0.0,\"Week 3\":-147.73,\"Week 4\":-141.9,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-206.12,\"Week 1_cum\":-507.47,\"Week 2_cum\":-507.47,\"Week 3_cum\":-655.2,\"Week 4_cum\":-797.1,\"Week 5_cum\":-797.1,\"Week 6_cum\":-797.1,\"Week 7_cum\":-797.1,\"Week 8_cum\":-797.1,\"Week 9_cum\":-797.1},{\"cohort_week\":\"2026-11-16\\/2026-11-22\",\"Week 0\":-4312.21,\"Week 1\":-5879.89,\"Week 2\":-583.3,\"Week 3\":-391.19,\"Week 4\":0.0,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-4312.21,\"Week 1_cum\":-10192.1,\"Week 2_cum\":-10775.4,\"Week 3_cum\":-11166.59,\"Week 4_cum\":-11166.59,\"Week 5_cum\":-11166.59,\"Week 6_cum\":-11166.59,\"Week 7_cum\":-11166.59,\"Week 8_cum\":-11166.59,\"Week 9_cum\":-11166.59},{\"cohort_week\":\"2026-11-23\\/2026-11-29\",\"Week 0\":-393.93,\"Week 1\":0.0,\"Week 2\":0.0,\"Week 3\":0.0,\"Week 4\":0.0,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-393.93,\"Week 1_cum\":-393.93,\"Week 2_cum\":-393.93,\"Week 3_cum\":-393.93,\"Week 4_cum\":-393.93,\"Week 5_cum\":-393.93,\"Week 6_cum\":-393.93,\"Week 7_cum\":-393.93,\"Week 8_cum\":-393.93,\"Week 9_cum\":-393.93},{\"cohort_week\":\"2026-12-07\\/2026-12-13\",\"Week 0\":-754.01,\"Week 1\":0.0,\"Week 2\":0.0,\"Week 3\":0.0,\"Week 4\":0.0,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-754.01,\"Week 1_cum\":-754.01,\"Week 2_cum\":-754.01,\"Week 3_cum\":-754.01,\"Week 4_cum\":-754.01,\"Week 5_cum\":-754.01,\"Week 6_cum\":-754.01,\"Week 7_cum\":-754.01,\"Week 8_cum\":-754.01,\"Week 9_cum\":-754.01}]";
+    if (cohortRevData && cohortRevData.length > 0) {
+        const weekCols = Object.keys(cohortRevData[0]).filter(k => k.startsWith('Week') && !k.endsWith('_cum'));
+        const datasets = cohortRevData.slice(0, 10).map((row, i) => ({
+            label: row.cohort_week,
+            data: weekCols.map(w => row[w] || 0),
+            borderColor: `hsl(${(i * 360 / 10) % 360}, 70%, 50%)`,
+            backgroundColor: `hsla(${(i * 360 / 10) % 360}, 70%, 50%, 0.1)`,
+            fill: false,
+            tension: 0.2,
+        }));
+        new Chart(document.getElementById('cohortRevChart'), {
+            type: 'line',
+            data: { labels: weekCols, datasets },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => '$' + v } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+        });
+    }
+
+    // Cohort Heatmap
+    const heatmap = {"cohorts": ["2026-10-12/2026-10-18", "2026-10-19/2026-10-25", "2026-10-26/2026-11-01", "2026-11-02/2026-11-08", "2026-11-09/2026-11-15", "2026-11-16/2026-11-22", "2026-11-23/2026-11-29", "2026-12-07/2026-12-13"], "data": [[100.0, 83.3, 72.2, 66.7, 88.9, 77.8, 61.1, 72.2, 55.6, 22.2], [100.0, 52.6, 52.6, 63.2, 47.4, 73.7, 47.4, 63.2, 5.3, 0.0], [100.0, 0.0, 0.0, 25.0, 50.0, 0.0, 50.0, 0.0, 0.0, 0.0], [100.0, 25.0, 25.0, 25.0, 50.0, 25.0, 0.0, 0.0, 0.0, 0.0], [100.0, 100.0, 0.0, 100.0, 100.0, 0.0, 0.0, 0.0, 0.0, 0.0], [100.0, 50.0, 50.0, 50.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]], "weeks": ["Week 0", "Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6", "Week 7", "Week 8", "Week 9"]};
+    const tbody = document.querySelector('#cohortHeatmap tbody');
+    heatmap.data.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/50';
+        let cells = `<td class="py-2 px-3 font-medium sticky left-0 bg-slate-900 z-10">${heatmap.cohorts[i]}</td>`;
+        row.forEach(val => {
+            const intensity = Math.min(val / 100, 1);
+            const bg = `rgba(60, 180, 120, ${0.1 + intensity * 0.4})`;
+            const color = val > 50 ? '#052e16' : val > 20 ? '#14532d' : '#94a3b8';
+            cells += `<td class="py-2 px-3 text-center heatmap-cell" style="background: ${bg}; color: ${color}; font-weight: ${val > 0 ? '600' : '400'}">${val > 0 ? val + '%' : '—'}</td>`;
+        });
+        tr.innerHTML = cells;
+        tbody.appendChild(tr);
+    });
+
+    // Cohort Revenue Table
+    const revTbody = document.querySelector('#cohortRevTable tbody');
+    const revHeaders = document.querySelector('#cohortRevTable thead tr');
+    if (cohortRevData && cohortRevData.length > 0) {
+        const weekCols = Object.keys(cohortRevData[0]).filter(k => k.startsWith('Week'));
+        weekCols.forEach(w => {
+            const th = document.createElement('th');
+            th.className = 'pb-3 px-3 text-center';
+            th.textContent = w;
+            revHeaders.appendChild(th);
+        });
+
+        cohortRevData.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-800/50';
+            let cells = `<td class="py-2 px-3 font-medium sticky left-0 bg-slate-900 z-10">${row.cohort_week}</td>`;
+            weekCols.forEach(w => {
+                const val = row[w] || 0;
+                const cumVal = row[w + '_cum'] || 0;
+                cells += `<td class="py-2 px-3 text-center" title="Cumulative: $${cumVal.toFixed(2)}">$${val.toFixed(2)}</td>`;
+            });
+            tr.innerHTML = cells;
+            revTbody.appendChild(tr);
+        });
+    }
+
+        });
+    </script>
+    
+</body>
+</html>

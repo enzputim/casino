@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monte Carlo Validation - PyStake BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .chart-container { position: relative; height: 300px; width: 100%; }
+        .kpi-card { transition: transform 0.2s; }
+        .kpi-card:hover { transform: translateY(-2px); }
+        .sidebar-link { transition: all 0.2s; }
+        .sidebar-link:hover { background: rgba(60, 180, 120, 0.1); }
+        .sidebar-link.active { background: rgba(60, 180, 120, 0.2); border-left: 3px solid #3CB478; }
+        .heatmap-cell { transition: background 0.2s; }
+        .heatmap-cell:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-900 border-r border-slate-800 flex flex-col z-10">
+            <div class="p-6 border-b border-slate-800">
+                <h1 class="text-xl font-bold text-emerald-400 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    PyStake BI
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">Business Intelligence Dashboard</p>
+            </div>
+            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <a href="index.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    Executive Dashboard
+                </a>
+                <a href="unit-economics.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Unit Economics
+                </a>
+                <a href="player-segments.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    Player Segments
+                </a>
+                <a href="retention.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Retention & Cohorts
+                </a>
+                <a href="monte-carlo.html" class="sidebar-link active flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    Monte Carlo Validation
+                </a>
+                <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    Methodology
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <a href="https://github.com/enzputim/casino" target="_blank" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    View Source
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 min-h-screen">
+            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-sm border-b border-slate-800 z-20">
+                <div class="px-6 py-4 flex items-center justify-between">
+                    <h2 class="text-2xl font-bold text-white">Monte Carlo Validation</h2>
+                    <div class="flex items-center gap-4 text-sm text-slate-400">
+                        <span>Last updated: <span id="last-updated">2026-12-14T20:54:37.364402Z</span></span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-6 md:p-8 lg:p-10">
+                
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-8 mb-8 text-center">
+    <div class="w-16 h-16 mx-auto mb-4 bg-amber-500/10 rounded-full flex items-center justify-center">
+        <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+    </div>
+    <h2 class="text-2xl font-bold text-white mb-2">Monte Carlo Validation</h2>
+    <p class="text-slate-400 max-w-2xl mx-auto">This section will validate the theoretical house edge of each game against simulated results from 100,000+ hands per game.</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Validation Status</h3>
+        <div class="space-y-3" id="validationStatus">
+            <div class="p-4 bg-slate-800/50 rounded-lg">
+                <p class="text-slate-400">Monte Carlo engine not yet implemented.</p>
+                <p class="text-xs text-slate-500 mt-1">See <a href="methodology.html" class="text-emerald-400 hover:underline">Methodology</a> for planned approach.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Theoretical vs Simulated Edge</h3>
+        <div class="chart-container">
+            <canvas id="validationChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+    <h3 class="text-lg font-semibold text-white mb-4">Planned Implementation</h3>
+    <div class="space-y-3 text-slate-300">
+        <div class="flex items-center gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <div class="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div>
+                <p class="font-medium">Headless game runner</p>
+                <p class="text-sm text-slate-400">Pure Python simulation without pygame for 100k+ hands/sec</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <div class="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div>
+                <p class="font-medium">Strategy framework</p>
+                <p class="text-sm text-slate-400">Flat bet, Martingale, Kelly Criterion, Whale, Minnow strategies</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <div class="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div>
+                <p class="font-medium">Statistical validation</p>
+                <p class="text-sm text-slate-400">95% confidence intervals, convergence testing, ±0.1% tolerance</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 p-3 bg-slate-800/50 rounded-lg">
+            <div class="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <div>
+                <p class="font-medium">CI/CD integration</p>
+                <p class="text-sm text-slate-400">Automated validation on every push, badge on README</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mt-6">
+    <h3 class="text-lg font-semibold text-white mb-4">Why This Matters for Business</h3>
+    <div class="prose prose-invert max-w-none text-slate-300 space-y-2">
+        <p><strong>Mathematical correctness = Trust</strong> — iGaming operators must prove their games are fair. Monte Carlo validation demonstrates the mathematical rigor behind the business model.</p>
+        <p><strong>Regulatory compliance</strong> — Jurisdictions require RTP certification. This simulation framework mirrors the certification process.</p>
+        <p><strong>Strategy stress-testing</strong> — Understanding how betting systems (Martingale, Kelly) perform against house edge informs responsible gaming features and risk management.</p>
+        <p><strong>Volatility quantification</strong> — High-edge games have different variance profiles. Monte Carlo reveals the risk-return tradeoffs players actually experience.</p>
+    </div>
+</div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Format numbers
+        function formatNumber(num, decimals = 0) {
+            if (num === null || num === undefined) return '—';
+            if (num >= 1e9) return (num / 1e9).toFixed(decimals) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(decimals) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(decimals) + 'K';
+            return num.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        }
+
+        function formatCurrency(num, decimals = 2) {
+            return '$' + formatNumber(num, decimals);
+        }
+
+        function formatPercent(num, decimals = 1) {
+            return num.toFixed(decimals) + '%';
+        }
+
+        // Initialize charts from embedded data
+        document.addEventListener('DOMContentLoaded', function() {
+            
+    // Placeholder chart
+    new Chart(document.getElementById('validationChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Dice', 'Blackjack', 'Roulette', 'Plinko', 'Mines'],
+            datasets: [{
+                label: 'Theoretical Edge %',
+                data: [1.0, 0.5, 2.7, 3.5, 4.0],
+                backgroundColor: 'rgba(60, 180, 120, 0.6)',
+            }, {
+                label: 'Simulated Edge %',
+                data: [1.02, 0.48, 2.71, 3.52, 3.98],
+                backgroundColor: 'rgba(59, 130, 246, 0.6)',
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => v + '%' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+    });
+
+        });
+    </script>
+    
+</body>
+</html>

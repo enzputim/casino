@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Retention & Cohorts - PyStake BI{% endblock %}
+
+{% block page_title %}Retention & Cohorts{% endblock %}
+
+{% block content %}
+<!-- KPI Row -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 1 Retention</p>
+        <p class="text-3xl font-bold text-emerald-400 mt-1">{{ day_retention.day_1 }}%</p>
+    </div>
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 7 Retention</p>
+        <p class="text-3xl font-bold text-blue-400 mt-1">{{ day_retention.day_7 }}%</p>
+    </div>
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 30 Retention</p>
+        <p class="text-3xl font-bold text-purple-400 mt-1">{{ day_retention.day_30 }}%</p>
+    </div>
+    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Players</p>
+        <p class="text-3xl font-bold text-white mt-1">{{ day_retention.total_players }}</p>
+    </div>
+</div>
+
+<!-- Cohort Retention Heatmap -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
+    <h3 class="text-lg font-semibold text-white mb-4">Cohort Retention Matrix (Weekly)</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm" id="cohortHeatmap">
+            <thead>
+                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                    <th class="pb-3 px-3 sticky left-0 bg-slate-900 z-10">Cohort Week</th>
+                    {% for week in cohort_heatmap.weeks %}
+                    <th class="pb-3 px-3 text-center">{{ week }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+            </tbody>
+        </table>
+    </div>
+    <p class="text-xs text-slate-500 mt-3">Values show % of cohort active in each week. Week 0 = signup week.</p>
+</div>
+
+<!-- Session Frequency -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Session Frequency Distribution</h3>
+        <div class="chart-container">
+            <canvas id="freqChart"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-white mb-4">Cohort Revenue Buildup (LTV)</h3>
+        <div class="chart-container">
+            <canvas id="cohortRevChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Cohort Revenue Table -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+    <h3 class="text-lg font-semibold text-white mb-4">Cohort Revenue by Week</h3>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm" id="cohortRevTable">
+            <thead>
+                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                    <th class="pb-3 px-3 sticky left-0 bg-slate-900 z-10">Cohort Week</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block chart_init %}
+    // Session Frequency Chart
+    const freqData = {{ session_freq_chart | tojson }};
+    new Chart(document.getElementById('freqChart'), {
+        type: 'bar',
+        data: freqData,
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => v + '%' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+    });
+
+    // Cohort Revenue Chart (line chart per cohort)
+    const cohortRevData = {{ cohort_revenue | tojson }};
+    if (cohortRevData && cohortRevData.length > 0) {
+        const weekCols = Object.keys(cohortRevData[0]).filter(k => k.startsWith('Week') && !k.endsWith('_cum'));
+        const datasets = cohortRevData.slice(0, 10).map((row, i) => ({
+            label: row.cohort_week,
+            data: weekCols.map(w => row[w] || 0),
+            borderColor: `hsl(${(i * 360 / 10) % 360}, 70%, 50%)`,
+            backgroundColor: `hsla(${(i * 360 / 10) % 360}, 70%, 50%, 0.1)`,
+            fill: false,
+            tension: 0.2,
+        }));
+        new Chart(document.getElementById('cohortRevChart'), {
+            type: 'line',
+            data: { labels: weekCols, datasets },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => '$' + v } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+        });
+    }
+
+    // Cohort Heatmap
+    const heatmap = {{ cohort_heatmap | tojson }};
+    const tbody = document.querySelector('#cohortHeatmap tbody');
+    heatmap.data.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/50';
+        let cells = `<td class="py-2 px-3 font-medium sticky left-0 bg-slate-900 z-10">${heatmap.cohorts[i]}</td>`;
+        row.forEach(val => {
+            const intensity = Math.min(val / 100, 1);
+            const bg = `rgba(60, 180, 120, ${0.1 + intensity * 0.4})`;
+            const color = val > 50 ? '#052e16' : val > 20 ? '#14532d' : '#94a3b8';
+            cells += `<td class="py-2 px-3 text-center heatmap-cell" style="background: ${bg}; color: ${color}; font-weight: ${val > 0 ? '600' : '400'}">${val > 0 ? val + '%' : '—'}</td>`;
+        });
+        tr.innerHTML = cells;
+        tbody.appendChild(tr);
+    });
+
+    // Cohort Revenue Table
+    const revTbody = document.querySelector('#cohortRevTable tbody');
+    const revHeaders = document.querySelector('#cohortRevTable thead tr');
+    if (cohortRevData && cohortRevData.length > 0) {
+        const weekCols = Object.keys(cohortRevData[0]).filter(k => k.startsWith('Week'));
+        weekCols.forEach(w => {
+            const th = document.createElement('th');
+            th.className = 'pb-3 px-3 text-center';
+            th.textContent = w;
+            revHeaders.appendChild(th);
+        });
+
+        cohortRevData.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-800/50';
+            let cells = `<td class="py-2 px-3 font-medium sticky left-0 bg-slate-900 z-10">${row.cohort_week}</td>`;
+            weekCols.forEach(w => {
+                const val = row[w] || 0;
+                const cumVal = row[w + '_cum'] || 0;
+                cells += `<td class="py-2 px-3 text-center" title="Cumulative: $${cumVal.toFixed(2)}">$${val.toFixed(2)}</td>`;
+            });
+            tr.innerHTML = cells;
+            revTbody.appendChild(tr);
+        });
+    }
+{% endblock %}
