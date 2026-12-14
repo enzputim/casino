@@ -126,13 +126,44 @@
 </div>
 {% endblock %}
 
+{% block kpi_init %}
+    // Populate KPIs immediately (before charts)
+    try {
+        const rfmSummary = {{ rfm_summary_table | safe }};
+        const whaleSummary = {{ whale_summary_table | safe }};
+        const ltvTable = {{ ltv_table | safe }};
+
+        // Total players from RFM
+        const totalPlayers = rfmSummary.reduce((sum, s) => sum + s.player_count, 0);
+        const elTotal = document.getElementById('totalPlayers');
+        if (elTotal) elTotal.textContent = totalPlayers.toLocaleString();
+        else console.error('totalPlayers element not found');
+
+        // Whale data
+        const whaleSeg = whaleSummary.find(s => s.segment === 'Whale');
+        if (whaleSeg) {
+            const elWhaleCount = document.getElementById('whaleCount');
+            const elWhaleRev = document.getElementById('whaleRevPct');
+            if (elWhaleCount) elWhaleCount.textContent = whaleSeg.player_count.toLocaleString();
+            if (elWhaleRev) elWhaleRev.textContent = whaleSeg.revenue_pct + '%';
+        }
+
+        // Avg LTV
+        const avgLTV = ltvTable.reduce((sum, s) => sum + s.avg_ltv * s.player_count, 0) / totalPlayers || 0;
+        const elAvgLTV = document.getElementById('avgLTV');
+        if (elAvgLTV) elAvgLTV.textContent = '$' + avgLTV.toLocaleString(undefined, {maximumFractionDigits: 0});
+    } catch (e) {
+        console.error('KPI update error:', e);
+    }
+{% endblock %}
+
 {% block chart_init %}
     // RFM Chart
     const rfmData = {{ rfm_segment_chart | tojson }};
     new Chart(document.getElementById('rfmChart'), {
         type: 'bar',
         data: rfmData,
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => '$' + v } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
     });
 
     // Whale Pareto Chart
@@ -167,99 +198,65 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
     });
 
-    // Populate KPIs
-    try {
-        const rfmSummary = {{ rfm_summary_table | safe }};
-        const whaleSummary = {{ whale_summary_table | safe }};
-        const ltvTable = {{ ltv_table | safe }};
-
-        // Total players from RFM
-        const totalPlayers = rfmSummary.reduce((sum, s) => sum + s.player_count, 0);
-        const elTotal = document.getElementById('totalPlayers');
-        if (elTotal) elTotal.textContent = totalPlayers.toLocaleString();
-        else console.error('totalPlayers element not found');
-
-        // Whale data
-        const whaleSeg = whaleSummary.find(s => s.segment === 'Whale');
-        if (whaleSeg) {
-            const elWhaleCount = document.getElementById('whaleCount');
-            const elWhaleRev = document.getElementById('whaleRevPct');
-            if (elWhaleCount) elWhaleCount.textContent = whaleSeg.player_count.toLocaleString();
-            if (elWhaleRev) elWhaleRev.textContent = whaleSeg.revenue_pct + '%';
-        }
-
-        // Avg LTV
-        const avgLTV = ltvTable.reduce((sum, s) => sum + s.avg_ltv * s.player_count, 0) / totalPlayers || 0;
-        const elAvgLTV = document.getElementById('avgLTV');
-        if (elAvgLTV) elAvgLTV.textContent = '$' + avgLTV.toLocaleString(undefined, {maximumFractionDigits: 0});
-    // Whale data
-    const whaleSeg = whaleSummary.find(s => s.segment === 'Whale');
-    if (whaleSeg) {
-        const elWhaleCount = document.getElementById('whaleCount');
-        const elWhaleRev = document.getElementById('whaleRevPct');
-        if (elWhaleCount) elWhaleCount.textContent = whaleSeg.player_count.toLocaleString();
-        if (elWhaleRev) elWhaleRev.textContent = whaleSeg.revenue_pct + '%';
-    }
-
-    // Avg LTV
-    const avgLTV = ltvTable.reduce((sum, s) => sum + s.avg_ltv * s.player_count, 0) / totalPlayers || 0;
-    const elAvgLTV = document.getElementById('avgLTV');
-    if (elAvgLTV) elAvgLTV.textContent = '$' + avgLTV.toLocaleString(undefined, {maximumFractionDigits: 0});
+    // Populate Tables (after KPIs and charts)
+    const rfmSummary = {{ rfm_summary_table | safe }};
+    const whaleSummary = {{ whale_summary_table | safe }};
+    const ltvTable = {{ ltv_table | safe }};
 
     // RFM Table
     const rfmTbody = document.querySelector('#rfmTable tbody');
     if (rfmTbody) {
         rfmSummary.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/50';
-        tr.innerHTML = `
-            <td class="py-3 font-medium">${row.rfm_segment}</td>
-            <td class="py-3 text-right">${row.player_count}</td>
-            <td class="py-3 text-right">${row.avg_recency.toFixed(1)}</td>
-            <td class="py-3 text-right">${row.avg_frequency.toFixed(1)}</td>
-            <td class="py-3 text-right">$${row.avg_monetary.toFixed(2)}</td>
-            <td class="py-3 text-right">$${row.total_revenue.toLocaleString()}</td>
-            <td class="py-3 text-right font-bold text-emerald-400">${row.revenue_share_pct}%</td>
-        `;
-        rfmTbody.appendChild(tr);
-    });
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-800/50';
+            tr.innerHTML = `
+                <td class="py-3 font-medium">${row.rfm_segment}</td>
+                <td class="py-3 text-right">${row.player_count}</td>
+                <td class="py-3 text-right">${row.avg_recency.toFixed(1)}</td>
+                <td class="py-3 text-right">${row.avg_frequency.toFixed(1)}</td>
+                <td class="py-3 text-right">$${row.avg_monetary.toFixed(2)}</td>
+                <td class="py-3 text-right">$${row.total_revenue.toLocaleString()}</td>
+                <td class="py-3 text-right font-bold text-emerald-400">${row.revenue_share_pct}%</td>
+            `;
+            rfmTbody.appendChild(tr);
+        });
     }
 
     // Whale Table
     const whaleTbody = document.querySelector('#whaleTable tbody');
     if (whaleTbody) {
         whaleSummary.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/50';
-        tr.innerHTML = `
-            <td class="py-3 font-medium ${row.segment === 'Whale' ? 'text-amber-400' : ''}">${row.segment}</td>
-            <td class="py-3 text-right">${row.player_count}</td>
-            <td class="py-3 text-right">${row.player_pct}%</td>
-            <td class="py-3 text-right">$${row.total_revenue.toLocaleString()}</td>
-            <td class="py-3 text-right font-bold">${row.revenue_pct}%</td>
-            <td class="py-3 text-right">$${row.avg_revenue.toFixed(2)}</td>
-            <td class="py-3 text-right">${row.avg_sessions.toFixed(1)}</td>
-        `;
-        whaleTbody.appendChild(tr);
-    });
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-800/50';
+            tr.innerHTML = `
+                <td class="py-3 font-medium ${row.segment === 'Whale' ? 'text-amber-400' : ''}">${row.segment}</td>
+                <td class="py-3 text-right">${row.player_count}</td>
+                <td class="py-3 text-right">${row.player_pct}%</td>
+                <td class="py-3 text-right">$${row.total_revenue.toLocaleString()}</td>
+                <td class="py-3 text-right font-bold">${row.revenue_pct}%</td>
+                <td class="py-3 text-right">$${row.avg_revenue.toFixed(2)}</td>
+                <td class="py-3 text-right">${row.avg_sessions.toFixed(1)}</td>
+            `;
+            whaleTbody.appendChild(tr);
+        });
     }
 
     // LTV Table
     const ltvTbody = document.querySelector('#ltvTable tbody');
     if (ltvTbody) {
         ltvTable.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/50';
-        tr.innerHTML = `
-            <td class="py-3 font-medium">${row.segment}</td>
-            <td class="py-3 text-right">${row.player_count}</td>
-            <td class="py-3 text-right">$${row.avg_ltv.toLocaleString()}</td>
-            <td class="py-3 text-right">$${row.avg_weekly_revenue.toFixed(2)}</td>
-            <td class="py-3 text-right">${(row.avg_weekly_churn * 100).toFixed(1)}%</td>
-            <td class="py-3 text-right">$${row.total_ltv.toLocaleString()}</td>
-            <td class="py-3 text-right font-bold text-emerald-400">${row.ltv_share_pct}%</td>
-        `;
-        ltvTbody.appendChild(tr);
-    });
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-800/50';
+            tr.innerHTML = `
+                <td class="py-3 font-medium">${row.segment}</td>
+                <td class="py-3 text-right">${row.player_count}</td>
+                <td class="py-3 text-right">$${row.avg_ltv.toLocaleString()}</td>
+                <td class="py-3 text-right">$${row.avg_weekly_revenue.toFixed(2)}</td>
+                <td class="py-3 text-right">${(row.avg_weekly_churn * 100).toFixed(1)}%</td>
+                <td class="py-3 text-right">$${row.total_ltv.toLocaleString()}</td>
+                <td class="py-3 text-right font-bold text-emerald-400">${row.ltv_share_pct}%</td>
+            `;
+            ltvTbody.appendChild(tr);
+        });
     }
 {% endblock %}
