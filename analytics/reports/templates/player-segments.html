@@ -136,8 +136,13 @@
         // Total players from RFM
         const totalPlayers = rfmSummary.reduce((sum, s) => sum + s.player_count, 0);
         const elTotal = document.getElementById('totalPlayers');
-        if (elTotal) elTotal.textContent = totalPlayers.toLocaleString();
-        else console.error('totalPlayers element not found');
+        if (elTotal) {
+            elTotal.textContent = totalPlayers.toLocaleString();
+            elTotal.style.color = '#00ff00'; // Debug: green if found
+        } else {
+            console.error('totalPlayers element not found');
+            document.body.style.border = '5px solid red'; // Visual error indicator
+        }
 
         // Whale data
         const whaleSeg = whaleSummary.find(s => s.segment === 'Whale');
