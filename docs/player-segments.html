@@ -72,7 +72,7 @@
                 <div class="px-6 py-4 flex items-center justify-between">
                     <h2 class="text-2xl font-bold text-white">Player Segments</h2>
                     <div class="flex items-center gap-4 text-sm text-slate-400">
-                        <span>Last updated: <span id="last-updated">2026-12-14T22:26:39.872615Z</span></span>
+                        <span>Last updated: <span id="last-updated">2026-12-14T22:29:41.631462Z</span></span>
                     </div>
                 </div>
             </header>
@@ -235,10 +235,15 @@
         if (elTotal) {
             elTotal.textContent = totalPlayers.toLocaleString();
             elTotal.style.color = '#00ff00'; // Debug: green if found
+            elTotal.style.backgroundColor = '#003300'; // Debug: green background
+            console.log('KPI updated: totalPlayers =', totalPlayers);
         } else {
             console.error('totalPlayers element not found');
             document.body.style.border = '5px solid red'; // Visual error indicator
+            document.body.style.backgroundColor = '#330000';
         }
+        // Force a visible change to prove script ran
+        document.title = 'PyStake BI - Script Ran: ' + new Date().toLocaleTimeString();
 
         // Whale data
         const whaleSeg = whaleSummary.find(s => s.segment === 'Whale');

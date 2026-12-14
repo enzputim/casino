@@ -139,10 +139,15 @@
         if (elTotal) {
             elTotal.textContent = totalPlayers.toLocaleString();
             elTotal.style.color = '#00ff00'; // Debug: green if found
+            elTotal.style.backgroundColor = '#003300'; // Debug: green background
+            console.log('KPI updated: totalPlayers =', totalPlayers);
         } else {
             console.error('totalPlayers element not found');
             document.body.style.border = '5px solid red'; // Visual error indicator
+            document.body.style.backgroundColor = '#330000';
         }
+        // Force a visible change to prove script ran
+        document.title = 'PyStake BI - Script Ran: ' + new Date().toLocaleTimeString();
 
         // Whale data
         const whaleSeg = whaleSummary.find(s => s.segment === 'Whale');
