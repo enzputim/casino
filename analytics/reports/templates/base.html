@@ -108,22 +108,18 @@
         {% block chart_init %}{% endblock %}
     </script>
     
-    <!-- KPI initialization - runs after DOM is ready -->
+    <!-- KPI initialization - runs after DOM is ready (script at bottom of body) -->
     <script>
-        window.addEventListener('load', function() {
-            // IMMEDIATE VISUAL TEST - change body background to prove script runs
-            document.body.style.backgroundColor = '#1a1a2e';
-            document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
-            
-            {% block kpi_init_inline %}{% endblock %}
-        });
+        // IMMEDIATE VISUAL TEST - change body background to prove script runs
+        document.body.style.backgroundColor = '#1a1a2e';
+        document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
+        
+        {% block kpi_init_inline %}{% endblock %}
     </script>
     
     <!-- Chart initialization - runs after KPIs -->
     <script>
-        window.addEventListener('load', function() {
-            {% block chart_init_inline %}{% endblock %}
-        });
+        {% block chart_init_inline %}{% endblock %}
     </script>
     {% block extra_scripts %}{% endblock %}
 </body>

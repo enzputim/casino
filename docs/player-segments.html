@@ -72,7 +72,7 @@
                 <div class="px-6 py-4 flex items-center justify-between">
                     <h2 class="text-2xl font-bold text-white">Player Segments</h2>
                     <div class="flex items-center gap-4 text-sm text-slate-400">
-                        <span>Last updated: <span id="last-updated">2026-12-14T23:07:00.298938Z</span></span>
+                        <span>Last updated: <span id="last-updated">2026-12-14T23:11:27.329429Z</span></span>
                     </div>
                 </div>
             </header>
@@ -228,14 +228,13 @@
         
     </script>
     
-    <!-- KPI initialization - runs after DOM is ready -->
+    <!-- KPI initialization - runs after DOM is ready (script at bottom of body) -->
     <script>
-        window.addEventListener('load', function() {
-            // IMMEDIATE VISUAL TEST - change body background to prove script runs
-            document.body.style.backgroundColor = '#1a1a2e';
-            document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
-            
-            
+        // IMMEDIATE VISUAL TEST - change body background to prove script runs
+        document.body.style.backgroundColor = '#1a1a2e';
+        document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
+        
+        
     // Populate KPIs immediately (before charts)
     // IMMEDIATE VISUAL TEST - change body background to prove script runs
     console.log('KPI INIT START');
@@ -280,13 +279,11 @@
         alert('KPI ERROR: ' + e.message);
     }
 
-        });
     </script>
     
     <!-- Chart initialization - runs after KPIs -->
     <script>
-        window.addEventListener('load', function() {
-            
+        
     // RFM Chart
     const rfmData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [16941.850000000006, 10873.839999999998, 3844.0100000000007, 1759.0099999999993, 1152.8, 14.249999999999947, -1014.0400000000001, -6865.3999999999905], "fill": true, "label": "Revenue by Segment", "tension": 0.3}], "labels": ["Champions", "Loyal Customers", "At Risk", "Cannot Lose Them", "New Customers", "Promising", "Lost", "Needs Attention"]};
     new Chart(document.getElementById('rfmChart'), {
@@ -389,7 +386,6 @@
         });
     }
 
-        });
     </script>
     
 </body>
