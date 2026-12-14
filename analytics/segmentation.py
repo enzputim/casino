@@ -73,16 +73,34 @@ def rfm_segmentation() -> pd.DataFrame:
 
     # Score each dimension 1-5 (quintiles) - handle small datasets gracefully
     def _safe_qcut(series, q, labels):
-        """Safely apply qcut, falling back to fewer bins if duplicates dropped."""
+        """Safely apply qcut, falling back to cut with equal-width bins if qcut fails."""
+        # First try qcut
         try:
-            return pd.qcut(series, q=q, labels=labels, duplicates='drop').astype(int)
+            result = pd.qcut(series, q=q, labels=labels, duplicates='drop')
+            return result.astype(int)
         except ValueError:
-            # Fallback: use fewer bins
+            pass
+        
+        # Fallback: use pd.cut with equal-width bins based on data range
+        try:
             n_bins = min(q, series.nunique())
             if n_bins < 2:
                 return pd.Series(1, index=series.index, dtype=int)
-            new_labels = labels[:n_bins]
-            return pd.qcut(series, q=n_bins, labels=new_labels, duplicates='drop').astype(int)
+            
+            # Use quantile-based bin edges, then cut
+            quantiles = series.quantile([i/n_bins for i in range(n_bins+1)]).unique()
+            if len(quantiles) < 2:
+                return pd.Series(1, index=series.index, dtype=int)
+            
+            # Ensure we have the right number of labels
+            n_actual_bins = len(quantiles) - 1
+            bin_labels = labels[:n_actual_bins]
+            
+            result = pd.cut(series, bins=quantiles, labels=bin_labels, include_lowest=True, duplicates='drop')
+            return result.astype(int)
+        except (ValueError, TypeError):
+            # Ultimate fallback: all same score
+            return pd.Series(1, index=series.index, dtype=int)
 
     # Recency: lower is better (more recent)
     rfm['r_score'] = _safe_qcut(rfm['recency_days'], q=5, labels=[5, 4, 3, 2, 1])
