@@ -50,3 +50,4 @@ Start the game from the repository root:
 ## How to play
 
 Enter an initial simulated balance to open the game menu. Select a game to play; use the mouse wheel to scroll the menu when needed. Press Escape to return from a game to the menu or to quit from the menu. Click the balance display to add more simulated credits.
+# Trigger deploy
