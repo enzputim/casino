@@ -168,9 +168,9 @@
     });
 
     // Populate KPIs
-    const rfmSummary = {{ rfm_summary_table | tojson }};
-    const whaleSummary = {{ whale_summary_table | tojson }};
-    const ltvTable = {{ ltv_table | tojson }};
+    const rfmSummary = {{ rfm_summary_table | safe }};
+    const whaleSummary = {{ whale_summary_table | safe }};
+    const ltvTable = {{ ltv_table | safe }};
 
     // Total players from RFM
     const totalPlayers = rfmSummary.reduce((sum, s) => sum + s.player_count, 0);
