@@ -107,6 +107,20 @@
         // Initialize charts after KPIs
         {% block chart_init %}{% endblock %}
     </script>
+    
+    <!-- KPI initialization - runs after DOM is ready -->
+    <script>
+        // IMMEDIATE VISUAL TEST - change body background to prove script runs
+        document.body.style.backgroundColor = '#1a1a2e';
+        document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
+        
+        {% block kpi_init_inline %}{% endblock %}
+    </script>
+    
+    <!-- Chart initialization - runs after KPIs -->
+    <script>
+        {% block chart_init_inline %}{% endblock %}
+    </script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

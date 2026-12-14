@@ -169,7 +169,7 @@
     }
 {% endblock %}
 
-{% block chart_init %}
+{% block chart_init_inline %}
     // RFM Chart
     const rfmData = {{ rfm_segment_chart | tojson }};
     new Chart(document.getElementById('rfmChart'), {
