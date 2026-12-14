@@ -2,103 +2,103 @@
   "index": {
     "kpis": {
       "unit_economics": {
-        "hold_pct": -430.31,
-        "total_bets": 620966.85,
-        "total_wins": 3293047.93,
-        "total_losses": -2672081.08
+        "hold_pct": 3.38,
+        "total_bets": 791086.88,
+        "total_wins": 764380.56,
+        "total_losses": 26706.32
       },
       "arpu": {
-        "arpu": -53441.62,
-        "arppu": -53441.62,
-        "total_players": 50,
-        "paying_players": 50,
-        "total_revenue": -2672081.08
+        "arpu": 267.06,
+        "arppu": 267.06,
+        "total_players": 100,
+        "paying_players": 100,
+        "total_revenue": 26706.32
       },
       "pareto": {
-        "top_20_pct_revenue_share": 0,
-        "top_20_pct_players": 10,
-        "total_players": 50,
-        "top_20_revenue": -7253.99,
-        "total_revenue": -2672081.08
+        "top_20_pct_revenue_share": 108.9,
+        "top_20_pct_players": 20,
+        "total_players": 100,
+        "top_20_revenue": 29090.6,
+        "total_revenue": 26706.32
       },
       "retention": {
-        "day_1": 4.0,
-        "day_7": 58.0,
-        "day_30": 92.0,
-        "total_players": 50
+        "day_1": 11.0,
+        "day_7": 53.0,
+        "day_30": 86.0,
+        "total_players": 100
       },
       "session_metrics": {
-        "avg_session_duration": 33.6,
-        "avg_bets_per_session": 1537.05,
-        "avg_session_revenue": -6614.06,
-        "avg_games_per_session": 30.0,
-        "total_sessions": 404,
-        "median_session_duration": 33.3
+        "avg_session_duration": 29.2,
+        "avg_bets_per_session": 1006.47,
+        "avg_session_revenue": 33.98,
+        "avg_games_per_session": 25.6,
+        "total_sessions": 786,
+        "median_session_duration": 30.3
       },
       "top_games": [
         {
-          "game_name": "Blackjack",
-          "bet_count": 1160,
-          "unique_players": 50,
-          "total_volume": 61398.37,
-          "pct_of_bets": 9.6
-        },
-        {
-          "game_name": "Plinko",
-          "bet_count": 1151,
-          "unique_players": 49,
-          "total_volume": 59889.45,
-          "pct_of_bets": 9.5
+          "game_name": "DragonTower",
+          "bet_count": 1955,
+          "unique_players": 98,
+          "total_volume": 78292.22,
+          "pct_of_bets": 9.7
         },
         {
           "game_name": "Mines",
-          "bet_count": 1120,
-          "unique_players": 50,
-          "total_volume": 57603.67,
+          "bet_count": 1869,
+          "unique_players": 99,
+          "total_volume": 72669.16,
+          "pct_of_bets": 9.3
+        },
+        {
+          "game_name": "Plinko",
+          "bet_count": 1850,
+          "unique_players": 99,
+          "total_volume": 71117.26,
           "pct_of_bets": 9.2
         },
         {
           "game_name": "Dice",
-          "bet_count": 1119,
-          "unique_players": 49,
-          "total_volume": 57640.5,
-          "pct_of_bets": 9.2
+          "bet_count": 1828,
+          "unique_players": 100,
+          "total_volume": 72642.41,
+          "pct_of_bets": 9.1
         },
         {
-          "game_name": "HiLo",
-          "bet_count": 1114,
-          "unique_players": 50,
-          "total_volume": 55962.06,
-          "pct_of_bets": 9.2
+          "game_name": "Pump",
+          "bet_count": 1824,
+          "unique_players": 99,
+          "total_volume": 71524.61,
+          "pct_of_bets": 9.0
         }
       ]
     },
     "house_edge_chart": {
       "labels": [
-        "Blackjack",
-        "Plinko",
-        "Dice",
-        "Mines",
-        "Keno",
-        "Roulette",
-        "Limbo",
+        "DragonTower",
         "HiLo",
+        "Mines",
+        "Dice",
+        "Keno",
         "Pump",
-        "CoinFlip"
+        "Limbo",
+        "Plinko",
+        "Blackjack",
+        "Roulette"
       ],
       "datasets": [
         {
           "label": "House Edge %",
           "data": [
+            7.71,
+            4.5,
+            0.74,
             0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            23.86,
+            0.11,
+            5.63,
+            3.06,
+            1.04,
             0.0
           ],
           "borderColor": "rgb(60, 180, 120)",
@@ -112,29 +112,29 @@
       "labels": [
         "Keno",
         "DragonTower",
-        "CoinFlip",
-        "Pump",
-        "Mines",
-        "Roulette",
-        "HiLo",
         "Limbo",
-        "Dice",
-        "Blackjack"
+        "HiLo",
+        "Plinko",
+        "Blackjack",
+        "Mines",
+        "Pump",
+        "Roulette",
+        "CoinFlip"
       ],
       "datasets": [
         {
           "label": "Revenue ($)",
           "data": [
-            -34226.3,
-            -240226.94999999998,
-            -253389.36,
-            -255064.38,
-            -258757.01,
-            -258797.31999999998,
-            -260556.59000000003,
-            -267364.64,
-            -269214.22,
-            -284086.74
+            17252.510000000002,
+            6038.919999999998,
+            4010.350000000006,
+            3289.149999999994,
+            2179.220000000001,
+            732.320000000007,
+            534.4000000000087,
+            81.30999999999767,
+            -1661.9599999999919,
+            -2181.929999999993
           ],
           "borderColor": "rgb(60, 180, 120)",
           "backgroundColor": "rgba(60, 180, 120, 0.1)",
@@ -145,31 +145,31 @@
     },
     "popularity_chart": {
       "labels": [
-        "Blackjack",
-        "Plinko",
+        "DragonTower",
         "Mines",
+        "Plinko",
         "Dice",
-        "HiLo",
-        "Limbo",
-        "CoinFlip",
-        "Keno",
         "Pump",
-        "DragonTower"
+        "Roulette",
+        "Blackjack",
+        "HiLo",
+        "CoinFlip",
+        "Keno"
       ],
       "datasets": [
         {
           "label": "Bet Count",
           "data": [
-            1160,
-            1151,
-            1120,
-            1119,
-            1114,
-            1101,
-            1099,
-            1083,
-            1068,
-            1067
+            1955,
+            1869,
+            1850,
+            1828,
+            1824,
+            1824,
+            1822,
+            1810,
+            1800,
+            1792
           ],
           "borderColor": "rgb(60, 180, 120)",
           "backgroundColor": "rgba(60, 180, 120, 0.1)",
@@ -179,62 +179,62 @@
       ]
     },
     "pareto": {
-      "top_20_pct_revenue_share": 0,
-      "top_20_pct_players": 10,
-      "total_players": 50,
-      "top_20_revenue": -7253.99,
-      "total_revenue": -2672081.08
+      "top_20_pct_revenue_share": 108.9,
+      "top_20_pct_players": 20,
+      "total_players": 100,
+      "top_20_revenue": 29090.6,
+      "total_revenue": 26706.32
     },
     "retention": {
-      "day_1": 4.0,
-      "day_7": 58.0,
-      "day_30": 92.0,
-      "total_players": 50
+      "day_1": 11.0,
+      "day_7": 53.0,
+      "day_30": 86.0,
+      "total_players": 100
     },
     "session_metrics": {
-      "avg_session_duration": 33.6,
-      "avg_bets_per_session": 1537.05,
-      "avg_session_revenue": -6614.06,
-      "avg_games_per_session": 30.0,
-      "total_sessions": 404,
-      "median_session_duration": 33.3
+      "avg_session_duration": 29.2,
+      "avg_bets_per_session": 1006.47,
+      "avg_session_revenue": 33.98,
+      "avg_games_per_session": 25.6,
+      "total_sessions": 786,
+      "median_session_duration": 30.3
     }
   },
   "unit-economics": {
     "hold": {
-      "hold_pct": -430.31,
-      "total_bets": 620966.85,
-      "total_wins": 3293047.93,
-      "total_losses": -2672081.08
+      "hold_pct": 3.38,
+      "total_bets": 791086.88,
+      "total_wins": 764380.56,
+      "total_losses": 26706.32
     },
-    "house_edge_table": "[{\"game_name\":\"Blackjack\",\"total_bets\":61398.37,\"bet_count\":1160,\"avg_bet\":52.9296293103,\"total_wins\":345485.11,\"win_count\":1154,\"total_losses\":-284086.74,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":99.48},{\"game_name\":\"Plinko\",\"total_bets\":59889.45,\"bet_count\":1151,\"avg_bet\":52.0325369244,\"total_wins\":350287.02,\"win_count\":1114,\"total_losses\":-290397.57,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":96.79},{\"game_name\":\"Dice\",\"total_bets\":57640.5,\"bet_count\":1119,\"avg_bet\":51.5107238606,\"total_wins\":326854.72,\"win_count\":1106,\"total_losses\":-269214.22,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":98.84},{\"game_name\":\"Mines\",\"total_bets\":57603.67,\"bet_count\":1120,\"avg_bet\":51.4318482143,\"total_wins\":316360.68,\"win_count\":1069,\"total_losses\":-258757.01,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":95.45},{\"game_name\":\"Keno\",\"total_bets\":57059.19,\"bet_count\":1083,\"avg_bet\":52.686232687,\"total_wins\":91285.49,\"win_count\":833,\"total_losses\":-34226.3,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":76.92},{\"game_name\":\"Roulette\",\"total_bets\":56575.41,\"bet_count\":1054,\"avg_bet\":53.6768595825,\"total_wins\":315372.73,\"win_count\":1011,\"total_losses\":-258797.32,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":95.92},{\"game_name\":\"Limbo\",\"total_bets\":56303.59,\"bet_count\":1101,\"avg_bet\":51.1385921889,\"total_wins\":323668.23,\"win_count\":1091,\"total_losses\":-267364.64,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":99.09},{\"game_name\":\"HiLo\",\"total_bets\":55962.06,\"bet_count\":1114,\"avg_bet\":50.2352423698,\"total_wins\":316518.65,\"win_count\":1097,\"total_losses\":-260556.59,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":98.47},{\"game_name\":\"Pump\",\"total_bets\":54350.82,\"bet_count\":1068,\"avg_bet\":50.8902808989,\"total_wins\":309415.2,\"win_count\":1040,\"total_losses\":-255064.38,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":97.38},{\"game_name\":\"CoinFlip\",\"total_bets\":54140.76,\"bet_count\":1099,\"avg_bet\":49.2636578708,\"total_wins\":307530.12,\"win_count\":1087,\"total_losses\":-253389.36,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":98.91},{\"game_name\":\"DragonTower\",\"total_bets\":50043.03,\"bet_count\":1067,\"avg_bet\":46.9006841612,\"total_wins\":290269.98,\"win_count\":1032,\"total_losses\":-240226.95,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":96.72}]",
+    "house_edge_table": "[{\"game_name\":\"DragonTower\",\"total_bets\":78292.22,\"bet_count\":1955,\"avg_bet\":40.0471713555,\"total_wins\":72253.3,\"win_count\":944,\"total_losses\":6038.92,\"house_edge_pct\":7.71,\"hold_pct\":7.71,\"win_rate_pct\":48.29},{\"game_name\":\"HiLo\",\"total_bets\":73045.51,\"bet_count\":1810,\"avg_bet\":40.3566353591,\"total_wins\":69756.36,\"win_count\":896,\"total_losses\":3289.15,\"house_edge_pct\":4.5,\"hold_pct\":4.5,\"win_rate_pct\":49.5},{\"game_name\":\"Mines\",\"total_bets\":72669.16,\"bet_count\":1869,\"avg_bet\":38.881305511,\"total_wins\":72134.76,\"win_count\":917,\"total_losses\":534.4,\"house_edge_pct\":0.74,\"hold_pct\":0.74,\"win_rate_pct\":49.06},{\"game_name\":\"Dice\",\"total_bets\":72642.41,\"bet_count\":1828,\"avg_bet\":39.7387363239,\"total_wins\":76210.38,\"win_count\":930,\"total_losses\":-3567.97,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":50.88},{\"game_name\":\"Keno\",\"total_bets\":72311.63,\"bet_count\":1792,\"avg_bet\":40.3524720982,\"total_wins\":55059.12,\"win_count\":685,\"total_losses\":17252.51,\"house_edge_pct\":23.86,\"hold_pct\":23.86,\"win_rate_pct\":38.23},{\"game_name\":\"Pump\",\"total_bets\":71524.61,\"bet_count\":1824,\"avg_bet\":39.2130537281,\"total_wins\":71443.3,\"win_count\":901,\"total_losses\":81.31,\"house_edge_pct\":0.11,\"hold_pct\":0.11,\"win_rate_pct\":49.4},{\"game_name\":\"Limbo\",\"total_bets\":71270.63,\"bet_count\":1784,\"avg_bet\":39.9499047085,\"total_wins\":67260.28,\"win_count\":851,\"total_losses\":4010.35,\"house_edge_pct\":5.63,\"hold_pct\":5.63,\"win_rate_pct\":47.7},{\"game_name\":\"Plinko\",\"total_bets\":71117.26,\"bet_count\":1850,\"avg_bet\":38.4417621622,\"total_wins\":68938.04,\"win_count\":893,\"total_losses\":2179.22,\"house_edge_pct\":3.06,\"hold_pct\":3.06,\"win_rate_pct\":48.27},{\"game_name\":\"Blackjack\",\"total_bets\":70412.3,\"bet_count\":1822,\"avg_bet\":38.6456092206,\"total_wins\":69679.98,\"win_count\":905,\"total_losses\":732.32,\"house_edge_pct\":1.04,\"hold_pct\":1.04,\"win_rate_pct\":49.67},{\"game_name\":\"Roulette\",\"total_bets\":69843.52,\"bet_count\":1824,\"avg_bet\":38.2914035088,\"total_wins\":71505.48,\"win_count\":903,\"total_losses\":-1661.96,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":49.51},{\"game_name\":\"CoinFlip\",\"total_bets\":67957.63,\"bet_count\":1800,\"avg_bet\":37.7542388889,\"total_wins\":70139.56,\"win_count\":898,\"total_losses\":-2181.93,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":49.89}]",
     "house_edge_chart": {
       "labels": [
-        "Blackjack",
-        "Plinko",
-        "Dice",
-        "Mines",
-        "Keno",
-        "Roulette",
-        "Limbo",
+        "DragonTower",
         "HiLo",
+        "Mines",
+        "Dice",
+        "Keno",
         "Pump",
-        "CoinFlip",
-        "DragonTower"
+        "Limbo",
+        "Plinko",
+        "Blackjack",
+        "Roulette",
+        "CoinFlip"
       ],
       "datasets": [
         {
           "label": "House Edge %",
           "data": [
+            7.71,
+            4.5,
+            0.74,
             0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
-            0.0,
+            23.86,
+            0.11,
+            5.63,
+            3.06,
+            1.04,
             0.0,
             0.0
           ],
@@ -249,31 +249,31 @@
       "labels": [
         "Keno",
         "DragonTower",
-        "CoinFlip",
-        "Pump",
-        "Mines",
-        "Roulette",
-        "HiLo",
         "Limbo",
-        "Dice",
+        "HiLo",
+        "Plinko",
         "Blackjack",
-        "Plinko"
+        "Mines",
+        "Pump",
+        "Roulette",
+        "CoinFlip",
+        "Dice"
       ],
       "datasets": [
         {
           "label": "Revenue ($)",
           "data": [
-            -34226.3,
-            -240226.94999999998,
-            -253389.36,
-            -255064.38,
-            -258757.01,
-            -258797.31999999998,
-            -260556.59000000003,
-            -267364.64,
-            -269214.22,
-            -284086.74,
-            -290397.57
+            17252.510000000002,
+            6038.919999999998,
+            4010.350000000006,
+            3289.149999999994,
+            2179.220000000001,
+            732.320000000007,
+            534.4000000000087,
+            81.30999999999767,
+            -1661.9599999999919,
+            -2181.929999999993,
+            -3567.970000000001
           ],
           "borderColor": "rgb(60, 180, 120)",
           "backgroundColor": "rgba(60, 180, 120, 0.1)",
@@ -300,11 +300,11 @@
           "data": [
             0.0,
             0.6,
-            1.5,
-            8.0,
+            2.1,
             12.6,
-            25.5,
-            51.8,
+            22.5,
+            29.0,
+            33.2,
             0.0,
             0.0
           ],
@@ -323,58 +323,58 @@
           "data": [
             {
               "x": 0.0,
-              "y": 0.0,
-              "r": 61.39837
+              "y": 7.71,
+              "r": 78.29222
+            },
+            {
+              "x": 0.0,
+              "y": 4.5,
+              "r": 73.04551
+            },
+            {
+              "x": 0.0,
+              "y": 0.74,
+              "r": 72.66916
             },
             {
               "x": 0.0,
               "y": 0.0,
-              "r": 59.88945
+              "r": 72.64241
+            },
+            {
+              "x": 0.0,
+              "y": 23.86,
+              "r": 72.31163000000001
+            },
+            {
+              "x": 0.0,
+              "y": 0.11,
+              "r": 71.52461
+            },
+            {
+              "x": 0.0,
+              "y": 5.63,
+              "r": 71.27063000000001
+            },
+            {
+              "x": 0.0,
+              "y": 3.06,
+              "r": 71.11726
+            },
+            {
+              "x": 0.0,
+              "y": 1.04,
+              "r": 70.4123
             },
             {
               "x": 0.0,
               "y": 0.0,
-              "r": 57.6405
+              "r": 69.84352
             },
             {
               "x": 0.0,
               "y": 0.0,
-              "r": 57.60367
-            },
-            {
-              "x": 0.0,
-              "y": 0.0,
-              "r": 57.05919
-            },
-            {
-              "x": 0.0,
-              "y": 0.0,
-              "r": 56.57541
-            },
-            {
-              "x": 0.0,
-              "y": 0.0,
-              "r": 56.30359
-            },
-            {
-              "x": 0.0,
-              "y": 0.0,
-              "r": 55.96206
-            },
-            {
-              "x": 0.0,
-              "y": 0.0,
-              "r": 54.35082
-            },
-            {
-              "x": 0.0,
-              "y": 0.0,
-              "r": 54.14076
-            },
-            {
-              "x": 0.0,
-              "y": 0.0,
-              "r": 50.04303
+              "r": 67.95763000000001
             }
           ],
           "backgroundColor": "rgba(60, 180, 120, 0.6)"
@@ -383,24 +383,30 @@
     }
   },
   "player-segments": {
-    "rfm_summary_table": "[{\"rfm_segment\":\"New Customers\",\"player_count\":7,\"avg_recency\":3.7142857143,\"avg_frequency\":3.1428571429,\"avg_monetary\":-1863.3185714286,\"total_revenue\":-13043.23,\"revenue_share_pct\":0.5},{\"rfm_segment\":\"At Risk\",\"player_count\":2,\"avg_recency\":13.5,\"avg_frequency\":7.5,\"avg_monetary\":-9915.795,\"total_revenue\":-19831.59,\"revenue_share_pct\":0.7},{\"rfm_segment\":\"Cannot Lose Them\",\"player_count\":13,\"avg_recency\":22.8461538462,\"avg_frequency\":3.1538461538,\"avg_monetary\":-3875.8746153846,\"total_revenue\":-50386.37,\"revenue_share_pct\":1.9},{\"rfm_segment\":\"Loyal Customers\",\"player_count\":4,\"avg_recency\":8.5,\"avg_frequency\":8.25,\"avg_monetary\":-13105.555,\"total_revenue\":-52422.22,\"revenue_share_pct\":2.0},{\"rfm_segment\":\"Needs Attention\",\"player_count\":24,\"avg_recency\":5.5,\"avg_frequency\":12.2083333333,\"avg_monetary\":-105683.23625,\"total_revenue\":-2536397.6699999999,\"revenue_share_pct\":94.9}]",
+    "rfm_summary_table": "[{\"rfm_segment\":\"Champions\",\"player_count\":15,\"avg_recency\":1.2,\"avg_frequency\":13.6,\"avg_monetary\":1129.4566666667,\"total_revenue\":16941.85,\"revenue_share_pct\":63.4},{\"rfm_segment\":\"Loyal Customers\",\"player_count\":13,\"avg_recency\":2.6153846154,\"avg_frequency\":10.0769230769,\"avg_monetary\":836.4492307692,\"total_revenue\":10873.84,\"revenue_share_pct\":40.7},{\"rfm_segment\":\"At Risk\",\"player_count\":5,\"avg_recency\":10.8,\"avg_frequency\":12.2,\"avg_monetary\":768.802,\"total_revenue\":3844.01,\"revenue_share_pct\":14.4},{\"rfm_segment\":\"Cannot Lose Them\",\"player_count\":16,\"avg_recency\":18.5,\"avg_frequency\":3.625,\"avg_monetary\":109.938125,\"total_revenue\":1759.01,\"revenue_share_pct\":6.6},{\"rfm_segment\":\"New Customers\",\"player_count\":12,\"avg_recency\":0.9166666667,\"avg_frequency\":4.1666666667,\"avg_monetary\":96.0666666667,\"total_revenue\":1152.8,\"revenue_share_pct\":4.3},{\"rfm_segment\":\"Promising\",\"player_count\":2,\"avg_recency\":5.0,\"avg_frequency\":4.5,\"avg_monetary\":7.125,\"total_revenue\":14.25,\"revenue_share_pct\":0.1},{\"rfm_segment\":\"Lost\",\"player_count\":14,\"avg_recency\":18.9285714286,\"avg_frequency\":3.1428571429,\"avg_monetary\":-72.4314285714,\"total_revenue\":-1014.04,\"revenue_share_pct\":-3.8},{\"rfm_segment\":\"Needs Attention\",\"player_count\":23,\"avg_recency\":3.652173913,\"avg_frequency\":9.9565217391,\"avg_monetary\":-298.4956521739,\"total_revenue\":-6865.4,\"revenue_share_pct\":-25.7}]",
     "rfm_segment_chart": {
       "labels": [
-        "New Customers",
+        "Champions",
+        "Loyal Customers",
         "At Risk",
         "Cannot Lose Them",
-        "Loyal Customers",
+        "New Customers",
+        "Promising",
+        "Lost",
         "Needs Attention"
       ],
       "datasets": [
         {
           "label": "Revenue by Segment",
           "data": [
-            -13043.230000000001,
-            -19831.59,
-            -50386.37,
-            -52422.22,
-            -2536397.67
+            16941.850000000006,
+            10873.839999999998,
+            3844.0100000000007,
+            1759.0099999999993,
+            1152.8,
+            14.249999999999947,
+            -1014.0400000000001,
+            -6865.3999999999905
           ],
           "borderColor": "rgb(60, 180, 120)",
           "backgroundColor": "rgba(60, 180, 120, 0.1)",
@@ -409,7 +415,7 @@
         }
       ]
     },
-    "whale_summary_table": "[{\"segment\":\"High Value\",\"player_count\":7,\"total_revenue\":-6174.91,\"avg_revenue\":-882.13,\"avg_sessions\":2.7142857143,\"player_pct\":14.0,\"revenue_pct\":0.2},{\"segment\":\"Minnow\",\"player_count\":10,\"total_revenue\":-2207463.3799999999,\"avg_revenue\":-220746.338,\"avg_sessions\":17.5,\"player_pct\":20.0,\"revenue_pct\":82.6},{\"segment\":\"Regular\",\"player_count\":30,\"total_revenue\":-457363.71,\"avg_revenue\":-15245.457,\"avg_sessions\":6.7666666667,\"player_pct\":60.0,\"revenue_pct\":17.1},{\"segment\":\"Whale\",\"player_count\":3,\"total_revenue\":-1079.08,\"avg_revenue\":-359.6933333333,\"avg_sessions\":2.3333333333,\"player_pct\":6.0,\"revenue_pct\":0.0}]",
+    "whale_summary_table": "[{\"segment\":\"High Value\",\"player_count\":15,\"total_revenue\":13863.92,\"avg_revenue\":924.2613333333,\"avg_sessions\":11.7333333333,\"player_pct\":15.0,\"revenue_pct\":51.9},{\"segment\":\"Minnow\",\"player_count\":20,\"total_revenue\":-8940.43,\"avg_revenue\":-447.0215,\"avg_sessions\":9.85,\"player_pct\":20.0,\"revenue_pct\":-33.5},{\"segment\":\"Regular\",\"player_count\":60,\"total_revenue\":6556.15,\"avg_revenue\":109.2691666667,\"avg_sessions\":5.3,\"player_pct\":60.0,\"revenue_pct\":24.5},{\"segment\":\"Whale\",\"player_count\":5,\"total_revenue\":15226.68,\"avg_revenue\":3045.336,\"avg_sessions\":19.0,\"player_pct\":5.0,\"revenue_pct\":57.0}]",
     "whale_pareto_chart": {
       "labels": [
         "High Value",
@@ -421,10 +427,10 @@
         {
           "label": "Revenue %",
           "data": [
-            0.2,
-            82.6,
-            17.1,
-            0.0
+            51.9,
+            -33.5,
+            24.5,
+            57.0
           ],
           "borderColor": "rgb(60, 180, 120)",
           "backgroundColor": "rgba(60, 180, 120, 0.1)",
@@ -433,7 +439,7 @@
         }
       ]
     },
-    "ltv_table": "[{\"segment\":\"High Value\",\"player_count\":7,\"avg_ltv\":-4221.7976190476,\"avg_weekly_revenue\":-422.1797619048,\"avg_weekly_churn\":0.1,\"total_ltv\":-29552.5833333333,\"ltv_share_pct\":1.5},{\"segment\":\"Minnow\",\"player_count\":10,\"avg_ltv\":-130672.8120734127,\"avg_weekly_revenue\":-26134.5624146825,\"avg_weekly_churn\":0.2,\"total_ltv\":-1306728.120734127,\"ltv_share_pct\":67.8},{\"segment\":\"Regular\",\"player_count\":30,\"avg_ltv\":-19277.237473545,\"avg_weekly_revenue\":-2891.5856210317,\"avg_weekly_churn\":0.15,\"total_ltv\":-578317.1242063493,\"ltv_share_pct\":30.0},{\"segment\":\"Whale\",\"player_count\":3,\"avg_ltv\":-4369.0666666667,\"avg_weekly_revenue\":-218.4533333333,\"avg_weekly_churn\":0.05,\"total_ltv\":-13107.2,\"ltv_share_pct\":0.7}]",
+    "ltv_table": "[{\"segment\":\"High Value\",\"player_count\":15,\"avg_ltv\":1355.946031746,\"avg_weekly_revenue\":135.5946031746,\"avg_weekly_churn\":0.1,\"total_ltv\":20339.1904761905,\"ltv_share_pct\":35.3},{\"segment\":\"Minnow\",\"player_count\":20,\"avg_ltv\":-388.6870416667,\"avg_weekly_revenue\":-77.7374083333,\"avg_weekly_churn\":0.2,\"total_ltv\":-7773.7408333333,\"ltv_share_pct\":-13.5},{\"segment\":\"Regular\",\"player_count\":60,\"avg_ltv\":152.5707989418,\"avg_weekly_revenue\":22.8856198413,\"avg_weekly_churn\":0.15,\"total_ltv\":9154.2479365079,\"ltv_share_pct\":15.9},{\"segment\":\"Whale\",\"player_count\":5,\"avg_ltv\":7180.5687777778,\"avg_weekly_revenue\":359.0284388889,\"avg_weekly_churn\":0.05,\"total_ltv\":35902.8438888889,\"ltv_share_pct\":62.3}]",
     "ltv_chart": {
       "labels": [
         "High Value",
@@ -445,10 +451,10 @@
         {
           "label": "Avg LTV ($)",
           "data": [
-            -4221.797619047618,
-            -130672.8120734127,
-            -19277.237473544974,
-            -4369.066666666667
+            1355.9460317460316,
+            -388.68704166666635,
+            152.57079894179896,
+            7180.568777777778
           ],
           "borderColor": "rgb(60, 180, 120)",
           "backgroundColor": "rgba(60, 180, 120, 0.1)",
@@ -458,12 +464,12 @@
       ]
     },
     "churn_funnel": {
-      "minimal": 0,
-      "low": 29,
-      "medium": 20,
-      "high": 1,
+      "minimal": 48,
+      "low": 43,
+      "medium": 7,
+      "high": 2,
       "critical": 0,
-      "total_players": 50
+      "total_players": 100
     }
   },
   "retention": {
@@ -475,8 +481,9 @@
         "2026-11-02/2026-11-08",
         "2026-11-09/2026-11-15",
         "2026-11-16/2026-11-22",
-        "2026-11-23/2026-11-29",
-        "2026-12-07/2026-12-13"
+        "2026-11-30/2026-12-06",
+        "2026-12-07/2026-12-13",
+        "2026-12-14/2026-12-20"
       ],
       "weeks": [
         "Week 0",
@@ -493,59 +500,59 @@
       "data": [
         [
           100.0,
-          83.3,
-          72.2,
+          61.8,
+          70.6,
+          67.6,
+          58.8,
+          79.4,
+          58.8,
+          64.7,
+          58.8,
+          29.4
+        ],
+        [
+          100.0,
+          54.5,
           66.7,
-          88.9,
-          77.8,
-          61.1,
-          72.2,
-          55.6,
-          22.2
-        ],
-        [
-          100.0,
-          52.6,
-          52.6,
-          63.2,
-          47.4,
-          73.7,
-          47.4,
-          63.2,
-          5.3,
+          39.4,
+          45.5,
+          60.6,
+          48.5,
+          63.6,
+          33.3,
           0.0
         ],
         [
           100.0,
-          0.0,
-          0.0,
-          25.0,
-          50.0,
-          0.0,
-          50.0,
-          0.0,
+          53.8,
+          30.8,
+          46.2,
+          46.2,
+          53.8,
+          46.2,
+          15.4,
           0.0,
           0.0
         ],
         [
           100.0,
-          25.0,
-          25.0,
-          25.0,
-          50.0,
-          25.0,
-          0.0,
+          54.5,
+          45.5,
+          45.5,
+          45.5,
+          54.5,
+          18.2,
           0.0,
           0.0,
           0.0
         ],
         [
           100.0,
-          100.0,
-          0.0,
-          100.0,
-          100.0,
-          0.0,
+          40.0,
+          40.0,
+          80.0,
+          60.0,
+          40.0,
           0.0,
           0.0,
           0.0,
@@ -553,9 +560,21 @@
         ],
         [
           100.0,
-          50.0,
-          50.0,
-          50.0,
+          0.0,
+          100.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          100.0,
+          0.0,
+          0.0,
+          0.0,
           0.0,
           0.0,
           0.0,
@@ -589,12 +608,12 @@
         ]
       ]
     },
-    "cohort_revenue": "[{\"cohort_week\":\"2026-10-12\\/2026-10-18\",\"Week 0\":-98143.87,\"Week 1\":-138657.14,\"Week 2\":-111913.93,\"Week 3\":-135608.2,\"Week 4\":-183416.69,\"Week 5\":-232634.98,\"Week 6\":-110525.98,\"Week 7\":-168179.04,\"Week 8\":-139490.04,\"Week 9\":-30368.25,\"Week 0_cum\":-98143.87,\"Week 1_cum\":-236801.01,\"Week 2_cum\":-348714.94,\"Week 3_cum\":-484323.14,\"Week 4_cum\":-667739.8300000001,\"Week 5_cum\":-900374.8100000001,\"Week 6_cum\":-1010900.79,\"Week 7_cum\":-1179079.8300000001,\"Week 8_cum\":-1318569.8700000001,\"Week 9_cum\":-1348938.1200000001},{\"cohort_week\":\"2026-10-19\\/2026-10-25\",\"Week 0\":-90939.35,\"Week 1\":-250233.44,\"Week 2\":-161592.9,\"Week 3\":-99674.53,\"Week 4\":-154902.89,\"Week 5\":-142917.96,\"Week 6\":-158995.13,\"Week 7\":-218699.49,\"Week 8\":-15929.42,\"Week 9\":0.0,\"Week 0_cum\":-90939.35,\"Week 1_cum\":-341172.79,\"Week 2_cum\":-502765.69,\"Week 3_cum\":-602440.22,\"Week 4_cum\":-757343.11,\"Week 5_cum\":-900261.0700000001,\"Week 6_cum\":-1059256.2000000002,\"Week 7_cum\":-1277955.6900000002,\"Week 8_cum\":-1293885.1100000001,\"Week 9_cum\":-1293885.1100000001},{\"cohort_week\":\"2026-10-26\\/2026-11-01\",\"Week 0\":-4594.58,\"Week 1\":0.0,\"Week 2\":0.0,\"Week 3\":-1432.45,\"Week 4\":-1798.4,\"Week 5\":0.0,\"Week 6\":-1648.18,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-4594.58,\"Week 1_cum\":-4594.58,\"Week 2_cum\":-4594.58,\"Week 3_cum\":-6027.03,\"Week 4_cum\":-7825.43,\"Week 5_cum\":-7825.43,\"Week 6_cum\":-9473.61,\"Week 7_cum\":-9473.61,\"Week 8_cum\":-9473.61,\"Week 9_cum\":-9473.61},{\"cohort_week\":\"2026-11-02\\/2026-11-08\",\"Week 0\":-2833.57,\"Week 1\":-1736.29,\"Week 2\":-247.21,\"Week 3\":-1387.18,\"Week 4\":-220.65,\"Week 5\":-247.71,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-2833.57,\"Week 1_cum\":-4569.86,\"Week 2_cum\":-4817.07,\"Week 3_cum\":-6204.25,\"Week 4_cum\":-6424.9,\"Week 5_cum\":-6672.61,\"Week 6_cum\":-6672.61,\"Week 7_cum\":-6672.61,\"Week 8_cum\":-6672.61,\"Week 9_cum\":-6672.61},{\"cohort_week\":\"2026-11-09\\/2026-11-15\",\"Week 0\":-206.12,\"Week 1\":-301.35,\"Week 2\":0.0,\"Week 3\":-147.73,\"Week 4\":-141.9,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-206.12,\"Week 1_cum\":-507.47,\"Week 2_cum\":-507.47,\"Week 3_cum\":-655.2,\"Week 4_cum\":-797.1,\"Week 5_cum\":-797.1,\"Week 6_cum\":-797.1,\"Week 7_cum\":-797.1,\"Week 8_cum\":-797.1,\"Week 9_cum\":-797.1},{\"cohort_week\":\"2026-11-16\\/2026-11-22\",\"Week 0\":-4312.21,\"Week 1\":-5879.89,\"Week 2\":-583.3,\"Week 3\":-391.19,\"Week 4\":0.0,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-4312.21,\"Week 1_cum\":-10192.1,\"Week 2_cum\":-10775.4,\"Week 3_cum\":-11166.59,\"Week 4_cum\":-11166.59,\"Week 5_cum\":-11166.59,\"Week 6_cum\":-11166.59,\"Week 7_cum\":-11166.59,\"Week 8_cum\":-11166.59,\"Week 9_cum\":-11166.59},{\"cohort_week\":\"2026-11-23\\/2026-11-29\",\"Week 0\":-393.93,\"Week 1\":0.0,\"Week 2\":0.0,\"Week 3\":0.0,\"Week 4\":0.0,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-393.93,\"Week 1_cum\":-393.93,\"Week 2_cum\":-393.93,\"Week 3_cum\":-393.93,\"Week 4_cum\":-393.93,\"Week 5_cum\":-393.93,\"Week 6_cum\":-393.93,\"Week 7_cum\":-393.93,\"Week 8_cum\":-393.93,\"Week 9_cum\":-393.93},{\"cohort_week\":\"2026-12-07\\/2026-12-13\",\"Week 0\":-754.01,\"Week 1\":0.0,\"Week 2\":0.0,\"Week 3\":0.0,\"Week 4\":0.0,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-754.01,\"Week 1_cum\":-754.01,\"Week 2_cum\":-754.01,\"Week 3_cum\":-754.01,\"Week 4_cum\":-754.01,\"Week 5_cum\":-754.01,\"Week 6_cum\":-754.01,\"Week 7_cum\":-754.01,\"Week 8_cum\":-754.01,\"Week 9_cum\":-754.01}]",
+    "cohort_revenue": "[{\"cohort_week\":\"2026-10-12\\/2026-10-18\",\"Week 0\":3745.51,\"Week 1\":5863.72,\"Week 2\":1299.37,\"Week 3\":798.7,\"Week 4\":3551.65,\"Week 5\":2339.33,\"Week 6\":3045.53,\"Week 7\":1420.29,\"Week 8\":-1238.0,\"Week 9\":-81.84,\"Week 0_cum\":3745.51,\"Week 1_cum\":9609.23,\"Week 2_cum\":10908.6,\"Week 3_cum\":11707.3,\"Week 4_cum\":15258.95,\"Week 5_cum\":17598.28,\"Week 6_cum\":20643.81,\"Week 7_cum\":22064.1,\"Week 8_cum\":20826.1,\"Week 9_cum\":20744.26},{\"cohort_week\":\"2026-10-19\\/2026-10-25\",\"Week 0\":932.92,\"Week 1\":1257.43,\"Week 2\":1449.59,\"Week 3\":365.31,\"Week 4\":-645.49,\"Week 5\":-577.15,\"Week 6\":144.58,\"Week 7\":-898.36,\"Week 8\":550.15,\"Week 9\":0.0,\"Week 0_cum\":932.92,\"Week 1_cum\":2190.35,\"Week 2_cum\":3639.94,\"Week 3_cum\":4005.25,\"Week 4_cum\":3359.76,\"Week 5_cum\":2782.61,\"Week 6_cum\":2927.19,\"Week 7_cum\":2028.83,\"Week 8_cum\":2578.98,\"Week 9_cum\":2578.98},{\"cohort_week\":\"2026-10-26\\/2026-11-01\",\"Week 0\":1059.57,\"Week 1\":1097.62,\"Week 2\":-367.8,\"Week 3\":263.35,\"Week 4\":20.58,\"Week 5\":1409.76,\"Week 6\":36.08,\"Week 7\":338.6,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":1059.57,\"Week 1_cum\":2157.19,\"Week 2_cum\":1789.39,\"Week 3_cum\":2052.74,\"Week 4_cum\":2073.32,\"Week 5_cum\":3483.08,\"Week 6_cum\":3519.16,\"Week 7_cum\":3857.76,\"Week 8_cum\":3857.76,\"Week 9_cum\":3857.76},{\"cohort_week\":\"2026-11-02\\/2026-11-08\",\"Week 0\":33.65,\"Week 1\":868.36,\"Week 2\":-876.81,\"Week 3\":1336.83,\"Week 4\":528.5,\"Week 5\":-1581.01,\"Week 6\":-187.98,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":33.65,\"Week 1_cum\":902.01,\"Week 2_cum\":25.2,\"Week 3_cum\":1362.03,\"Week 4_cum\":1890.53,\"Week 5_cum\":309.52,\"Week 6_cum\":121.54,\"Week 7_cum\":121.54,\"Week 8_cum\":121.54,\"Week 9_cum\":121.54},{\"cohort_week\":\"2026-11-09\\/2026-11-15\",\"Week 0\":-231.58,\"Week 1\":175.2,\"Week 2\":-305.43,\"Week 3\":-341.33,\"Week 4\":-164.45,\"Week 5\":127.04,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-231.58,\"Week 1_cum\":-56.38,\"Week 2_cum\":-361.81,\"Week 3_cum\":-703.14,\"Week 4_cum\":-867.59,\"Week 5_cum\":-740.55,\"Week 6_cum\":-740.55,\"Week 7_cum\":-740.55,\"Week 8_cum\":-740.55,\"Week 9_cum\":-740.55},{\"cohort_week\":\"2026-11-16\\/2026-11-22\",\"Week 0\":-47.78,\"Week 1\":0.0,\"Week 2\":214.15,\"Week 3\":0.0,\"Week 4\":0.0,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-47.78,\"Week 1_cum\":-47.78,\"Week 2_cum\":166.37,\"Week 3_cum\":166.37,\"Week 4_cum\":166.37,\"Week 5_cum\":166.37,\"Week 6_cum\":166.37,\"Week 7_cum\":166.37,\"Week 8_cum\":166.37,\"Week 9_cum\":166.37},{\"cohort_week\":\"2026-11-30\\/2026-12-06\",\"Week 0\":48.19,\"Week 1\":0.0,\"Week 2\":0.0,\"Week 3\":0.0,\"Week 4\":0.0,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":48.19,\"Week 1_cum\":48.19,\"Week 2_cum\":48.19,\"Week 3_cum\":48.19,\"Week 4_cum\":48.19,\"Week 5_cum\":48.19,\"Week 6_cum\":48.19,\"Week 7_cum\":48.19,\"Week 8_cum\":48.19,\"Week 9_cum\":48.19},{\"cohort_week\":\"2026-12-07\\/2026-12-13\",\"Week 0\":-61.77,\"Week 1\":0.0,\"Week 2\":0.0,\"Week 3\":0.0,\"Week 4\":0.0,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-61.77,\"Week 1_cum\":-61.77,\"Week 2_cum\":-61.77,\"Week 3_cum\":-61.77,\"Week 4_cum\":-61.77,\"Week 5_cum\":-61.77,\"Week 6_cum\":-61.77,\"Week 7_cum\":-61.77,\"Week 8_cum\":-61.77,\"Week 9_cum\":-61.77},{\"cohort_week\":\"2026-12-14\\/2026-12-20\",\"Week 0\":-8.46,\"Week 1\":0.0,\"Week 2\":0.0,\"Week 3\":0.0,\"Week 4\":0.0,\"Week 5\":0.0,\"Week 6\":0.0,\"Week 7\":0.0,\"Week 8\":0.0,\"Week 9\":0.0,\"Week 0_cum\":-8.46,\"Week 1_cum\":-8.46,\"Week 2_cum\":-8.46,\"Week 3_cum\":-8.46,\"Week 4_cum\":-8.46,\"Week 5_cum\":-8.46,\"Week 6_cum\":-8.46,\"Week 7_cum\":-8.46,\"Week 8_cum\":-8.46,\"Week 9_cum\":-8.46}]",
     "day_retention": {
-      "day_1": 4.0,
-      "day_7": 58.0,
-      "day_30": 92.0,
-      "total_players": 50
+      "day_1": 11.0,
+      "day_7": 53.0,
+      "day_30": 86.0,
+      "total_players": 100
     },
     "session_freq_chart": {
       "labels": [
@@ -610,9 +629,9 @@
           "label": "% of Players",
           "data": [
             0.0,
-            84.0,
-            14.0,
-            2.0,
+            83.0,
+            17.0,
+            0.0,
             0.0,
             0.0
           ],

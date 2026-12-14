@@ -72,7 +72,7 @@
                 <div class="px-6 py-4 flex items-center justify-between">
                     <h2 class="text-2xl font-bold text-white">Unit Economics</h2>
                     <div class="flex items-center gap-4 text-sm text-slate-400">
-                        <span>Last updated: <span id="last-updated">2026-12-14T20:54:36.762117Z</span></span>
+                        <span>Last updated: <span id="last-updated">2026-12-14T21:52:18.846938Z</span></span>
                     </div>
                 </div>
             </header>
@@ -83,19 +83,19 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
     <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
         <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Overall Hold %</p>
-        <p class="text-3xl font-bold text-emerald-400 mt-1">-430.31%</p>
+        <p class="text-3xl font-bold text-emerald-400 mt-1">3.38%</p>
     </div>
     <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
         <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Bets</p>
-        <p class="text-3xl font-bold text-blue-400 mt-1">$620.97K</p>
+        <p class="text-3xl font-bold text-blue-400 mt-1">$791.09K</p>
     </div>
     <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
         <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Payouts</p>
-        <p class="text-3xl font-bold text-amber-400 mt-1">$3.29M</p>
+        <p class="text-3xl font-bold text-amber-400 mt-1">$764.38K</p>
     </div>
     <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
         <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">House Revenue</p>
-        <p class="text-3xl font-bold text-white mt-1">$-2,672,081.08</p>
+        <p class="text-3xl font-bold text-white mt-1">$26.71K</p>
     </div>
 </div>
 
@@ -201,7 +201,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             
     // House Edge Chart
-    const houseEdgeData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fill": true, "label": "House Edge %", "tension": 0.3}], "labels": ["Blackjack", "Plinko", "Dice", "Mines", "Keno", "Roulette", "Limbo", "HiLo", "Pump", "CoinFlip", "DragonTower"]};
+    const houseEdgeData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [7.71, 4.5, 0.74, 0.0, 23.86, 0.11, 5.63, 3.06, 1.04, 0.0, 0.0], "fill": true, "label": "House Edge %", "tension": 0.3}], "labels": ["DragonTower", "HiLo", "Mines", "Dice", "Keno", "Pump", "Limbo", "Plinko", "Blackjack", "Roulette", "CoinFlip"]};
     new Chart(document.getElementById('houseEdgeChart'), {
         type: 'bar',
         data: houseEdgeData,
@@ -213,7 +213,7 @@
     });
 
     // Revenue Chart
-    const revenueData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [-34226.3, -240226.94999999998, -253389.36, -255064.38, -258757.01, -258797.31999999998, -260556.59000000003, -267364.64, -269214.22, -284086.74, -290397.57], "fill": true, "label": "Revenue ($)", "tension": 0.3}], "labels": ["Keno", "DragonTower", "CoinFlip", "Pump", "Mines", "Roulette", "HiLo", "Limbo", "Dice", "Blackjack", "Plinko"]};
+    const revenueData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [17252.510000000002, 6038.919999999998, 4010.350000000006, 3289.149999999994, 2179.220000000001, 732.320000000007, 534.4000000000087, 81.30999999999767, -1661.9599999999919, -2181.929999999993, -3567.970000000001], "fill": true, "label": "Revenue ($)", "tension": 0.3}], "labels": ["Keno", "DragonTower", "Limbo", "HiLo", "Plinko", "Blackjack", "Mines", "Pump", "Roulette", "CoinFlip", "Dice"]};
     new Chart(document.getElementById('revenueChart'), {
         type: 'bar',
         data: revenueData,
@@ -225,7 +225,7 @@
     });
 
     // Bet Distribution Chart
-    const betDistData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [0.0, 0.6, 1.5, 8.0, 12.6, 25.5, 51.8, 0.0, 0.0], "fill": true, "label": "% of Volume", "tension": 0.3}], "labels": ["$0-1", "$1-5", "$5-10", "$10-25", "$25-50", "$50-100", "$100-500", "$500-1K", "$1K+"]};
+    const betDistData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [0.0, 0.6, 2.1, 12.6, 22.5, 29.0, 33.2, 0.0, 0.0], "fill": true, "label": "% of Volume", "tension": 0.3}], "labels": ["$0-1", "$1-5", "$5-10", "$10-25", "$25-50", "$50-100", "$100-500", "$500-1K", "$1K+"]};
     new Chart(document.getElementById('betDistChart'), {
         type: 'bar',
         data: betDistData,
@@ -237,7 +237,7 @@
     });
 
     // Risk-Return Scatter
-    const rrData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.6)", "data": [{"r": 61.39837, "x": 0.0, "y": 0.0}, {"r": 59.88945, "x": 0.0, "y": 0.0}, {"r": 57.6405, "x": 0.0, "y": 0.0}, {"r": 57.60367, "x": 0.0, "y": 0.0}, {"r": 57.05919, "x": 0.0, "y": 0.0}, {"r": 56.57541, "x": 0.0, "y": 0.0}, {"r": 56.30359, "x": 0.0, "y": 0.0}, {"r": 55.96206, "x": 0.0, "y": 0.0}, {"r": 54.35082, "x": 0.0, "y": 0.0}, {"r": 54.14076, "x": 0.0, "y": 0.0}, {"r": 50.04303, "x": 0.0, "y": 0.0}], "label": "Games"}]};
+    const rrData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.6)", "data": [{"r": 78.29222, "x": 0.0, "y": 7.71}, {"r": 73.04551, "x": 0.0, "y": 4.5}, {"r": 72.66916, "x": 0.0, "y": 0.74}, {"r": 72.64241, "x": 0.0, "y": 0.0}, {"r": 72.31163000000001, "x": 0.0, "y": 23.86}, {"r": 71.52461, "x": 0.0, "y": 0.11}, {"r": 71.27063000000001, "x": 0.0, "y": 5.63}, {"r": 71.11726, "x": 0.0, "y": 3.06}, {"r": 70.4123, "x": 0.0, "y": 1.04}, {"r": 69.84352, "x": 0.0, "y": 0.0}, {"r": 67.95763000000001, "x": 0.0, "y": 0.0}], "label": "Games"}]};
     new Chart(document.getElementById('riskReturnChart'), {
         type: 'scatter',
         data: rrData,
@@ -252,7 +252,7 @@
     });
 
     // Populate tables
-    const houseEdgeTableData = "[{\"game_name\":\"Blackjack\",\"total_bets\":61398.37,\"bet_count\":1160,\"avg_bet\":52.9296293103,\"total_wins\":345485.11,\"win_count\":1154,\"total_losses\":-284086.74,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":99.48},{\"game_name\":\"Plinko\",\"total_bets\":59889.45,\"bet_count\":1151,\"avg_bet\":52.0325369244,\"total_wins\":350287.02,\"win_count\":1114,\"total_losses\":-290397.57,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":96.79},{\"game_name\":\"Dice\",\"total_bets\":57640.5,\"bet_count\":1119,\"avg_bet\":51.5107238606,\"total_wins\":326854.72,\"win_count\":1106,\"total_losses\":-269214.22,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":98.84},{\"game_name\":\"Mines\",\"total_bets\":57603.67,\"bet_count\":1120,\"avg_bet\":51.4318482143,\"total_wins\":316360.68,\"win_count\":1069,\"total_losses\":-258757.01,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":95.45},{\"game_name\":\"Keno\",\"total_bets\":57059.19,\"bet_count\":1083,\"avg_bet\":52.686232687,\"total_wins\":91285.49,\"win_count\":833,\"total_losses\":-34226.3,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":76.92},{\"game_name\":\"Roulette\",\"total_bets\":56575.41,\"bet_count\":1054,\"avg_bet\":53.6768595825,\"total_wins\":315372.73,\"win_count\":1011,\"total_losses\":-258797.32,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":95.92},{\"game_name\":\"Limbo\",\"total_bets\":56303.59,\"bet_count\":1101,\"avg_bet\":51.1385921889,\"total_wins\":323668.23,\"win_count\":1091,\"total_losses\":-267364.64,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":99.09},{\"game_name\":\"HiLo\",\"total_bets\":55962.06,\"bet_count\":1114,\"avg_bet\":50.2352423698,\"total_wins\":316518.65,\"win_count\":1097,\"total_losses\":-260556.59,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":98.47},{\"game_name\":\"Pump\",\"total_bets\":54350.82,\"bet_count\":1068,\"avg_bet\":50.8902808989,\"total_wins\":309415.2,\"win_count\":1040,\"total_losses\":-255064.38,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":97.38},{\"game_name\":\"CoinFlip\",\"total_bets\":54140.76,\"bet_count\":1099,\"avg_bet\":49.2636578708,\"total_wins\":307530.12,\"win_count\":1087,\"total_losses\":-253389.36,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":98.91},{\"game_name\":\"DragonTower\",\"total_bets\":50043.03,\"bet_count\":1067,\"avg_bet\":46.9006841612,\"total_wins\":290269.98,\"win_count\":1032,\"total_losses\":-240226.95,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":96.72}]";
+    const houseEdgeTableData = "[{\"game_name\":\"DragonTower\",\"total_bets\":78292.22,\"bet_count\":1955,\"avg_bet\":40.0471713555,\"total_wins\":72253.3,\"win_count\":944,\"total_losses\":6038.92,\"house_edge_pct\":7.71,\"hold_pct\":7.71,\"win_rate_pct\":48.29},{\"game_name\":\"HiLo\",\"total_bets\":73045.51,\"bet_count\":1810,\"avg_bet\":40.3566353591,\"total_wins\":69756.36,\"win_count\":896,\"total_losses\":3289.15,\"house_edge_pct\":4.5,\"hold_pct\":4.5,\"win_rate_pct\":49.5},{\"game_name\":\"Mines\",\"total_bets\":72669.16,\"bet_count\":1869,\"avg_bet\":38.881305511,\"total_wins\":72134.76,\"win_count\":917,\"total_losses\":534.4,\"house_edge_pct\":0.74,\"hold_pct\":0.74,\"win_rate_pct\":49.06},{\"game_name\":\"Dice\",\"total_bets\":72642.41,\"bet_count\":1828,\"avg_bet\":39.7387363239,\"total_wins\":76210.38,\"win_count\":930,\"total_losses\":-3567.97,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":50.88},{\"game_name\":\"Keno\",\"total_bets\":72311.63,\"bet_count\":1792,\"avg_bet\":40.3524720982,\"total_wins\":55059.12,\"win_count\":685,\"total_losses\":17252.51,\"house_edge_pct\":23.86,\"hold_pct\":23.86,\"win_rate_pct\":38.23},{\"game_name\":\"Pump\",\"total_bets\":71524.61,\"bet_count\":1824,\"avg_bet\":39.2130537281,\"total_wins\":71443.3,\"win_count\":901,\"total_losses\":81.31,\"house_edge_pct\":0.11,\"hold_pct\":0.11,\"win_rate_pct\":49.4},{\"game_name\":\"Limbo\",\"total_bets\":71270.63,\"bet_count\":1784,\"avg_bet\":39.9499047085,\"total_wins\":67260.28,\"win_count\":851,\"total_losses\":4010.35,\"house_edge_pct\":5.63,\"hold_pct\":5.63,\"win_rate_pct\":47.7},{\"game_name\":\"Plinko\",\"total_bets\":71117.26,\"bet_count\":1850,\"avg_bet\":38.4417621622,\"total_wins\":68938.04,\"win_count\":893,\"total_losses\":2179.22,\"house_edge_pct\":3.06,\"hold_pct\":3.06,\"win_rate_pct\":48.27},{\"game_name\":\"Blackjack\",\"total_bets\":70412.3,\"bet_count\":1822,\"avg_bet\":38.6456092206,\"total_wins\":69679.98,\"win_count\":905,\"total_losses\":732.32,\"house_edge_pct\":1.04,\"hold_pct\":1.04,\"win_rate_pct\":49.67},{\"game_name\":\"Roulette\",\"total_bets\":69843.52,\"bet_count\":1824,\"avg_bet\":38.2914035088,\"total_wins\":71505.48,\"win_count\":903,\"total_losses\":-1661.96,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":49.51},{\"game_name\":\"CoinFlip\",\"total_bets\":67957.63,\"bet_count\":1800,\"avg_bet\":37.7542388889,\"total_wins\":70139.56,\"win_count\":898,\"total_losses\":-2181.93,\"house_edge_pct\":0.0,\"hold_pct\":0.0,\"win_rate_pct\":49.89}]";
     const tbody1 = document.querySelector('#houseEdgeTable tbody');
     houseEdgeTableData.forEach(row => {
         const tr = document.createElement('tr');

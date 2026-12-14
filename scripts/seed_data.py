@@ -115,10 +115,13 @@ def seed_database(num_players: int = 50, sessions_per_player: int = 5, bets_per_
                 """, (EventType.BET, player_id, session_id, ts_bet, game_name, bet_amount, balance_before, current_balance, house_edge))
 
                 # Determine win/loss based on house edge
-                win_prob = 1 - house_edge
+                # For a fair game with house_edge: win_prob * avg_multiplier = 1 - house_edge
+                # We'll use a 2x payout on win, so win_prob = (1 - house_edge) / 2
+                # For 1% house edge: win_prob = 0.99 / 2 = 0.495 (49.5%)
+                win_prob = (1 - house_edge) / 2.0
                 if random.random() < win_prob:
-                    # Win - payout depends on game
-                    multiplier = random.uniform(1.5, 10.0) if house_edge < 0.05 else random.uniform(1.2, 3.0)
+                    # Win - 2x payout (standard even money bet)
+                    multiplier = 2.0
                     win_amount = round(bet_amount * multiplier, 2)
                     current_balance += win_amount
                     total_wins += win_amount
@@ -129,7 +132,7 @@ def seed_database(num_players: int = 50, sessions_per_player: int = 5, bets_per_
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, (EventType.WIN, player_id, session_id, ts_win, game_name, bet_amount, win_amount, balance_before - bet_amount, current_balance, multiplier))
                 else:
-                    # Loss
+                    # Loss - lose the bet amount
                     loss_amount = bet_amount
                     total_losses += loss_amount
 
