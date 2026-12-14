@@ -72,7 +72,7 @@
                 <div class="px-6 py-4 flex items-center justify-between">
                     <h2 class="text-2xl font-bold text-white">Executive Dashboard</h2>
                     <div class="flex items-center gap-4 text-sm text-slate-400">
-                        <span>Last updated: <span id="last-updated">2026-12-14T22:16:31.875152Z</span></span>
+                        <span>Last updated: <span id="last-updated">2026-12-14T22:19:22.176350Z</span></span>
                     </div>
                 </div>
             </header>
@@ -283,13 +283,10 @@
         }
 
         // Initialize KPIs first (before charts, so errors don't block KPIs)
-        document.addEventListener('DOMContentLoaded', function() {
-            
-        });
+        
 
         // Initialize charts after KPIs
-        document.addEventListener('DOMContentLoaded', function() {
-            
+        
     // House Edge Chart
     const houseEdgeData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [7.71, 4.5, 0.74, 0.0, 23.86, 0.11, 5.63, 3.06, 1.04, 0.0], "fill": true, "label": "House Edge %", "tension": 0.3}], "labels": ["DragonTower", "HiLo", "Mines", "Dice", "Keno", "Pump", "Limbo", "Plinko", "Blackjack", "Roulette"]};
     new Chart(document.getElementById('houseEdgeChart'), {
@@ -359,7 +356,6 @@
         }
     });
 
-        });
     </script>
     
 </body>

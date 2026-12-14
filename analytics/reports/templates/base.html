@@ -102,14 +102,10 @@
         }
 
         // Initialize KPIs first (before charts, so errors don't block KPIs)
-        document.addEventListener('DOMContentLoaded', function() {
-            {% block kpi_init %}{% endblock %}
-        });
+        {% block kpi_init %}{% endblock %}
 
         // Initialize charts after KPIs
-        document.addEventListener('DOMContentLoaded', function() {
-            {% block chart_init %}{% endblock %}
-        });
+        {% block chart_init %}{% endblock %}
     </script>
     {% block extra_scripts %}{% endblock %}
 </body>
