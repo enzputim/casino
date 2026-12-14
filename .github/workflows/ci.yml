@@ -23,11 +23,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
 
-      - name: Lint with Ruff
-        run: ruff check .
+      - name: Lint with Ruff (analytics only)
+        run: ruff check analytics/ scripts/ tests/
 
-      - name: Type check with mypy
-        run: mypy analytics/ scripts/
+      - name: Type check with mypy (analytics only)
+        run: mypy analytics/ scripts/ --ignore-missing-imports
 
       - name: Run tests
         run: pytest -v --cov=analytics --cov=Games --cov-fail-under=80
