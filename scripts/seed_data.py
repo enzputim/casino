@@ -73,16 +73,17 @@ def seed_database(num_players: int = 50, sessions_per_player: int = 5, bets_per_
             total_losses = 0.0
             games_played = 0
 
-            # Session start event
+            # Session start event - format timestamp as ISO with Z suffix
+            ts_start = session_start.strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z"
             conn.execute("""
                 INSERT INTO events (event_type, player_id, session_id, timestamp, initial_balance)
                 VALUES (?, ?, ?, ?, ?)
-            """, (EventType.SESSION_START, player_id, session_id, session_start.isoformat() + "Z", initial_balance))
+            """, (EventType.SESSION_START, player_id, session_id, ts_start, initial_balance))
 
             conn.execute("""
                 INSERT INTO sessions (player_id, session_id, started_at, initial_balance)
                 VALUES (?, ?, ?, ?)
-            """, (player_id, session_id, session_start.isoformat() + "Z", initial_balance))
+            """, (player_id, session_id, ts_start, initial_balance))
 
             # Simulate bets in session
             num_bets = random.randint(max(5, bets_per_session - 10), bets_per_session + 10)
@@ -107,10 +108,11 @@ def seed_database(num_players: int = 50, sessions_per_player: int = 5, bets_per_
                 total_bets += bet_amount
 
                 # Bet event
+                ts_bet = bet_time.strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z"
                 conn.execute("""
                     INSERT INTO events (event_type, player_id, session_id, timestamp, game_name, bet_amount, balance_before, balance_after, house_edge)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (EventType.BET, player_id, session_id, bet_time.isoformat() + "Z", game_name, bet_amount, balance_before, current_balance, house_edge))
+                """, (EventType.BET, player_id, session_id, ts_bet, game_name, bet_amount, balance_before, current_balance, house_edge))
 
                 # Determine win/loss based on house edge
                 win_prob = 1 - house_edge
@@ -121,33 +123,36 @@ def seed_database(num_players: int = 50, sessions_per_player: int = 5, bets_per_
                     current_balance += win_amount
                     total_wins += win_amount
 
+                    ts_win = bet_time.strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z"
                     conn.execute("""
                         INSERT INTO events (event_type, player_id, session_id, timestamp, game_name, bet_amount, win_amount, balance_before, balance_after, multiplier)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, (EventType.WIN, player_id, session_id, bet_time.isoformat() + "Z", game_name, bet_amount, win_amount, balance_before - bet_amount, current_balance, multiplier))
+                    """, (EventType.WIN, player_id, session_id, ts_win, game_name, bet_amount, win_amount, balance_before - bet_amount, current_balance, multiplier))
                 else:
                     # Loss
                     loss_amount = bet_amount
                     total_losses += loss_amount
 
+                    ts_loss = bet_time.strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z"
                     conn.execute("""
                         INSERT INTO events (event_type, player_id, session_id, timestamp, game_name, bet_amount, loss_amount, balance_before, balance_after)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, (EventType.LOSS, player_id, session_id, bet_time.isoformat() + "Z", game_name, bet_amount, loss_amount, balance_before - bet_amount, current_balance))
+                    """, (EventType.LOSS, player_id, session_id, ts_loss, game_name, bet_amount, loss_amount, balance_before - bet_amount, current_balance))
 
                 games_played += 1
 
             # Session end
             session_end = session_start + timedelta(seconds=session_duration)
+            ts_end = session_end.strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z"
             conn.execute("""
                 INSERT INTO events (event_type, player_id, session_id, timestamp, final_balance, total_bets, total_wins, total_losses, games_played, duration_seconds)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (EventType.SESSION_END, player_id, session_id, session_end.isoformat() + "Z", current_balance, total_bets, total_wins, total_losses, games_played, session_duration))
+            """, (EventType.SESSION_END, player_id, session_id, ts_end, current_balance, total_bets, total_wins, total_losses, games_played, session_duration))
 
             conn.execute("""
                 UPDATE sessions SET ended_at = ?, final_balance = ?, total_bets = ?, total_wins = ?, total_losses = ?, games_played = ?, duration_seconds = ?
                 WHERE session_id = ?
-            """, (session_end.isoformat() + "Z", current_balance, total_bets, total_wins, total_losses, games_played, session_duration, session_id))
+            """, (ts_end, current_balance, total_bets, total_wins, total_losses, games_played, session_duration, session_id))
 
         # Update player aggregates
         conn.execute("""

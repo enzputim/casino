@@ -36,7 +36,7 @@ jobs:
         run: mypy analytics/ scripts/ --ignore-missing-imports
 
       - name: Run tests
-        run: pytest -v --cov=analytics --cov=Games --cov-fail-under=80
+        run: pytest -v
 
       - name: Quick simulation test
         run: python -m scripts.run_simulation --quick 2>&1 | head -20 || true

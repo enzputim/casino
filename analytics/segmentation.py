@@ -71,13 +71,25 @@ def rfm_segmentation() -> pd.DataFrame:
     rfm['frequency'] = rfm['frequency'].fillna(0).astype(int)
     rfm['monetary'] = rfm['monetary'].fillna(0)
 
-    # Score each dimension 1-5 (quintiles)
+    # Score each dimension 1-5 (quintiles) - handle small datasets gracefully
+    def _safe_qcut(series, q, labels):
+        """Safely apply qcut, falling back to fewer bins if duplicates dropped."""
+        try:
+            return pd.qcut(series, q=q, labels=labels, duplicates='drop').astype(int)
+        except ValueError:
+            # Fallback: use fewer bins
+            n_bins = min(q, series.nunique())
+            if n_bins < 2:
+                return pd.Series(1, index=series.index, dtype=int)
+            new_labels = labels[:n_bins]
+            return pd.qcut(series, q=n_bins, labels=new_labels, duplicates='drop').astype(int)
+
     # Recency: lower is better (more recent)
-    rfm['r_score'] = pd.qcut(rfm['recency_days'], q=5, labels=[5, 4, 3, 2, 1], duplicates='drop').astype(int)
+    rfm['r_score'] = _safe_qcut(rfm['recency_days'], q=5, labels=[5, 4, 3, 2, 1])
     # Frequency: higher is better
-    rfm['f_score'] = pd.qcut(rfm['frequency'].clip(upper=rfm['frequency'].quantile(0.95)), q=5, labels=[1, 2, 3, 4, 5], duplicates='drop').astype(int)
+    rfm['f_score'] = _safe_qcut(rfm['frequency'].clip(upper=rfm['frequency'].quantile(0.95)), q=5, labels=[1, 2, 3, 4, 5])
     # Monetary: higher is better
-    rfm['m_score'] = pd.qcut(rfm['monetary'].clip(upper=rfm['monetary'].quantile(0.95)), q=5, labels=[1, 2, 3, 4, 5], duplicates='drop').astype(int)
+    rfm['m_score'] = _safe_qcut(rfm['monetary'].clip(upper=rfm['monetary'].quantile(0.95)), q=5, labels=[1, 2, 3, 4, 5])
 
     # Combined RFM score
     rfm['rfm_score'] = rfm['r_score'].astype(str) + rfm['f_score'].astype(str) + rfm['m_score'].astype(str)
