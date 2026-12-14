@@ -58,8 +58,9 @@ class TestBusinessMetrics:
         assert 'top_20_pct_revenue_share' in result
         assert 'top_20_pct_players' in result
         assert 'total_players' in result
+        assert 'profitable_players' in result
         assert 'top_20_revenue' in result
-        assert 'total_revenue' in result
+        assert 'total_positive_revenue' in result
 
     def test_day_retention_structure(self):
         """Test day retention returns expected keys."""

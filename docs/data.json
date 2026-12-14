@@ -15,11 +15,12 @@
         "total_revenue": 26706.32
       },
       "pareto": {
-        "top_20_pct_revenue_share": 108.9,
-        "top_20_pct_players": 20,
+        "top_20_pct_revenue_share": 69.4,
+        "top_20_pct_players": 13,
         "total_players": 100,
-        "top_20_revenue": 29090.6,
-        "total_revenue": 26706.32
+        "profitable_players": 66,
+        "top_20_revenue": 25037.29,
+        "total_positive_revenue": 36071.73
       },
       "retention": {
         "day_1": 11.0,
@@ -179,11 +180,12 @@
       ]
     },
     "pareto": {
-      "top_20_pct_revenue_share": 108.9,
-      "top_20_pct_players": 20,
+      "top_20_pct_revenue_share": 69.4,
+      "top_20_pct_players": 13,
       "total_players": 100,
-      "top_20_revenue": 29090.6,
-      "total_revenue": 26706.32
+      "profitable_players": 66,
+      "top_20_revenue": 25037.29,
+      "total_positive_revenue": 36071.73
     },
     "retention": {
       "day_1": 11.0,

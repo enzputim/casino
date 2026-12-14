@@ -189,22 +189,33 @@ def calculate_ltv_by_segment() -> pd.DataFrame:
 
 
 def calculate_pareto_revenue_share() -> dict:
-    """Pareto analysis: what % of revenue comes from top 20% of players?"""
+    """Pareto analysis: what % of POSITIVE revenue comes from top 20% of players?
+    
+    Only considers players with positive net_revenue for the Pareto analysis,
+    as negative revenue players (winners) distort the 80/20 principle.
+    """
     players = _get_players_df()
     if players.empty:
         return {'top_20_pct_revenue_share': 0.0, 'top_20_pct_players': 0, 'total_players': 0}
 
-    players = players.sort_values('net_revenue', ascending=False)
-    top_20_count = max(1, int(len(players) * 0.2))
-    top_20_revenue = players.head(top_20_count)['net_revenue'].sum()
-    total_revenue = players['net_revenue'].sum()
+    # Only consider players who contributed positive revenue (house profit)
+    profitable_players = players[players['net_revenue'] > 0].copy()
+    
+    if profitable_players.empty:
+        return {'top_20_pct_revenue_share': 0.0, 'top_20_pct_players': 0, 'total_players': len(players)}
+
+    profitable_players = profitable_players.sort_values('net_revenue', ascending=False)
+    top_20_count = max(1, int(len(profitable_players) * 0.2))
+    top_20_revenue = profitable_players.head(top_20_count)['net_revenue'].sum()
+    total_positive_revenue = profitable_players['net_revenue'].sum()
 
     return {
-        'top_20_pct_revenue_share': round(top_20_revenue / total_revenue * 100, 1) if total_revenue > 0 else 0,
+        'top_20_pct_revenue_share': round(top_20_revenue / total_positive_revenue * 100, 1) if total_positive_revenue > 0 else 0,
         'top_20_pct_players': top_20_count,
         'total_players': len(players),
+        'profitable_players': len(profitable_players),
         'top_20_revenue': round(top_20_revenue, 2),
-        'total_revenue': round(total_revenue, 2),
+        'total_positive_revenue': round(total_positive_revenue, 2),
     }
 
 
