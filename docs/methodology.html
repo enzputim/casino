@@ -72,7 +72,7 @@
                 <div class="px-6 py-4 flex items-center justify-between">
                     <h2 class="text-2xl font-bold text-white">Methodology</h2>
                     <div class="flex items-center gap-4 text-sm text-slate-400">
-                        <span>Last updated: <span id="last-updated">2026-12-14T22:57:34.577076Z</span></span>
+                        <span>Last updated: <span id="last-updated">2026-12-14T23:00:29.446786Z</span></span>
                     </div>
                 </div>
             </header>
@@ -323,16 +323,20 @@ def payout_scale(current_return):
     
     <!-- KPI initialization - runs after DOM is ready -->
     <script>
-        // IMMEDIATE VISUAL TEST - change body background to prove script runs
-        document.body.style.backgroundColor = '#1a1a2e';
-        document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
-        
-        
+        window.addEventListener('load', function() {
+            // IMMEDIATE VISUAL TEST - change body background to prove script runs
+            document.body.style.backgroundColor = '#1a1a2e';
+            document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
+            
+            
+        });
     </script>
     
     <!-- Chart initialization - runs after KPIs -->
     <script>
-        
+        window.addEventListener('load', function() {
+            
+        });
     </script>
     
 </body>
