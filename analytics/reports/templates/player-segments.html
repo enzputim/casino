@@ -7,6 +7,8 @@
 {% block kpi_init_inline %}
     // Populate KPIs immediately (before charts)
     // IMMEDIATE VISUAL TEST - change body background to prove script runs
+    console.log('KPI INIT START');
+    alert('KPI INIT START - script running');
     document.body.style.backgroundColor = '#1a1a2e';
     document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
     
@@ -44,6 +46,7 @@
         if (elAvgLTV) elAvgLTV.textContent = '$' + avgLTV.toLocaleString(undefined, {maximumFractionDigits: 0});
     } catch (e) {
         console.error('KPI update error:', e);
+        alert('KPI ERROR: ' + e.message);
     }
 {% endblock %}
 

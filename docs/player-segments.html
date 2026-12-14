@@ -72,7 +72,7 @@
                 <div class="px-6 py-4 flex items-center justify-between">
                     <h2 class="text-2xl font-bold text-white">Player Segments</h2>
                     <div class="flex items-center gap-4 text-sm text-slate-400">
-                        <span>Last updated: <span id="last-updated">2026-12-14T23:04:02.624041Z</span></span>
+                        <span>Last updated: <span id="last-updated">2026-12-14T23:07:00.298938Z</span></span>
                     </div>
                 </div>
             </header>
@@ -238,6 +238,8 @@
             
     // Populate KPIs immediately (before charts)
     // IMMEDIATE VISUAL TEST - change body background to prove script runs
+    console.log('KPI INIT START');
+    alert('KPI INIT START - script running');
     document.body.style.backgroundColor = '#1a1a2e';
     document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
     
@@ -275,6 +277,7 @@
         if (elAvgLTV) elAvgLTV.textContent = '$' + avgLTV.toLocaleString(undefined, {maximumFractionDigits: 0});
     } catch (e) {
         console.error('KPI update error:', e);
+        alert('KPI ERROR: ' + e.message);
     }
 
         });
