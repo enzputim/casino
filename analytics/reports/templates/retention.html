@@ -1,152 +1,261 @@
 {% extends "base.html" %}
 
 {% block title %}Retention & Cohorts - PyStake BI{% endblock %}
-
-{% block page_title %}Retention & Cohorts{% endblock %}
+{% block page_kicker %}Do players come back?{% endblock %}
+{% block page_title %}Retention &amp; Cohorts{% endblock %}
+{% block page_subtitle %}Cohorts group players by the week of their first session, so retention, play frequency and revenue buildup can be compared apples-to-apples over time.{% endblock %}
 
 {% block content %}
+<!-- Read in 30 seconds -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+    <div class="card p-5">
+        <div class="flex items-center gap-2 mb-2">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 text-xs font-bold flex items-center justify-center">1</span>
+            <h3 class="font-bold text-white text-sm">Cohort = signup week</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Every player joins the cohort for the Monday–Sunday week of their first session. Comparing players at the same age since signup separates real behavior change from simple growth in the player base.</p>
+    </div>
+    <div class="card p-5">
+        <div class="flex items-center gap-2 mb-2">
+            <span class="w-6 h-6 rounded-lg bg-blue-500/15 border border-blue-500/25 text-blue-300 text-xs font-bold flex items-center justify-center">2</span>
+            <h3 class="font-bold text-white text-sm">Week 0, Week 1, Week N</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed"><strong class="text-slate-200">Week 0</strong> is the signup week itself. <strong class="text-slate-200">Week N</strong> is N calendar weeks after signup. In the heatmap, a cell is the % of that cohort that played at least once during that week; a dash means the week hasn't happened yet for that cohort.</p>
+    </div>
+    <div class="card p-5">
+        <div class="flex items-center gap-2 mb-2">
+            <span class="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-bold flex items-center justify-center">3</span>
+            <h3 class="font-bold text-white text-sm">Week N_cum = running total</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed"><code>Week 2_cum</code> is cumulative house revenue per player from signup Week 0 through Week 2, inclusive: <code>(Week 0 + Week 1 + Week 2) ÷ cohort size</code>. It is a running total, not just Week 2's revenue.</p>
+    </div>
+</section>
+
 <!-- KPI Row -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 1 Retention</p>
-        <p class="text-3xl font-bold text-emerald-400 mt-1">{{ day_retention.day_1 }}%</p>
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Day 1 Return Rate</p>
+        <p class="text-3xl font-extrabold text-emerald-400 mt-2">{{ day_retention.day_1 }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Players who placed at least one session 1 day after their first session.</p>
     </div>
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 7 Retention</p>
-        <p class="text-3xl font-bold text-blue-400 mt-1">{{ day_retention.day_7 }}%</p>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Day 7 Return Rate</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ day_retention.day_7 }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Players who returned between 1 and 7 days after their first session.</p>
     </div>
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 30 Retention</p>
-        <p class="text-3xl font-bold text-purple-400 mt-1">{{ day_retention.day_30 }}%</p>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Day 30 Return Rate</p>
+        <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ day_retention.day_30 }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Players who returned at any point within 30 days of their first session.</p>
     </div>
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Players</p>
-        <p class="text-3xl font-bold text-white mt-1">{{ day_retention.total_players }}</p>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Cohorts Tracked</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">{{ cohorts_tracked }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Distinct signup-week cohorts created during the {{ dataset.window_days }}-day demo window.</p>
     </div>
-</div>
+</section>
 
 <!-- Cohort Retention Heatmap -->
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h3 class="text-lg font-semibold text-white mb-4">Cohort Retention Matrix (Weekly)</h3>
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm" id="cohortHeatmap">
+<section class="card p-6 mb-6">
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 mb-4">
+        <div>
+            <h3 class="text-lg font-bold text-white">Weekly cohort retention heatmap</h3>
+            <p class="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
+                Rows are signup-week cohorts. Cells show the percentage of that cohort with at least one session in Week N after signup.
+                Darker green = more of the cohort came back; <span class="text-slate-500">—</span> = week not yet observed for that cohort. Week 0 is 100% by definition.
+            </p>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] text-slate-500 shrink-0">
+            <span>Lower retention</span>
+            <span class="w-4 h-3 rounded-sm" style="background: rgba(60,180,120,0.18)"></span>
+            <span class="w-4 h-3 rounded-sm" style="background: rgba(60,180,120,0.40)"></span>
+            <span class="w-4 h-3 rounded-sm" style="background: rgba(60,180,120,0.62)"></span>
+            <span>Higher retention</span>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table text-sm">
             <thead>
-                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                    <th class="pb-3 px-3 sticky left-0 bg-slate-900 z-10">Cohort Week</th>
+                <tr>
+                    <th class="sticky-col">Cohort</th>
+                    <th class="num">Players</th>
                     {% for week in cohort_heatmap.weeks %}
-                    <th class="pb-3 px-3 text-center">{{ week }}</th>
+                    <th class="text-center">{{ week }}</th>
                     {% endfor %}
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-800">
+            <tbody>
+                {% for row in cohort_heatmap.rows %}
+                <tr>
+                    <td class="sticky-col font-semibold text-white">{{ row.cohort_label }}</td>
+                    <td class="num text-slate-400">{{ row.players | formatNumber }}</td>
+                    {% for cell in row.cells %}
+                        {% if cell.observed %}
+                            {% if cell.value >= 50 %}
+                            <td class="text-center heatmap-cell font-bold" style="background: rgba(60,180,120,0.62); color: #052e16;" title="{{ row.cohort_label }} · {{ cell.week }}: {{ cell.value }}% of the cohort played">{{ "%.0f"|format(cell.value) }}%</td>
+                            {% elif cell.value >= 25 %}
+                            <td class="text-center heatmap-cell font-semibold" style="background: rgba(60,180,120,0.40); color: #ecfdf5;" title="{{ row.cohort_label }} · {{ cell.week }}: {{ cell.value }}% of the cohort played">{{ "%.0f"|format(cell.value) }}%</td>
+                            {% elif cell.value > 0 %}
+                            <td class="text-center heatmap-cell" style="background: rgba(60,180,120,0.18); color: #cbd5e1;" title="{{ row.cohort_label }} · {{ cell.week }}: {{ cell.value }}% of the cohort played">{{ "%.0f"|format(cell.value) }}%</td>
+                            {% else %}
+                            <td class="text-center heatmap-cell" style="background: rgba(100,116,139,0.12); color: #64748b;" title="{{ row.cohort_label }} · {{ cell.week }}: no returning players recorded">0%</td>
+                            {% endif %}
+                        {% else %}
+                        <td class="text-center text-slate-600" title="{{ row.cohort_label }} · {{ cell.week }} is after the end of the data window">—</td>
+                        {% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
-    <p class="text-xs text-slate-500 mt-3">Values show % of cohort active in each week. Week 0 = signup week.</p>
-</div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        Later rows have fewer observed weeks because they signed up later. That is why the right side of the table empties out: those weeks haven't happened yet in the {{ dataset.window_days }}-day window.
+    </p>
+</section>
 
-<!-- Session Frequency -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">Session Frequency Distribution</h3>
+<!-- Session frequency & cohort LTV charts -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">How many sessions does a player play?</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Lifetime session count per player, grouped into buckets. The x-axis is total sessions played; the y-axis is the percentage of all players in that bucket.
+            Most players are light users, with a long tail of highly engaged regulars.
+        </p>
         <div class="chart-container">
             <canvas id="freqChart"></canvas>
         </div>
     </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">Cohort Revenue Buildup (LTV)</h3>
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Cohort LTV buildup — cumulative revenue per player</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Each line is one signup cohort. The y-axis is cumulative house revenue per player through that week (<code>Week N_cum</code>), not weekly revenue.
+            Lines stop at each cohort's last observed week. Compare lines vertically at the same week since signup, because later cohorts are younger.
+        </p>
         <div class="chart-container">
-            <canvas id="cohortRevChart"></canvas>
+            <canvas id="cohortLtvChart"></canvas>
         </div>
     </div>
-</div>
+</section>
 
-<!-- Cohort Revenue Table -->
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-    <h3 class="text-lg font-semibold text-white mb-4">Cohort Revenue by Week</h3>
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm" id="cohortRevTable">
+<!-- Cohort LTV table -->
+<section class="card p-6">
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 mb-4">
+        <div>
+            <h3 class="text-lg font-bold text-white">Cohort LTV by week — <code>Week N_cum</code> dollars per player</h3>
+            <p class="text-sm text-slate-400 mt-1 max-w-4xl leading-relaxed">
+                Every column is cumulative. <code>Week 2_cum</code> = average house revenue per player from signup Week 0 through Week 2, inclusive
+                = (Week 0 revenue + Week 1 revenue + Week 2 revenue) ÷ cohort size. It is a running total, not revenue earned only in Week 2.
+                A dash means that week hasn't been observed yet for that cohort.
+            </p>
+        </div>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 whitespace-nowrap">Cumulative, not weekly</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
             <thead>
-                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                    <th class="pb-3 px-3 sticky left-0 bg-slate-900 z-10">Cohort Week</th>
+                <tr>
+                    <th class="sticky-col">Cohort</th>
+                    <th class="num">Players</th>
+                    {% for header in ltv_week_headers %}
+                    <th class="num">{{ header }}</th>
+                    {% endfor %}
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-800">
+            <tbody>
+                {% for row in cohort_ltv_table %}
+                <tr>
+                    <td class="sticky-col font-semibold text-white">{{ row.cohort_label }}</td>
+                    <td class="num text-slate-400">{{ row.players | formatNumber }}</td>
+                    {% for cell in row.weeks %}
+                    <td class="num">
+                        {% if cell.value is not none %}
+                        <span class="{% if cell.value < 0 %}text-amber-300{% else %}text-slate-200{% endif %}">{{ cell.value | formatCurrency(2) }}</span>
+                        {% else %}
+                        <span class="text-slate-600">—</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
-</div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        Example: if a 100-player cohort generated $50 in Week 0, $30 in Week 1 and $20 in Week 2, then <code>Week 2_cum</code> = ($50 + $30 + $20) ÷ 100 = $1.00 per player.
+        Small early cohorts can bounce around, dip in a week where payouts exceed wagers, or briefly go negative simply because of random wins in a short sample.
+    </p>
+</section>
 {% endblock %}
 
 {% block chart_init %}
-    // Session Frequency Chart
-    const freqData = {{ session_freq_chart | tojson }};
-    new Chart(document.getElementById('freqChart'), {
+    // Session frequency distribution
+    makeChart('freqChart', {
         type: 'bar',
-        data: freqData,
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => v + '%' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+        data: {{ session_freq_chart | tojson }},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    title: (items) => `${items[0]?.label || ''} session(s)`,
+                    label: (ctx) => {
+                        const count = ctx.dataset.counts ? ctx.dataset.counts[ctx.dataIndex] : null;
+                        return `${formatPercent(ctx.parsed.y, 1)} of players` + (count !== null ? ` (${formatNumber(count)} players)` : '');
+                    }
+                })
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8' },
+                    title: { display: true, text: 'Total sessions per player (bucket)', color: '#94a3b8' }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: '% of players', color: '#94a3b8' }
+                }
+            }
+        }
     });
 
-    // Cohort Revenue Chart (line chart per cohort)
-    const cohortRevData = {{ cohort_revenue | tojson }};
-    if (cohortRevData && cohortRevData.length > 0) {
-        const weekCols = Object.keys(cohortRevData[0]).filter(k => k.startsWith('Week') && !k.endsWith('_cum'));
-        const datasets = cohortRevData.slice(0, 10).map((row, i) => ({
-            label: row.cohort_week,
-            data: weekCols.map(w => row[w] || 0),
-            borderColor: `hsl(${(i * 360 / 10) % 360}, 70%, 50%)`,
-            backgroundColor: `hsla(${(i * 360 / 10) % 360}, 70%, 50%, 0.1)`,
-            fill: false,
-            tension: 0.2,
-        }));
-        new Chart(document.getElementById('cohortRevChart'), {
-            type: 'line',
-            data: { labels: weekCols, datasets },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => '$' + v } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
-        });
-    }
-
-    // Cohort Heatmap
-    const heatmap = {{ cohort_heatmap | tojson }};
-    const tbody = document.querySelector('#cohortHeatmap tbody');
-    heatmap.data.forEach((row, i) => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/50';
-        let cells = `<td class="py-2 px-3 font-medium sticky left-0 bg-slate-900 z-10">${heatmap.cohorts[i]}</td>`;
-        row.forEach(val => {
-            const intensity = Math.min(val / 100, 1);
-            const bg = `rgba(60, 180, 120, ${0.1 + intensity * 0.4})`;
-            const color = val > 50 ? '#052e16' : val > 20 ? '#14532d' : '#94a3b8';
-            cells += `<td class="py-2 px-3 text-center heatmap-cell" style="background: ${bg}; color: ${color}; font-weight: ${val > 0 ? '600' : '400'}">${val > 0 ? val + '%' : '—'}</td>`;
-        });
-        tr.innerHTML = cells;
-        tbody.appendChild(tr);
+    // Cohort LTV line chart (cumulative $ per player, Week N_cum)
+    makeChart('cohortLtvChart', {
+        type: 'line',
+        data: {{ cohort_ltv_chart | tojson }},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#94a3b8', font: { size: 9 }, padding: 10, boxWidth: 8 }
+                },
+                tooltip: chartTooltip({
+                    title: (items) => items[0]?.label || '',
+                    label: (ctx) => {
+                        if (ctx.parsed.y === null || ctx.parsed.y === undefined) return null;
+                        return `${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y)} per player (cumulative)`;
+                    }
+                })
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8' }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) },
+                    title: { display: true, text: 'Cumulative house revenue per player ($)', color: '#94a3b8' }
+                }
+            }
+        }
     });
-
-    // Cohort Revenue Table
-    const revTbody = document.querySelector('#cohortRevTable tbody');
-    const revHeaders = document.querySelector('#cohortRevTable thead tr');
-    if (cohortRevData && cohortRevData.length > 0) {
-        const weekCols = Object.keys(cohortRevData[0]).filter(k => k.startsWith('Week'));
-        weekCols.forEach(w => {
-            const th = document.createElement('th');
-            th.className = 'pb-3 px-3 text-center';
-            th.textContent = w;
-            revHeaders.appendChild(th);
-        });
-
-        cohortRevData.forEach(row => {
-            const tr = document.createElement('tr');
-            tr.className = 'hover:bg-slate-800/50';
-            let cells = `<td class="py-2 px-3 font-medium sticky left-0 bg-slate-900 z-10">${row.cohort_week}</td>`;
-            weekCols.forEach(w => {
-                const val = row[w] || 0;
-                const cumVal = row[w + '_cum'] || 0;
-                cells += `<td class="py-2 px-3 text-center" title="Cumulative: $${cumVal.toFixed(2)}">$${val.toFixed(2)}</td>`;
-            });
-            tr.innerHTML = cells;
-            revTbody.appendChild(tr);
-        });
-    }
 {% endblock %}

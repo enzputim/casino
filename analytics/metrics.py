@@ -63,8 +63,9 @@ def calculate_house_edge_by_game() -> pd.DataFrame:
     merged['total_wins'] = merged['total_wins'].fillna(0)
     merged['win_count'] = merged['win_count'].fillna(0).astype(int)
     merged['total_losses'] = merged['total_bets'] - merged['total_wins']
-    # House edge can't be negative (clamp at 0)
-    merged['house_edge_pct'] = (merged['total_losses'] / merged['total_bets'] * 100).clip(lower=0).round(2)
+    # Realized edge can be negative in small samples; keep the raw estimate so
+    # variance is visible. It converges to the configured target over many bets.
+    merged['house_edge_pct'] = (merged['total_losses'] / merged['total_bets'] * 100).round(2)
     merged['hold_pct'] = merged['house_edge_pct']  # Same calculation
     merged['win_rate_pct'] = (merged['win_count'] / merged['bet_count'] * 100).round(2)
 
@@ -126,8 +127,12 @@ def calculate_bet_size_distribution() -> pd.DataFrame:
         total_volume=('bet_amount', 'sum'),
         avg_bet=('bet_amount', 'mean'),
     ).reset_index()
-    dist['pct_of_bets'] = (dist['count'] / dist['count'].sum() * 100).round(1)
-    dist['pct_of_volume'] = (dist['total_volume'] / dist['total_volume'].sum() * 100).round(1)
+    dist['count'] = dist['count'].fillna(0).astype(int)
+    dist['total_volume'] = dist['total_volume'].fillna(0.0)
+    dist['avg_bet'] = dist['avg_bet'].fillna(0.0)
+    dist['pct_of_bets'] = (dist['count'] / max(dist['count'].sum(), 1) * 100).round(1)
+    dist['pct_of_volume'] = (dist['total_volume'] / max(dist['total_volume'].sum(), 1) * 100).round(1)
+    dist['bet_bucket'] = dist['bet_bucket'].astype(str)
     return dist
 
 
@@ -186,6 +191,51 @@ def calculate_ltv_by_segment() -> pd.DataFrame:
     ).reset_index()
     seg['revenue_share_pct'] = (seg['total_revenue'] / seg['total_revenue'].sum() * 100).round(1)
     return seg
+
+
+def calculate_pareto_curve() -> dict:
+    """Cumulative revenue concentration among profitable players.
+
+    Returns chart-ready lists (percent of profitable players sorted from highest
+    revenue to lowest, cumulative % of positive revenue) plus summary numbers.
+    """
+    players = _get_players_df()
+    if players.empty:
+        return {
+            'player_pct': [],
+            'cumulative_revenue_pct': [],
+            'top_20_pct_revenue_share': 0.0,
+            'total_players': 0,
+            'profitable_players': 0,
+        }
+
+    profitable = players[players['net_revenue'] > 0].sort_values(
+        'net_revenue', ascending=False
+    )
+    if profitable.empty:
+        return {
+            'player_pct': [],
+            'cumulative_revenue_pct': [],
+            'top_20_pct_revenue_share': 0.0,
+            'total_players': len(players),
+            'profitable_players': 0,
+        }
+
+    revenues = profitable['net_revenue'].reset_index(drop=True)
+    total = float(revenues.sum())
+    n = len(revenues)
+    cumulative = (revenues.cumsum() / total * 100).round(2)
+    player_pct = [round((i + 1) / n * 100, 1) for i in range(n)]
+    top_20_count = max(1, int(n * 0.2))
+    top_20_share = round(float(revenues.head(top_20_count).sum()) / total * 100, 1) if total > 0 else 0.0
+
+    return {
+        'player_pct': player_pct,
+        'cumulative_revenue_pct': cumulative.tolist(),
+        'top_20_pct_revenue_share': top_20_share,
+        'total_players': len(players),
+        'profitable_players': n,
+    }
 
 
 def calculate_pareto_revenue_share() -> dict:
@@ -273,7 +323,9 @@ def calculate_day_retention() -> dict:
     merged['days_diff'] = (merged['started_at'] - merged['first_session']).dt.days
 
     unique_players = merged['player_id'].nunique()
-    day_1 = merged[merged['days_diff'] == 1]['player_id'].nunique() / unique_players * 100
+    # Cumulative return rate: % of players with at least one session within N days
+    # of their first session (day 1 <= day 7 <= day 30).
+    day_1 = merged[(merged['days_diff'] >= 1) & (merged['days_diff'] <= 1)]['player_id'].nunique() / unique_players * 100
     day_7 = merged[(merged['days_diff'] >= 1) & (merged['days_diff'] <= 7)]['player_id'].nunique() / unique_players * 100
     day_30 = merged[(merged['days_diff'] >= 1) & (merged['days_diff'] <= 30)]['player_id'].nunique() / unique_players * 100
 
@@ -281,31 +333,50 @@ def calculate_day_retention() -> dict:
         'day_1': round(day_1, 1),
         'day_7': round(day_7, 1),
         'day_30': round(day_30, 1),
-        'total_players': int(unique_players),
+        'total_players': unique_players,
     }
 
 
 def calculate_session_frequency() -> pd.DataFrame:
-    """Sessions per player per week distribution."""
+    """Distribution of total sessions per player (lifetime engagement)."""
     sessions = _get_sessions_df()
     if sessions.empty:
-        return pd.DataFrame()
+        return pd.DataFrame(columns=['frequency_bucket', 'player_count', 'pct'])
 
-    sessions = sessions.copy()
-    sessions['started_at'] = pd.to_datetime(sessions['started_at'])
-    sessions['week'] = sessions['started_at'].dt.to_period('W')
+    counts = sessions.groupby('player_id').size().reset_index(name='sessions_per_player')
 
-    weekly = sessions.groupby(['player_id', 'week']).size().reset_index(name='sessions_this_week')
-    freq = weekly.groupby('player_id')['sessions_this_week'].mean().reset_index()
-    freq.columns = ['player_id', 'avg_sessions_per_week']
+    bins = [0, 4, 8, 16, 32, float('inf')]
+    labels = ['1-3', '4-7', '8-15', '16-31', '32+']
+    counts['frequency_bucket'] = pd.cut(
+        counts['sessions_per_player'], bins=bins, labels=labels, right=False
+    )
 
-    bins = [0, 1, 2, 3, 5, 10, float('inf')]
-    labels = ['0-1', '1-2', '2-3', '3-5', '5-10', '10+']
-    freq['frequency_bucket'] = pd.cut(freq['avg_sessions_per_week'], bins=bins, labels=labels, right=False)
-
-    dist = freq.groupby('frequency_bucket', observed=False).size().reset_index(name='player_count')
+    dist = counts.groupby('frequency_bucket', observed=False).size().reset_index(name='player_count')
     dist['pct'] = (dist['player_count'] / dist['player_count'].sum() * 100).round(1)
     return dist
+
+
+def calculate_weekly_revenue() -> pd.DataFrame:
+    """Weekly house revenue, wager volume and active sessions over time."""
+    sessions = _get_sessions_df()
+    if sessions.empty:
+        return pd.DataFrame(columns=['week', 'week_label', 'revenue', 'wagers', 'sessions'])
+
+    sessions = sessions.copy()
+    sessions['started_at'] = pd.to_datetime(sessions['started_at'], errors='coerce')
+    sessions['session_revenue'] = sessions['total_bets'] - sessions['total_wins']
+    sessions['week'] = sessions['started_at'].dt.to_period('W')
+
+    weekly = sessions.groupby('week').agg(
+        revenue=('session_revenue', 'sum'),
+        wagers=('total_bets', 'sum'),
+        sessions=('session_id', 'count'),
+    ).reset_index().sort_values('week')
+    weekly['week_label'] = weekly['week'].apply(lambda p: p.start_time.strftime('%b %d'))
+    weekly['week'] = weekly['week'].astype(str)
+    weekly['revenue'] = weekly['revenue'].round(2)
+    weekly['wagers'] = weekly['wagers'].round(2)
+    return weekly
 
 
 # ============================================================================
@@ -367,17 +438,27 @@ def calculate_session_metrics() -> dict:
         return {
             'avg_session_duration': 0,
             'avg_bets_per_session': 0,
+            'avg_wager_per_session': 0,
             'avg_session_revenue': 0,
             'avg_games_per_session': 0,
             'total_sessions': 0,
+            'median_session_duration': 0,
         }
+
+    events = _get_events_df()
+    if not events.empty:
+        bet_events = events[events['event_type'] == 'bet']
+        bets_per_session = float(bet_events.groupby('session_id').size().mean()) if not bet_events.empty else 0.0
+    else:
+        bets_per_session = 0.0
 
     sessions = sessions.copy()
     sessions['session_revenue'] = sessions['total_bets'] - sessions['total_wins']
 
     return {
         'avg_session_duration': round(sessions['duration_seconds'].mean() / 60, 1),  # minutes
-        'avg_bets_per_session': round(sessions['total_bets'].mean(), 2),
+        'avg_bets_per_session': round(bets_per_session, 1),  # count of bets
+        'avg_wager_per_session': round(sessions['total_bets'].mean(), 2),  # $ wagered
         'avg_session_revenue': round(sessions['session_revenue'].mean(), 2),
         'avg_games_per_session': round(sessions['games_played'].mean(), 1),
         'total_sessions': len(sessions),
@@ -415,4 +496,48 @@ def get_executive_kpis() -> dict:
         'retention': calculate_day_retention(),
         'session_metrics': calculate_session_metrics(),
         'top_games': calculate_game_popularity().head(5).to_dict('records'),
+    }
+
+
+def get_dataset_summary() -> dict:
+    """Overview of the underlying event dataset, shown on every page."""
+    events = _get_events_df()
+    sessions = _get_sessions_df()
+    players = _get_players_df()
+    if events.empty:
+        return {
+            'players': 0,
+            'sessions': 0,
+            'bets': 0,
+            'games': 0,
+            'total_wagered': 0.0,
+            'avg_bet': 0.0,
+            'avg_sessions_per_player': 0.0,
+            'avg_bets_per_player': 0.0,
+            'first_activity': None,
+            'last_activity': None,
+        }
+    bets = events[events['event_type'] == 'bet']
+    num_bets = len(bets)
+    total_wagered = round(float(bets['bet_amount'].sum()), 2) if num_bets else 0.0
+    first_activity = None
+    last_activity = None
+    if not sessions.empty:
+        first_vals = sessions['started_at'].dropna()
+        last_vals = sessions['ended_at'].dropna()
+        if not first_vals.empty:
+            first_activity = str(first_vals.min())
+        if not last_vals.empty:
+            last_activity = str(last_vals.max())
+    return {
+        'players': len(players),
+        'sessions': len(sessions),
+        'bets': num_bets,
+        'games': int(bets['game_name'].nunique()) if not bets.empty else 0,
+        'total_wagered': total_wagered,
+        'avg_bet': round(total_wagered / num_bets, 2) if num_bets else 0.0,
+        'avg_sessions_per_player': round(len(sessions) / len(players), 1) if len(players) else 0.0,
+        'avg_bets_per_player': round(num_bets / len(players), 1) if len(players) else 0.0,
+        'first_activity': first_activity,
+        'last_activity': last_activity,
     }

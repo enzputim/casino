@@ -44,7 +44,7 @@ jobs:
         run: pytest -v
 
       - name: Quick simulation test
-        run: python -m scripts.run_simulation --quick 2>&1 | head -20 || true
+        run: python -m scripts.run_simulation --quick
 
   build-docs:
     needs: test
@@ -68,7 +68,7 @@ jobs:
         run: python -c "from analytics.storage import init_db; init_db()"
 
       - name: Seed demo data
-        run: python -m scripts.seed_data --players 100 --sessions 10 --bets 30
+        run: python -m scripts.seed_data --players 600 --sessions 12 --bets 60 --seed 42
 
       - name: Generate reports
         run: python -m scripts.generate_reports --output docs

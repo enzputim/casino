@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from analytics.storage import get_event_repo, get_player_repo, get_session_repo
+from CONSTANTS import get_return_ratio
 
 
 def _get_events_df() -> pd.DataFrame:
@@ -160,28 +161,32 @@ def rfm_segment_summary() -> pd.DataFrame:
 
 def whale_minnow_segmentation() -> pd.DataFrame:
     """
-    Simple segmentation by lifetime revenue percentiles.
-    Whale = top 5%, High Value = 5-20%, Regular = 20-80%, Minnow = bottom 80%
+    Value-tier segmentation by lifetime wager volume (total_bets).
+
+    Using wager volume instead of profit avoids calling a lucky low-volume
+    player a "Minnow" just because the house happened to lose money to them.
+
+    Whale = top 5%, High Value = 5-20%, Regular = 20-80%, Minnow = bottom 20%.
     """
     players = _get_players_df()
     if players.empty:
-        return pd.DataFrame(columns=['player_id', 'lifetime_revenue', 'segment'])
+        return pd.DataFrame(columns=['player_id', 'lifetime_revenue', 'segment', 'total_sessions'])
 
     players = players.copy()
     players['lifetime_revenue'] = players['net_revenue']
+    players['lifetime_wager'] = players['total_bets'].fillna(0)
 
-    # Percentile-based segments
-    p95 = players['lifetime_revenue'].quantile(0.95)
-    p80 = players['lifetime_revenue'].quantile(0.80)
-    p20 = players['lifetime_revenue'].quantile(0.20)
+    p95 = players['lifetime_wager'].quantile(0.95)
+    p80 = players['lifetime_wager'].quantile(0.80)
+    p20 = players['lifetime_wager'].quantile(0.20)
 
     def segment(row):
-        rev = row['lifetime_revenue']
-        if rev >= p95:
+        wager = row['lifetime_wager']
+        if wager >= p95:
             return 'Whale'
-        elif rev >= p80:
+        elif wager >= p80:
             return 'High Value'
-        elif rev >= p20:
+        elif wager >= p20:
             return 'Regular'
         else:
             return 'Minnow'
@@ -282,6 +287,89 @@ def cohort_revenue_matrix() -> pd.DataFrame:
     return revenue
 
 
+def cohort_summary() -> pd.DataFrame:
+    """Per-cohort summary: players, Week 0 revenue, revenue to date, revenue/player."""
+    sessions = _get_sessions_df()
+    if sessions.empty:
+        return pd.DataFrame(columns=[
+            'cohort_week', 'cohort_label', 'players', 'week_0_revenue',
+            'revenue_to_date', 'revenue_per_player',
+        ])
+
+    sessions = sessions.copy()
+    sessions['started_at'] = pd.to_datetime(sessions['started_at'], errors='coerce')
+    sessions['session_revenue'] = sessions['total_bets'] - sessions['total_wins']
+
+    first = sessions.sort_values('started_at').groupby('player_id')['started_at'].min().reset_index()
+    first['cohort_week'] = first['started_at'].dt.to_period('W')
+    cohort_map = first.set_index('player_id')['cohort_week']
+    sessions['cohort_week'] = sessions['player_id'].map(cohort_map)
+    sessions['session_week'] = sessions['started_at'].dt.to_period('W')
+    sessions['week_number'] = (sessions['session_week'] - sessions['cohort_week']).apply(lambda x: x.n)
+
+    sizes = sessions.groupby('cohort_week')['player_id'].nunique()
+    total_rev = sessions.groupby('cohort_week')['session_revenue'].sum()
+    week0_rev = (
+        sessions[sessions['week_number'] == 0]
+        .groupby('cohort_week')['session_revenue']
+        .sum()
+    )
+
+    summary = pd.DataFrame({
+        'players': sizes,
+        'week_0_revenue': week0_rev.reindex(sizes.index).fillna(0),
+        'revenue_to_date': total_rev.reindex(sizes.index).fillna(0),
+    }).sort_index().reset_index()
+
+    summary['revenue_per_player'] = (summary['revenue_to_date'] / summary['players']).round(2)
+    summary['week_0_revenue'] = summary['week_0_revenue'].round(2)
+    summary['revenue_to_date'] = summary['revenue_to_date'].round(2)
+    summary['cohort_label'] = summary['cohort_week'].apply(
+        lambda p: f"Week of {p.start_time.strftime('%b %d')}"
+    )
+    summary['cohort_week'] = summary['cohort_week'].astype(str)
+    return summary[[
+        'cohort_week', 'cohort_label', 'players', 'week_0_revenue',
+        'revenue_to_date', 'revenue_per_player',
+    ]]
+
+
+def cohort_ltv_by_week() -> pd.DataFrame:
+    """Cumulative house revenue per player by cohort and weeks since signup."""
+    sessions = _get_sessions_df()
+    if sessions.empty:
+        return pd.DataFrame()
+
+    sessions = sessions.copy()
+    sessions['started_at'] = pd.to_datetime(sessions['started_at'], errors='coerce')
+    sessions['session_revenue'] = sessions['total_bets'] - sessions['total_wins']
+
+    first = sessions.sort_values('started_at').groupby('player_id')['started_at'].min().reset_index()
+    first['cohort_week'] = first['started_at'].dt.to_period('W')
+    cohort_map = first.set_index('player_id')['cohort_week']
+    sessions['cohort_week'] = sessions['player_id'].map(cohort_map)
+    sessions['session_week'] = sessions['started_at'].dt.to_period('W')
+    sessions['week_number'] = (sessions['session_week'] - sessions['cohort_week']).apply(lambda x: x.n)
+
+    cohort_sizes = sessions.groupby('cohort_week')['player_id'].nunique()
+    pivot = sessions.pivot_table(
+        index='cohort_week',
+        columns='week_number',
+        values='session_revenue',
+        aggfunc='sum',
+        fill_value=0,
+    ).sort_index()
+    pivot = pivot.reindex(sorted(pivot.columns), axis=1)
+    cumulative = pivot.cumsum(axis=1).div(cohort_sizes, axis=0).round(2)
+    cumulative.columns = [f'Week {int(c)}' for c in cumulative.columns]
+    cumulative = cumulative.reset_index()
+    cumulative['cohort_label'] = cumulative['cohort_week'].apply(
+        lambda p: f"Week of {p.start_time.strftime('%b %d')}"
+    )
+    cumulative['cohort_week'] = cumulative['cohort_week'].astype(str)
+    return cumulative
+
+
 # ============================================================================
 # CHURN RISK SCORING
 # ============================================================================
@@ -371,39 +459,54 @@ def churn_funnel() -> dict:
 
 def calculate_ltv_by_segment() -> pd.DataFrame:
     """
-    Estimate LTV by segment using simple formula:
-    LTV = (Avg Revenue Per Session) * (Avg Sessions Per Week) * (1 / Weekly Churn Rate) * 52
+    Estimate lifetime value (LTV) per value tier.
+
+    We use the standard unit-economics identity:
+
+        LTV = (Avg weekly house revenue per player) / (Weekly churn rate)
+
+    Expected weekly house revenue is modelled as observed average weekly wager
+    volume multiplied by the configured target house margin (1 - RTP). Using
+    the configured margin keeps the estimate stable and avoids showing a
+    negative LTV just because a small sample happened to run above expectation.
+
+    This is a deliberately simple model; a production system would fit churn
+    with survival analysis or BG/NBD.
     """
     sessions = _get_sessions_df()
     players = _get_players_df()
 
     if sessions.empty or players.empty:
-        return pd.DataFrame(columns=['segment', 'player_count', 'avg_ltv', 'avg_weekly_revenue', 'weekly_churn_rate'])
+        return pd.DataFrame(columns=[
+            'segment', 'player_count', 'avg_ltv', 'avg_weekly_revenue', 'weekly_churn_rate'
+        ])
+
+    house_margin = 1.0 - get_return_ratio()
 
     sessions = sessions.copy()
     sessions['started_at'] = pd.to_datetime(sessions['started_at'], errors='coerce')
-    sessions['session_revenue'] = sessions['total_bets'] - sessions['total_wins']
     sessions['week'] = sessions['started_at'].dt.to_period('W')
 
-    # Weekly revenue per player
-    weekly = sessions.groupby(['player_id', 'week'])['session_revenue'].sum().reset_index()
+    # Average weekly wager volume per player
+    weekly = sessions.groupby(['player_id', 'week'])['total_bets'].sum().reset_index()
     player_weekly = weekly.groupby('player_id').agg(
-        avg_weekly_revenue=('session_revenue', 'mean'),
+        avg_weekly_wager=('total_bets', 'mean'),
         weeks_active=('week', 'nunique'),
     ).reset_index()
 
-    # Merge with segments
     seg = whale_minnow_segmentation()
     merged = seg.merge(player_weekly, on='player_id', how='left')
-    merged['avg_weekly_revenue'] = merged['avg_weekly_revenue'].fillna(0)
+    merged['avg_weekly_wager'] = merged['avg_weekly_wager'].fillna(0)
     merged['weeks_active'] = merged['weeks_active'].fillna(1)
 
-    # Estimate weekly churn rate per segment (inverse of retention)
-    # Simplified: assume 20% weekly churn for minnows, 10% regular, 5% high value, 2% whales
+    # Expected weekly house revenue = weekly wager volume * target margin
+    merged['avg_weekly_revenue'] = merged['avg_weekly_wager'] * house_margin
+
+    # Segment-level weekly churn assumptions (documented in Methodology)
     churn_rates = {'Minnow': 0.20, 'Regular': 0.15, 'High Value': 0.10, 'Whale': 0.05}
     merged['weekly_churn_rate'] = merged['segment'].map(churn_rates).fillna(0.15)
 
-    # LTV = weekly_revenue / weekly_churn_rate * 52 (annualized)
+    # Expected lifetime (weeks) = 1 / churn rate; LTV = weekly revenue * that
     merged['ltv'] = merged['avg_weekly_revenue'] / merged['weekly_churn_rate'].replace(0, 0.15)
 
     ltv_summary = merged.groupby('segment', observed=False).agg(
@@ -413,6 +516,9 @@ def calculate_ltv_by_segment() -> pd.DataFrame:
         avg_weekly_churn=('weekly_churn_rate', 'mean'),
         total_ltv=('ltv', 'sum'),
     ).reset_index()
+    ltv_summary['avg_ltv'] = ltv_summary['avg_ltv'].round(2)
+    ltv_summary['avg_weekly_revenue'] = ltv_summary['avg_weekly_revenue'].round(2)
+    ltv_summary['total_ltv'] = ltv_summary['total_ltv'].round(2)
     ltv_summary['ltv_share_pct'] = (ltv_summary['total_ltv'] / ltv_summary['total_ltv'].sum() * 100).round(1)
     return ltv_summary
 

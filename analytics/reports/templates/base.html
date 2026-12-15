@@ -3,124 +3,274 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PyStake BI — a business intelligence showcase built on a simulated casino analytics pipeline.">
     <title>{% block title %}PyStake Business Intelligence{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Inter', sans-serif; }
-        .chart-container { position: relative; height: 300px; width: 100%; }
-        .kpi-card { transition: transform 0.2s; }
-        .kpi-card:hover { transform: translateY(-2px); }
-        .sidebar-link { transition: all 0.2s; }
-        .sidebar-link:hover { background: rgba(60, 180, 120, 0.1); }
-        .sidebar-link.active { background: rgba(60, 180, 120, 0.2); border-left: 3px solid #3CB478; }
-        .heatmap-cell { transition: background 0.2s; }
-        .heatmap-cell:hover { transform: scale(1.02); }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #020617;
+            background-image:
+                radial-gradient(900px 500px at 85% -10%, rgba(16, 185, 129, 0.09), transparent 60%),
+                radial-gradient(700px 450px at 10% 0%, rgba(59, 130, 246, 0.07), transparent 55%);
+        }
+        main { min-width: 0; }
+        .card {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.68));
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            border-radius: 1rem;
+            box-shadow: 0 12px 30px rgba(2, 6, 23, 0.25);
+            min-width: 0;
+        }
+        .grid > * { min-width: 0; }
+        .kpi-card {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(60, 180, 120, 0.45);
+            box-shadow: 0 16px 34px rgba(2, 6, 23, 0.4);
+        }
+        .sidebar-link { transition: all 0.18s ease; border-left: 3px solid transparent; }
+        .sidebar-link:hover { background: rgba(60, 180, 120, 0.08); color: #fff; }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, rgba(60, 180, 120, 0.18), transparent);
+            border-left-color: #3CB478;
+            color: #fff;
+        }
+        .chart-container { position: relative; height: 320px; width: 100%; }
+        .chart-container.tall { height: 360px; }
+        .chart-container.short { height: 280px; }
+        .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
+        .heatmap-cell:hover { transform: scale(1.04); filter: brightness(1.12); z-index: 2; position: relative; }
+        .badge-sim {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid rgba(60, 180, 120, 0.35);
+            background: rgba(60, 180, 120, 0.08);
+            color: #6ee7b7;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            white-space: nowrap;
+        }
+        .section-kicker {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            font-weight: 700;
+            color: #34d399;
+        }
+        .formula {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px solid rgba(51, 65, 85, 0.75);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            overflow-x: auto;
+            line-height: 1.55;
+        }
+        .table-wrap { overflow-x: auto; max-width: 100%; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            padding: 0 0.75rem 0.7rem;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+            white-space: nowrap;
+        }
+        .data-table td {
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+            white-space: nowrap;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+        }
+        .data-table tbody tr:hover { background: rgba(30, 41, 59, 0.45); }
+        .data-table tbody tr:last-child td { border-bottom: 0; }
+        .sticky-col { position: sticky; left: 0; z-index: 2; background: #0f172a; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .callout {
+            border-left: 3px solid #3CB478;
+            background: rgba(6, 78, 59, 0.16);
+            border-radius: 0 0.75rem 0.75rem 0;
+            padding: 0.9rem 1rem;
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+        .callout.amber {
+            border-left-color: #f59e0b;
+            background: rgba(120, 53, 15, 0.16);
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.86em;
+            color: #6ee7b7;
+            background: rgba(2, 6, 23, 0.55);
+            padding: 0.08rem 0.3rem;
+            border-radius: 0.35rem;
+        }
+        .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
+        @media (max-width: 900px) {
+            aside { display: none; }
+            main { margin-left: 0 !important; }
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
     <div class="flex">
         <!-- Sidebar -->
-        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-900 border-r border-slate-800 flex flex-col z-10">
-            <div class="p-6 border-b border-slate-800">
-                <h1 class="text-xl font-bold text-emerald-400 flex items-center gap-2">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                    </svg>
-                    PyStake BI
-                </h1>
-                <p class="text-xs text-slate-500 mt-1">Business Intelligence Dashboard</p>
+        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-950/95 border-r border-slate-800/80 flex flex-col z-20">
+            <div class="p-5 border-b border-slate-800/80">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold tracking-tight text-white leading-tight">PyStake <span class="text-emerald-400">BI</span></h1>
+                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Casino simulator → BI showcase</p>
+                    </div>
+                </a>
+                <div class="mt-4">
+                    <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> SIMULATED DATA</span>
+                </div>
             </div>
-            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
-                <a href="index.html" class="sidebar-link {% if page == 'index' %}active{% endif %} flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                    Executive Dashboard
+
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <p class="px-3 pt-2 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Explore the business</p>
+                <a href="index.html" class="sidebar-link {% if page == 'index' %}active{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    <span class="font-medium">Executive Dashboard</span>
                 </a>
-                <a href="unit-economics.html" class="sidebar-link {% if page == 'unit-economics' %}active{% endif %} flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Unit Economics
+                <a href="unit-economics.html" class="sidebar-link {% if page == 'unit-economics' %}active{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="font-medium">Unit Economics</span>
                 </a>
-                <a href="player-segments.html" class="sidebar-link {% if page == 'player-segments' %}active{% endif %} flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                    Player Segments
+                <a href="player-segments.html" class="sidebar-link {% if page == 'player-segments' %}active{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span class="font-medium">Player Segments</span>
                 </a>
-                <a href="retention.html" class="sidebar-link {% if page == 'retention' %}active{% endif %} flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Retention & Cohorts
+                <a href="retention.html" class="sidebar-link {% if page == 'retention' %}active{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="font-medium">Retention &amp; Cohorts</span>
                 </a>
-                <a href="monte-carlo.html" class="sidebar-link {% if page == 'monte-carlo' %}active{% endif %} flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                    Monte Carlo Validation
+                <a href="monte-carlo.html" class="sidebar-link {% if page == 'monte-carlo' %}active{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <span class="font-medium">Monte Carlo Validation</span>
                 </a>
-                <a href="methodology.html" class="sidebar-link {% if page == 'methodology' %}active{% endif %} flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    Methodology
+                <a href="methodology.html" class="sidebar-link {% if page == 'methodology' %}active{% endif %} flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span class="font-medium">Methodology &amp; Simulation</span>
                 </a>
             </nav>
-            <div class="p-4 border-t border-slate-800">
-                <a href="https://github.com/enzputim/casino" target="_blank" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1">
+
+            <div class="p-4 border-t border-slate-800/80 space-y-3">
+                <a href="https://github.com/enzputim/casino" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-2">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-                    View Source
+                    View source on GitHub
                 </a>
+                <p class="text-[10px] text-slate-600 leading-relaxed">Static dashboard generated from SQLite. No real money, accounts or personal data.</p>
             </div>
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 ml-64 min-h-screen">
-            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-sm border-b border-slate-800 z-20">
-                <div class="px-6 py-4 flex items-center justify-between">
-                    <h2 class="text-2xl font-bold text-white">{% block page_title %}Dashboard{% endblock %}</h2>
-                    <div class="flex items-center gap-4 text-sm text-slate-400">
-                        <span>Last updated: <span id="last-updated">{{ data.generated_at if data and data.generated_at else 'Just now' }}</span></span>
+        <main class="flex-1 ml-64 min-w-0 min-h-screen">
+            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
+                <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
+                    <div>
+                        <span class="section-kicker">{% block page_kicker %}Business intelligence{% endblock %}</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mt-1">{% block page_title %}Dashboard{% endblock %}</h2>
+                        <p class="text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">{% block page_subtitle %}{% endblock %}</p>
+                    </div>
+                    <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
+                        <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
+                        <span class="text-[11px] text-slate-500">Generated {{ data.generated_display }}</span>
                     </div>
                 </div>
             </header>
 
-            <div class="p-6 md:p-8 lg:p-10">
+            <div class="px-6 md:px-10 py-8 max-w-[1500px]">
                 {% block content %}{% endblock %}
+
+                <footer class="mt-12 pt-6 border-t border-slate-800/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11px] text-slate-600">
+                    <span>Generated {{ data.generated_display }} · PyStake BI — simulated casino analytics showcase. Every figure comes from the seeded SQLite event log unless explicitly marked as a worked example.</span>
+                    <a href="methodology.html" class="text-emerald-400/80 hover:text-emerald-300">How this was built →</a>
+                </footer>
             </div>
         </main>
     </div>
 
     <script>
-        // Format numbers
+        // Shared JS helpers for every page.
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;
+            Chart.defaults.plugins.legend.labels.boxWidth = 8;
+            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.animation.duration = 550;
+        }
+
         function formatNumber(num, decimals = 0) {
-            if (num === null || num === undefined) return '—';
-            if (num >= 1e9) return (num / 1e9).toFixed(decimals) + 'B';
-            if (num >= 1e6) return (num / 1e6).toFixed(decimals) + 'M';
-            if (num >= 1e3) return (num / 1e3).toFixed(decimals) + 'K';
-            return num.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            const value = Number(num);
+            if (Math.abs(value) >= 1e9) return (value / 1e9).toFixed(decimals) + 'B';
+            if (Math.abs(value) >= 1e6) return (value / 1e6).toFixed(decimals) + 'M';
+            if (Math.abs(value) >= 1e3) return (value / 1e3).toFixed(decimals) + 'K';
+            return value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
         }
 
         function formatCurrency(num, decimals = 2) {
-            return '$' + formatNumber(num, decimals);
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            const value = Number(num);
+            const sign = value < 0 ? '-' : '';
+            return sign + '$' + formatNumber(Math.abs(value), decimals);
         }
 
         function formatPercent(num, decimals = 1) {
-            return num.toFixed(decimals) + '%';
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            return Number(num).toFixed(decimals) + '%';
         }
 
-        // Initialize KPIs first (before charts, so errors don't block KPIs)
-        {% block kpi_init %}{% endblock %}
+        function chartTooltip(callbacks = {}) {
+            return {
+                backgroundColor: 'rgba(2, 6, 23, 0.96)',
+                borderColor: 'rgba(51, 65, 85, 0.95)',
+                borderWidth: 1,
+                titleColor: '#f8fafc',
+                bodyColor: '#cbd5e1',
+                padding: 12,
+                cornerRadius: 8,
+                displayColors: true,
+                callbacks: callbacks,
+            };
+        }
 
-        // Initialize charts after KPIs
+        function makeChart(id, config) {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            return new Chart(el, config);
+        }
+    </script>
+    <script>
         {% block chart_init %}{% endblock %}
     </script>
-    
-    <!-- KPI initialization - runs after DOM is ready (script at bottom of body) -->
-    <script>
-        // IMMEDIATE VISUAL TEST - change body background to prove script runs
-        document.body.style.backgroundColor = '#1a1a2e';
-        document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
-        
-        {% block kpi_init_inline %}{% endblock %}
-    </script>
-    
-    <!-- Chart initialization - runs after KPIs -->
-    <script>
-        {% block chart_init_inline %}{% endblock %}
-    </script>
-    {% block extra_scripts %}{% endblock %}
 </body>
 </html>

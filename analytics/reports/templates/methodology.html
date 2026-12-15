@@ -1,160 +1,537 @@
 {% extends "base.html" %}
 
-{% block title %}Methodology - PyStake BI{% endblock %}
-
-{% block page_title %}Methodology{% endblock %}
+{% block title %}Methodology & Simulation - PyStake BI{% endblock %}
+{% block page_kicker %}How it works, start to finish{% endblock %}
+{% block page_title %}Methodology &amp; Simulation{% endblock %}
+{% block page_subtitle %}Everything you need to explain this dashboard without a follow-up question: the simulation engine, the event pipeline, every formula with a worked example, cohort and Week N_cum definitions, segmentation rules, LTV assumptions and honest limitations.{% endblock %}
 
 {% block content %}
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h2 class="text-xl font-bold text-white mb-4">Metric Definitions</h2>
-    <div class="space-y-4">
-        {% for name, definition in metrics_definitions.items() %}
-        <div class="p-4 bg-slate-800/50 rounded-lg border-l-4 border-emerald-500">
-            <h3 class="font-semibold text-emerald-300 mb-1">{{ name.replace('_', ' ').title() }}</h3>
-            <p class="text-slate-300 text-sm">{{ definition }}</p>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h2 class="text-xl font-bold text-white mb-4">Key Assumptions</h2>
-    <div class="space-y-3">
-        {% for assumption in assumptions %}
-        <div class="flex gap-3 p-3 bg-slate-800/50 rounded-lg">
-            <svg class="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-            <p>{{ assumption }}</p>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h2 class="text-xl font-bold text-white mb-4">Data Pipeline</h2>
-    <div class="space-y-4">
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                <span class="text-emerald-400 font-bold text-lg">1</span>
-            </div>
-            <div>
-                <h3 class="font-semibold text-white">Event Emission</h3>
-                <p class="text-slate-400 text-sm">Games decorated with <code>@track_business_events</code> emit SessionStart, Bet, Win, Loss, SessionEnd events to SQLite.</p>
-            </div>
-        </div>
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                <span class="text-emerald-400 font-bold text-lg">2</span>
-            </div>
-            <div>
-                <h3 class="font-semibold text-white">Storage</h3>
-                <p class="text-slate-400 text-sm">SQLite with WAL mode. Tables: <code>events</code>, <code>sessions</code>, <code>players</code>. Indexed on (game, timestamp), (player, session).</p>
-            </div>
-        </div>
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                <span class="text-emerald-400 font-bold text-lg">3</span>
-            </div>
-            <div>
-                <h3 class="font-semibold text-white">Aggregation</h3>
-                <p class="text-slate-400 text-sm">Pandas reads from SQL, computes metrics: house edge, ARPU, LTV, retention, segmentation. All functions return DataFrames.</p>
-            </div>
-        </div>
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                <span class="text-emerald-400 font-bold text-lg">4</span>
-            </div>
-            <div>
-                <h3 class="font-semibold text-white">Segmentation</h3>
-                <p class="text-slate-400 text-sm">RFM scoring (quintiles), Pareto (top 20%), whale/minnow by revenue percentiles, churn risk (weighted factors).</p>
-            </div>
-        </div>
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                <span class="text-emerald-400 font-bold text-lg">5</span>
-            </div>
-            <div>
-                <h3 class="font-semibold text-white">Reporting</h3>
-                <p class="text-slate-400 text-sm">Jinja2 templates + Chart.js (CDN) → static HTML in <code>docs/</code>. Zero build step. Deployed to GitHub Pages.</p>
-            </div>
+<!-- Intro / TOC -->
+<section class="card p-6 md:p-8 mb-6 relative overflow-hidden">
+    <div class="absolute -top-24 -right-20 w-72 h-72 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
+    <div class="relative">
+        <span class="section-kicker">The short version</span>
+        <h2 class="text-2xl font-extrabold tracking-tight text-white mt-2">A playable casino simulator, instrumented end-to-end as a business-intelligence product.</h2>
+        <p class="text-sm text-slate-400 mt-3 max-w-4xl leading-relaxed">
+            PyStake is a fullscreen casino simulator built in Python with <code>pygame-ce</code> and <code>pymunk</code>. It contains 11 playable games:
+            Blackjack, CoinFlip, Dice, DragonTower, HiLo, Keno, Limbo, Mines, Plinko, Pump and Roulette. Balances are simulated only — there is no real money,
+            no account system and no personal data. The business goal is to treat the game loop as a data source: emit behavioral events from every session,
+            store them in SQLite, calculate unit economics and player analytics with pandas, then render a static GitHub Pages dashboard with Jinja2 and Chart.js.
+        </p>
+        <p class="text-sm text-slate-400 mt-2 max-w-4xl leading-relaxed">
+            Two paths share the same event schema. In the playable app, <code>@track_business_events</code> wraps game methods and writes SessionStart, Bet, Win,
+            Loss and SessionEnd events to <code>analytics.db</code>. For this public dashboard, <code>scripts/seed_data.py</code> generates a documented synthetic
+            player population and inserts the exact same schema, so CI can rebuild the site without running pygame. <strong class="text-slate-200">Every chart and table
+            on this site comes from that seeded SQLite database</strong>, except the explicit worked examples below and the Monte Carlo page, which recomputes its own
+            independent NumPy simulation at report-generation time.
+        </p>
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 mt-5">
+            <a href="#snapshot" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">1. Dataset snapshot</a>
+            <a href="#simulation" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">2. Simulation engine</a>
+            <a href="#pipeline" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">3. Data pipeline</a>
+            <a href="#formulas" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">4. Metric formulas</a>
+            <a href="#cohorts" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">5. Cohorts &amp; Week N_cum</a>
+            <a href="#segments" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">6. RFM, churn &amp; LTV</a>
+            <a href="#montecarlo" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">7. Monte Carlo</a>
+            <a href="#limitations" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">8. Assumptions &amp; caveats</a>
+            <a href="#reproduce" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">9. Reproduce locally</a>
+            <a href="monte-carlo.html" class="rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-xs text-emerald-300 hover:border-emerald-400">Open validation page →</a>
         </div>
     </div>
-</div>
+</section>
 
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h2 class="text-xl font-bold text-white mb-4">House Edge Calculation</h2>
-    <div class="prose prose-invert max-w-none text-slate-300 space-y-3">
-        <p>The theoretical house edge is defined in <code>CONSTANTS.py</code>:</p>
-        <pre class="bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code>RETURN = 99.0  # 99% return to player
-
-def get_return_ratio():
-    return RETURN / 100.0  # 0.99
-
-def payout_scale(current_return):
-    return get_return_ratio() / current_return</code></pre>
-        <p>For each bet, the game calculates its <code>current_return</code> (win probability × payout multiplier). The <code>payout_scale</code> adjusts the payout so the long-term RTP = 99%.</p>
-        <p><strong>Actual house edge</strong> from events:</p>
-        <pre class="bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-x-auto text-sm"><code>house_edge = 1 - (total_payouts / total_bets)
-       = total_losses / total_bets</code></pre>
-        <p>This is calculated per game and overall. The theoretical edge (1%) is the target; actual edge converges to it over large samples.</p>
+<!-- 1. Dataset snapshot -->
+<section id="snapshot" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">1 · Dataset snapshot</span>
+    <h3 class="text-xl font-bold text-white mt-1">One source of truth for the demo</h3>
+    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+        These are the exact dimensions and configuration of the SQLite database used to render this build. This page documents the dataset shape;
+        the other pages stay focused on their own metrics rather than repeating headline totals.
+    </p>
+    <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-3 mt-4">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Players</p>
+            <p class="text-lg font-bold text-white mt-0.5">{{ dataset.players | formatNumber }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Sessions</p>
+            <p class="text-lg font-bold text-white mt-0.5">{{ dataset.sessions | formatNumber }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Bets</p>
+            <p class="text-lg font-bold text-white mt-0.5">{{ dataset.bets | formatNumber }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Games</p>
+            <p class="text-lg font-bold text-white mt-0.5">{{ dataset.games }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Avg sessions / player</p>
+            <p class="text-lg font-bold text-white mt-0.5">{{ dataset.avg_sessions_per_player }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Avg bets / player</p>
+            <p class="text-lg font-bold text-white mt-0.5">{{ dataset.avg_bets_per_player }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Target RTP</p>
+            <p class="text-lg font-bold text-emerald-300 mt-0.5">{{ dataset.target_rtp_pct }}%</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Target house edge</p>
+            <p class="text-lg font-bold text-amber-300 mt-0.5">{{ dataset.target_edge_pct }}%</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Simulation seed</p>
+            <p class="text-lg font-bold text-white mt-0.5">{{ dataset.simulation_seed }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Window / signup span</p>
+            <p class="text-lg font-bold text-white mt-0.5">{{ dataset.window_days }}d / {{ dataset.cohorts }} wk</p>
+        </div>
     </div>
-</div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        Activity window: <span class="text-slate-300">{{ dataset.first_activity | formatDate }}</span> to <span class="text-slate-300">{{ dataset.last_activity | formatDate }}</span>.
+        Reports generated <span class="text-slate-300">{{ data.generated_display }}</span>. Timestamps are anchored to the generation time, so the exact calendar dates shift on
+        each rebuild while the seeded population structure stays deterministic.
+    </p>
+</section>
 
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h2 class="text-xl font-bold text-white mb-4">Segmentation Logic</h2>
-    <div class="space-y-4">
-        <div class="p-4 bg-slate-800/50 rounded-lg">
-            <h3 class="font-semibold text-white mb-2">RFM (Recency, Frequency, Monetary)</h3>
-            <ul class="text-slate-300 text-sm space-y-1 list-disc list-inside">
-                <li><strong>Recency:</strong> Days since last session. Lower = better. Scored 1-5 via quintiles (5 = most recent).</li>
-                <li><strong>Frequency:</strong> Total sessions. Higher = better. Scored 1-5 via quintiles (capped at 95th percentile).</li>
-                <li><strong>Monetary:</strong> Net revenue (house wins). Higher = better. Scored 1-5 via quintiles (capped at 95th percentile).</li>
-                <li><strong>Segments:</strong> Champions (555), Loyal (333+), New (high R, low F), At Risk (low R, high F/M), Lost (111), etc.</li>
+<!-- 2. Simulation engine -->
+<section id="simulation" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">2 · Simulation engine</span>
+    <h3 class="text-xl font-bold text-white mt-1">How players, sessions and bets are simulated</h3>
+    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+        <code>scripts/seed_data.py</code> builds the demo population with plain Python <code>random.Random(seed)</code>. It is deliberately simple, readable and
+        reproducible: four documented player archetypes, a session loop that emits the real event schema, and a bet outcome rule derived from the configured RTP.
+    </p>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-5">
+        <div>
+            <h4 class="text-sm font-bold text-white mb-2">Player archetypes and default mix</h4>
+            <div class="table-wrap rounded-xl border border-slate-800 bg-slate-950/40">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Archetype</th>
+                            <th class="num">Share of players</th>
+                            <th class="num">Base bet range</th>
+                            <th class="num">Session frequency ×</th>
+                            <th class="num">Mean gap between sessions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in archetypes %}
+                        <tr>
+                            <td class="font-semibold text-white">{{ row.name }}</td>
+                            <td class="num">{{ row.weight_pct }}%</td>
+                            <td class="num">{{ row.bet_low | formatCurrency(2) }} – {{ row.bet_high | formatCurrency(2) }}</td>
+                            <td class="num">{{ "%.2f"|format(row.sessions_mult) }}×</td>
+                            <td class="num">{{ "%.1f"|format(row.mean_gap_days) }} days</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+                Weights (5% / 15% / 60% / 20%) intentionally mirror the 5% / 15% / 60% / 20% value-tier cutoffs used on the Player Segments page.
+                The default run is 600 players with a baseline of 12 sessions per player and 60 bets per session.
+            </p>
+        </div>
+
+        <div>
+            <h4 class="text-sm font-bold text-white mb-2">Step-by-step generation loop</h4>
+            <ol class="space-y-2.5 text-sm text-slate-400 leading-relaxed list-decimal list-inside">
+                <li><strong class="text-slate-200">Seeded mix.</strong> Assign exact archetype counts and shuffle them with the seed (default {{ dataset.simulation_seed }}). Each player gets a base bet sampled uniformly inside their archetype's range and a signup day uniformly inside the first {{ dataset.cohort_window_days }} days ({{ dataset.cohorts }}-week signup span), so every signup week has a cohort.</li>
+                <li><strong class="text-slate-200">Target sessions.</strong> Draw <code>max(1, round(12 × frequency multiplier × U(0.7, 1.3)))</code>, capped at 40 sessions per player. Each player starts a session at a random morning/evening hour.</li>
+                <li><strong class="text-slate-200">Session shape.</strong> Draw the number of bets from a Normal distribution with mean 60 and standard deviation 15% of the mean (minimum 5, maximum 120). Starting balance is <code>max($10, base_bet × num_bets × U(1.6, 3.0))</code>.</li>
+                <li><strong class="text-slate-200">Bets and games.</strong> Each bet is sized <code>base_bet × U(0.5, 2.0)</code>, capped at the remaining balance, and placed 15–120 seconds after the previous bet. Games are assigned with a random starting offset then cycled round-robin through all 11 titles so every game sees equal traffic and the same wager size mix.</li>
+                <li><strong class="text-slate-200">Outcomes.</strong> Every bet is an even-money wager paying 2× on a win with win probability <code>RTP ÷ 2 = 0.48</code>. Expected return per $1 staked is <code>0.48 × $2 = $0.96</code>, so expected edge is 4%. A SessionStart, Bet, Win or Loss event is written for each phase; SessionEnd and a sessions row close the session.</li>
+                <li><strong class="text-slate-200">Return or churn.</strong> The next session starts after <code>max(0.25, Exp(mean_gap_days))</code> days (Exponential with mean 3, 5, 9 or 18 days by archetype). Players stop when they reach their target session count or the 12-week window ends — the simulation does not force a session count past the window.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="formula mt-5 text-[11px]">
+        # Regenerate the demo database (clears events, sessions, players by default)
+        .venv/bin/python -m scripts.seed_data --players 600 --sessions 12 --bets 60 --seed 42
+    </div>
+    <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+        The seeded schema is identical to what the playable pygame app emits through <code>@track_business_events</code>: event rows for session start/end, each bet,
+        each win or loss, plus aggregate sessions and players rows. That means the analytics code does not care whether the rows came from a human clicking buttons or the simulator.
+    </p>
+</section>
+
+<!-- 3. Pipeline -->
+<section id="pipeline" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">3 · Data pipeline</span>
+    <h3 class="text-xl font-bold text-white mt-1">From a bet in a pygame game to a static GitHub Pages dashboard</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 mt-5">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 font-bold text-sm flex items-center justify-center mb-2.5">1</div>
+            <h4 class="font-bold text-white text-sm">Event emission</h4>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Game methods wrapped with <code>@track_business_events</code> emit typed dataclasses from <code>analytics/events.py</code>: SessionStart, Bet, Win, Loss, SessionEnd.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/25 text-blue-300 font-bold text-sm flex items-center justify-center mb-2.5">2</div>
+            <h4 class="font-bold text-white text-sm">SQLite storage</h4>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/storage.py</code> uses WAL mode. Tables: <code>events</code>, <code>sessions</code>, <code>players</code>. Indexes cover game+timestamp, player+session, session, event type, and session start times.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <div class="w-8 h-8 rounded-lg bg-purple-500/15 border border-purple-500/25 text-purple-300 font-bold text-sm flex items-center justify-center mb-2.5">3</div>
+            <h4 class="font-bold text-white text-sm">Metrics &amp; models</h4>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/metrics.py</code> computes 15+ metrics as pandas DataFrames/dicts. <code>analytics/segmentation.py</code> adds RFM, value tiers, Pareto, cohorts, churn risk and LTV. <code>analytics/monte_carlo.py</code> runs independent NumPy validation.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-300 font-bold text-sm flex items-center justify-center mb-2.5">4</div>
+            <h4 class="font-bold text-white text-sm">Static rendering</h4>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/reports/generator.py</code> builds one data dict per page and renders six Jinja2 templates. Chart data is passed as real JSON arrays to Chart.js via CDN; no backend is required.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <div class="w-8 h-8 rounded-lg bg-slate-500/20 border border-slate-600/40 text-slate-200 font-bold text-sm flex items-center justify-center mb-2.5">5</div>
+            <h4 class="font-bold text-white text-sm">Delivery</h4>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">HTML lands in <code>docs/</code>. GitHub Actions runs Ruff, mypy, pytest, seeds the default demo, regenerates <code>docs/</code>, and deploys it to GitHub Pages on pushes to <code>main</code>.</p>
+        </div>
+    </div>
+    <div class="formula mt-5 text-[11px]">
+        pygame games ──@track_business_events──▶ SQLite WAL (events · sessions · players)
+                                                      │
+                                                      ▼
+                                             pandas analytics layer
+                                  metrics.py · segmentation.py · monte_carlo.py
+                                                      │
+                                                      ▼
+                                   Jinja2 templates + Chart.js (CDN)
+                                                      │
+                                                      ▼
+                                       docs/ static HTML → GitHub Pages
+    </div>
+    <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+        The dashboard build itself uses the seeded demo database, not a live production database. The architecture keeps the event schema and analytics code identical
+        so the same metrics would run unchanged against events emitted by the playable app.
+    </p>
+</section>
+
+<!-- 4. Formulas -->
+<section id="formulas" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">4 · Metric formulas with worked examples</span>
+    <h3 class="text-xl font-bold text-white mt-1">Every number on the dashboard has a definition</h3>
+    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+        The examples below use simple round numbers so the arithmetic is easy to follow. They illustrate the same formulas the code applies to the full SQLite dataset.
+    </p>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">Wager volume, payouts and RTP</h4>
+            <div class="formula mt-2 text-[11px]">
+                wager_volume = Σ bet_amount<br>
+                payouts = Σ win_amount<br>
+                RTP = payouts ÷ wager_volume
+            </div>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Worked example: 1,000 bets of $10 → $10,000 wagered. If $9,600 is paid back to winners, RTP = 96.0%.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">Gross Gaming Revenue and hold %</h4>
+            <div class="formula mt-2 text-[11px]">
+                GGR = wager_volume − payouts<br>
+                hold_% = GGR ÷ wager_volume × 100
+            </div>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Worked example: $10,000 wagered − $9,600 paid = $400 GGR. Hold % = $400 ÷ $10,000 = 4.0%. On this dashboard “hold %” consistently means GGR ÷ wagers, which for the even-money model equals realized house edge.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">Theoretical vs realized house edge</h4>
+            <div class="formula mt-2 text-[11px]">
+                RETURN = 96.0
+                get_return_ratio() = RETURN / 100 = 0.96
+                payout_scale(current_return) = 0.96 / current_return
+                theoretical_edge_% = 1 − RTP = 4.0%
+                realized_edge_% = (wagers − payouts) ÷ wagers × 100
+            </div>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Each game computes its <code>current_return</code> as win probability × payout multiplier and scales the payout so long-run RTP is 96%. Realized
+                edge is measured from actual event amounts. In a finite sample it can be above, below, or even temporarily negative; it converges to the target as
+                the number of bets grows. The Unit Economics page shows 95% confidence intervals: for the even-money model,
+                <code>SE(edge_%) = 2 × √(p(1−p) ÷ n) × 100</code>, so the 95% interval is estimate ± 1.96 × SE.
+            </p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">ARPU and ARPPU</h4>
+            <div class="formula mt-2 text-[11px]">
+                ARPU = GGR ÷ all players
+                ARPPU = GGR ÷ paying players
+            </div>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Worked example: $400 GGR ÷ 100 players = $4.00 ARPU. If all 100 players placed a wager, ARPPU is also $4.00. The code tracks both because real products can have registered players who never pay; in this demo every simulated player places bets.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">Session metrics</h4>
+            <div class="formula mt-2 text-[11px]">
+                avg_duration_min = mean(duration_seconds) ÷ 60
+                avg_bets_per_session = mean(count of bet events per session)
+                avg_wager_per_session = mean(total_bets by session)
+                avg_session_revenue = mean(total_bets − total_wins by session)
+            </div>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">A session is one contiguous play session bounded by SessionStart and SessionEnd. “Avg bets per session” is a count; “avg session revenue” is dollars of house margin.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">Bet size distribution</h4>
+            <div class="formula mt-2 text-[11px]">
+                buckets: $0–1 · $1–5 · $5–10 · $10–25 · $25–50 · $50–100 · $100–500 · $500–1K · $1K+
+                % of bets = bucket bet count ÷ all bet count
+                % of volume = bucket wager dollars ÷ all wager dollars
+            </div>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Comparing the two percentages reveals concentration: high-value buckets can be a small share of bet count but a much larger share of dollars wagered. That is why fixed bet ranges by archetype create a right-skewed volume profile.</p>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Cohorts -->
+<section id="cohorts" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">5 · Retention, cohorts and Week N_cum</span>
+    <h3 class="text-xl font-bold text-white mt-1">How to read every retention visual</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+        <div>
+            <h4 class="font-bold text-white text-sm">Cohort definitions</h4>
+            <ul class="mt-2 space-y-2.5 text-sm text-slate-400 leading-relaxed list-disc list-inside">
+                <li><strong class="text-slate-200">Cohort:</strong> all players whose first session occurred in the same Monday–Sunday week. The 56-day signup span can touch 8 or 9 calendar weeks depending on where it falls, so the Retention page reports the actual number of cohorts created.</li>
+                <li><strong class="text-slate-200">Week 0:</strong> the signup week itself. <strong class="text-slate-200">Week N:</strong> N calendar weeks after signup, so Week 1 is the first full week after joining.</li>
+                <li><strong class="text-slate-200">Retention heatmap cell:</strong> % of that cohort's players who had at least one session in that Week N. Week 0 is always 100% because everyone played in their signup week. A dash means that week is after the end of the data window for that cohort.</li>
+                <li><strong class="text-slate-200">Day 1 / Day 7 / Day 30 return rate:</strong> % of players with at least one session between 1 and N days after their first session. These are cumulative windows, so Day 1 ≤ Day 7 ≤ Day 30.</li>
+                <li><strong class="text-slate-200">Session frequency distribution:</strong> for each player count all their sessions in the dataset, then bucket the counts as 1–3, 4–7, 8–15, 16–31, 32+. The chart shows what percentage of players falls in each bucket.</li>
             </ul>
         </div>
-        <div class="p-4 bg-slate-800/50 rounded-lg">
-            <h3 class="font-semibold text-white mb-2">Whale / Minnow (Pareto-based)</h3>
-            <ul class="text-slate-300 text-sm space-y-1 list-disc list-inside">
-                <li><strong>Whale:</strong> Top 5% by lifetime revenue</li>
-                <li><strong>High Value:</strong> 80th-95th percentile</li>
-                <li><strong>Regular:</strong> 20th-80th percentile</li>
-                <li><strong>Minnow:</strong> Bottom 20%</li>
-            </ul>
+        <div>
+            <h4 class="font-bold text-white text-sm">Cohort LTV buildup and Week N_cum</h4>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                The line chart shows one line per signup cohort. The y-axis is cumulative house revenue per player through a given week since signup. The table on the
+                Retention page labels every column <code>Week N_cum</code> to make the running-total meaning explicit:
+            </p>
+            <div class="formula mt-3 text-[11px]">
+                Week N_cum = (Σ revenue from Week 0 through Week N) ÷ cohort player count
+            </div>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                Worked example: a 100-player cohort generates $50 of house revenue in Week 0, $30 in Week 1, and $20 in Week 2.
+                <code>Week 2_cum</code> = ($50 + $30 + $20) ÷ 100 = <strong class="text-slate-200">$1.00 per player</strong>. That $1.00 includes Week 0 and Week 1
+                revenue — it is not just Week 2's $0.20.
+            </p>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                Lines on the chart stop at each cohort's last observed week instead of dropping to zero, and the table shows a dash for unobserved weeks.
+                Later cohorts are younger, so compare cohorts at the same week since signup rather than at their endpoints. Because cohorts are small samples, early
+                cumulative revenue can bounce around, dip when a week's payouts exceed wagers, or even be briefly negative if lucky players win more than they staked.
+            </p>
         </div>
-        <div class="p-4 bg-slate-800/50 rounded-lg">
-            <h3 class="font-semibold text-white mb-2">Churn Risk Score</h3>
-            <ul class="text-slate-300 text-sm space-y-1 list-disc list-inside">
-                <li><strong>Recency (40%):</strong> Days since last session / 60 (capped at 1)</li>
-                <li><strong>Frequency (20%):</strong> 1 - (actual sessions / expected sessions)</li>
-                <li><strong>Revenue (20%):</strong> 1 - (revenue per session / benchmark)</li>
-                <li><strong>Engagement (20%):</strong> 1 - (avg session duration / 30 min)</li>
-                <li><strong>Levels:</strong> Critical (≥70), High (50-69), Medium (30-49), Low (15-29), Minimal (<15)</li>
+    </div>
+</section>
+
+<!-- 6. Segments -->
+<section id="segments" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">6 · Player segmentation, churn risk and LTV</span>
+    <h3 class="text-xl font-bold text-white mt-1">How players are grouped and valued</h3>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 mt-5">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">Value tiers (Whale / High Value / Regular / Minnow)</h4>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Tiers are cut on <strong class="text-slate-200">lifetime wager volume</strong> (<code>total_bets</code>), using the p95, p80 and p20 quantiles:
+            </p>
+            <ul class="mt-2 space-y-1 text-xs text-slate-400 list-disc list-inside leading-relaxed">
+                <li><strong class="text-amber-300">Whale:</strong> top 5% by wager volume (≥ p95)</li>
+                <li><strong class="text-emerald-300">High Value:</strong> next 15% (p80 to p95)</li>
+                <li><strong class="text-blue-300">Regular:</strong> middle 60% (p20 to p80)</li>
+                <li><strong class="text-slate-300">Minnow:</strong> bottom 20% (&lt; p20)</li>
             </ul>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Why wager volume instead of net revenue? A low-volume player can get lucky and win in a short sample, producing negative net revenue; calling them
+                a Minnow would confuse luck with low engagement. Wager volume is a stable proxy for the size of the relationship.
+            </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">RFM scoring (1–5 quintiles)</h4>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Each player gets three scores from 1 (worst) to 5 (best), computed by quintile binning across all players:
+            </p>
+            <ul class="mt-2 space-y-1 text-xs text-slate-400 list-disc list-inside leading-relaxed">
+                <li><strong class="text-slate-200">Recency:</strong> days since last session; lower is better, so scoring is reversed (5 = most recent).</li>
+                <li><strong class="text-slate-200">Frequency:</strong> total sessions; higher is better; values clipped at the 95th percentile before binning to limit outlier effects.</li>
+                <li><strong class="text-slate-200">Monetary:</strong> net house revenue (<code>total_bets − total_wins</code>); higher is better; values clipped at the 95th percentile before binning to limit outlier effects.</li>
+            </ul>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Labels are assigned by ordered heuristic rules: Champions (R≥4, F≥4, M≥4) → Loyal Customers (R≥3, F≥3, M≥3) → New Customers (R≥4, F≤2) → At Risk
+                (R≤2, F≥3, M≥3) → Cannot Lose Them (R≤2, F≤2, M≥3) → Lost (R≤2, F≤2, M≤2) → Promising (R≥3, F≤2, M≤2) → else Needs Attention.
+                These rules are intentionally simple and interpreted rather than a trained ML classifier. On tiny datasets, the quantile binner falls back safely if
+                too few distinct values exist.
+            </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">Pareto concentration</h4>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Pareto analysis uses only players with <strong class="text-slate-200">positive net house revenue</strong>. Players who won more than they lost are
+                excluded so a few big winners don't distort the 80/20 picture. Positive revenues are sorted highest to lowest; the top 20% count is
+                <code>max(1, floor(20% × number of profitable players))</code>. The chart plots cumulative % of players against cumulative % of positive revenue, and
+                the headline insight is the top 20% share of positive house revenue.
+            </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">Churn risk score (0–100)</h4>
+            <div class="formula mt-2 text-[11px]">
+                risk_score = 100 × (0.40×recency + 0.20×frequency
+                                      + 0.20×revenue + 0.20×engagement)
+            </div>
+            <ul class="mt-2 space-y-1 text-xs text-slate-400 list-disc list-inside leading-relaxed">
+                <li><strong class="text-slate-200">Recency risk (40%):</strong> <code>days_since_last ÷ 60</code>, clipped 0–1 (60+ days = maximum risk).</li>
+                <li><strong class="text-slate-200">Frequency risk (20%):</strong> <code>1 − total_sessions ÷ max(tenure_days ÷ 7, 1)</code>, clipped 0–1 — compares sessions to an expected one per week of tenure.</li>
+                <li><strong class="text-slate-200">Revenue risk (20%):</strong> <code>1 − total_revenue ÷ (total_sessions × $10 + $1)</code>, clipped 0–1 — rewards players generating meaningful revenue per session.</li>
+                <li><strong class="text-slate-200">Engagement risk (20%):</strong> <code>1 − avg_duration_minutes ÷ 30</code>, clipped 0–1 — 30-minute sessions or longer score low risk.</li>
+            </ul>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Levels: Minimal &lt;15, Low 15–29, Medium 30–49, High 50–69, Critical ≥70. This is a transparent heuristic score, not a trained prediction model.</p>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4 xl:col-span-2">
+            <h4 class="font-bold text-white text-sm">LTV formula — and why Minnow LTV is not negative</h4>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-2">
+                <div>
+                    <div class="formula text-[11px]">
+                        weekly_house_revenue = avg_weekly_wager_per_player × target_margin
+                        target_margin = 1 − RTP = 4%
+                        expected_lifetime_weeks = 1 ÷ weekly_churn_rate
+                        LTV = weekly_house_revenue ÷ weekly_churn_rate
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3 leading-relaxed">
+                        There is no ×52 annualization in the code: dividing weekly revenue by weekly churn already gives expected lifetime value
+                        (expected lifetime in weeks = 1 ÷ churn rate). Weekly churn assumptions by tier are:
+                    </p>
+                    <div class="grid grid-cols-4 gap-2 mt-2">
+                        <div class="rounded-lg bg-slate-900 border border-slate-800 p-2 text-center"><p class="text-[10px] text-slate-500">Whale</p><p class="text-sm font-bold text-amber-300">5%</p><p class="text-[10px] text-slate-500">20 wks</p></div>
+                        <div class="rounded-lg bg-slate-900 border border-slate-800 p-2 text-center"><p class="text-[10px] text-slate-500">High Value</p><p class="text-sm font-bold text-emerald-300">10%</p><p class="text-[10px] text-slate-500">10 wks</p></div>
+                        <div class="rounded-lg bg-slate-900 border border-slate-800 p-2 text-center"><p class="text-[10px] text-slate-500">Regular</p><p class="text-sm font-bold text-blue-300">15%</p><p class="text-[10px] text-slate-500">6.7 wks</p></div>
+                        <div class="rounded-lg bg-slate-900 border border-slate-800 p-2 text-center"><p class="text-[10px] text-slate-500">Minnow</p><p class="text-sm font-bold text-slate-300">20%</p><p class="text-[10px] text-slate-500">5 wks</p></div>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Worked example: a Whale who averages $500 of wagers per week generates <code>$500 × 4% = $20</code> of expected house revenue per active week.
+                        With a 5% weekly churn assumption, expected lifetime is <code>1 ÷ 0.05 = 20 weeks</code>, so LTV = <code>$20 ÷ 0.05 = $400</code>.
+                    </p>
+                    <div class="callout amber mt-3">
+                        <strong class="text-slate-100">Why no negative Minnow bar?</strong>
+                        An earlier version multiplied observed weekly P&amp;L by the churn formula. Minnows wager small amounts, so a few lucky Minnows winning more than they
+                        lost in a short sample could make average weekly revenue negative and produce a misleading negative LTV. The current implementation uses
+                        <em>average weekly wager volume × the configured 4% target margin</em>, so LTV reflects expected economics and remains positive for every tier.
+                        The trade-off: LTV is an expected-value estimate, not observed cash, and it will differ from realized net revenue. A production system would fit
+                        churn with survival analysis or BG/NBD instead of fixed tier assumptions.
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h2 class="text-xl font-bold text-white mb-4">Cohort Retention</h2>
-    <div class="prose prose-invert max-w-none text-slate-300 space-y-2">
-        <p><strong>Cohort definition:</strong> Week of first session (Monday-Sunday).</p>
-        <p><strong>Retention metric:</strong> % of cohort players with ≥1 session in Week N.</p>
-        <p><strong>Week 0</strong> = signup week (always 100%). <strong>Week 1</strong> = first full week after signup.</p>
-        <p>Cohort revenue matrix shows cumulative LTV buildup per cohort over time.</p>
+<!-- 7. Monte Carlo -->
+<section id="montecarlo" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">7 · Independent Monte Carlo validation</span>
+    <h3 class="text-xl font-bold text-white mt-1">Checking the configured RTP from scratch, outside the SQLite pipeline</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-4">
+        <div>
+            <p class="text-sm text-slate-400 leading-relaxed">
+                <code>analytics/monte_carlo.py</code> simulates each of the 11 games independently with NumPy. Every game is modeled as an even-money wager:
+                stake $1, win probability <code>p = RTP ÷ 2 = 0.48</code>, payout $2 on a win. For each game it draws 100,000 independent outcomes with seed
+                12345 and computes:
+            </p>
+            <div class="formula mt-3 text-[11px]">
+                realized_edge_% = (total_staked − total_paid) ÷ total_staked × 100
+                SE(edge_%) = 2 × √(p × (1 − p) ÷ n) × 100
+                95% CI = realized_edge_% ± 1.96 × SE(edge_%)
+            </div>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                The validation reports how many games produce a 95% confidence interval around the simulated edge that contains the 4.0% target. With
+                n = 100,000 bets, the CI half-width is about ±0.62 percentage points, so honest random draws should usually fall around 3.4%–4.6%.
+                Because each game is an independent 95% test, roughly 1 in 20 is expected to miss by chance; one or two amber bars across 11 games is normal
+                sampling noise.
+            </p>
+        </div>
+        <div>
+            <div class="callout">
+                <strong class="text-slate-100">What it proves:</strong> that an unbiased random process with the configured 96% RTP expected value converges to a
+                4% realized edge within predicted sampling noise.
+            </div>
+            <div class="callout amber mt-3">
+                <strong class="text-slate-100">What it does not prove:</strong> it does not replay each game's exact rule-by-rule payout table. The demo seed and
+                the Monte Carlo check use an even-money 2× abstraction for all 11 games; the playable pygame games each have their own payout math scaled through
+                <code>CONSTANTS.get_return_ratio()</code> / <code>payout_scale()</code>. The validation is a test of the RTP engine's expected value, not a
+                regulatory certification of every game implementation.
+            </div>
+            <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+                See the <a href="monte-carlo.html" class="text-emerald-400 hover:text-emerald-300">Monte Carlo Validation page</a> for the full result table, chart and confidence intervals.
+            </p>
+        </div>
     </div>
-</div>
+</section>
 
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-    <h2 class="text-xl font-bold text-white mb-4">LTV Estimation</h2>
-    <div class="prose prose-invert max-w-none text-slate-300 space-y-2">
-        <p><strong>Formula:</strong> LTV = (Avg Weekly Revenue) / (Weekly Churn Rate) × 52</p>
-        <p>Weekly churn rates by segment (estimated from industry benchmarks):</p>
-        <ul class="list-disc list-inside space-y-1">
-            <li>Whale: 5% weekly churn</li>
-            <li>High Value: 10% weekly churn</li>
-            <li>Regular: 15% weekly churn</li>
-            <li>Minnow: 20% weekly churn</li>
-        </ul>
-        <p>This is a simplified model. Real LTV would use survival analysis or BG/NBD models.</p>
+<!-- 8. Limitations -->
+<section id="limitations" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">8 · Assumptions, limitations and honest caveats</span>
+    <h3 class="text-xl font-bold text-white mt-1">What to keep in mind when reading the numbers</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-4">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-sm font-semibold text-slate-200">Synthetic population, not real players</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The 600 players are generated by documented archetype rules. They contain no real money, accounts or personal data; behavioral patterns are intentionally simplified and reproducible.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-sm font-semibold text-slate-200">Even-money abstraction in the demo seed</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The seed simulator assigns every game the same 2× even-money outcome with a 48% win rate and equal traffic. Per-game differences in realized edge are sampling noise, not game design differences. Live pygame games use game-specific payout logic with the same configured RTP.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-sm font-semibold text-slate-200">Finite samples are noisy</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Realized house edges, cohort LTV cells and small-segment averages vary with sample size. Confidence intervals are shown for per-game house edges and Monte Carlo results; single small-cohort numbers should be read as directional, not exact.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-sm font-semibold text-slate-200">Churn assumptions and LTV are models</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Segment weekly churn rates (5%, 10%, 15%, 20%) are documented assumptions, not fitted survival curves. LTV is an expected-value back-of-envelope estimate using the 4% target margin; it is not a cash forecast.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-sm font-semibold text-slate-200">RFM and churn scores are heuristics</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">RFM labels follow ordered rule thresholds on quintile scores and can overlap; churn risk is a fixed weighted formula. Both are transparent teaching models, not production ML systems.</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-sm font-semibold text-slate-200">Static snapshot, CDN assets, shifting dates</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The site is regenerated at build/deploy time; timestamps are anchored to generation time so calendar dates shift on each rebuild. All data is baked into static HTML/JSON. There are no external data APIs; styling and Chart.js load from public CDNs, and the GitHub Pages deploy is static.</p>
+        </div>
     </div>
-</div>
+</section>
+
+<!-- 9. Reproduce -->
+<section id="reproduce" class="card p-6 scroll-mt-24">
+    <span class="section-kicker">9 · Reproduce this dashboard locally</span>
+    <h3 class="text-xl font-bold text-white mt-1">Commands used to seed, render, validate and check the build</h3>
+    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
+        CI runs Ruff, mypy and pytest on every push, seeds a fresh demo database with the default 600 players / 12 sessions / 60 bets / seed 42, regenerates
+        <code>docs/</code>, and deploys it to GitHub Pages on pushes to <code>main</code>. The same commands work locally:
+    </p>
+    <div class="formula mt-4 text-[11px]">
+# 1. Create and activate the virtual environment
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+
+# 2. Seed a fresh demo database (defaults: 600 players, 12 sessions, 60 bets, seed 42)
+.venv/bin/python -m scripts.seed_data
+
+# 3. Regenerate the static dashboard into docs/
+.venv/bin/python -m scripts.generate_reports --output docs
+
+# 4. Run the independent Monte Carlo RTP validation
+.venv/bin/python -m scripts.run_simulation --hands 100000
+
+# 5. Quality gates (also run in CI)
+.venv/bin/ruff check analytics/ scripts/ tests/
+.venv/bin/mypy analytics/ scripts/ --ignore-missing-imports
+.venv/bin/pytest -q
+    </div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        Source code: <a href="https://github.com/enzputim/casino" target="_blank" rel="noopener" class="text-emerald-400 hover:text-emerald-300">github.com/enzputim/casino</a>.
+        Key files: <code>scripts/seed_data.py</code> (simulation), <code>analytics/storage.py</code> (SQLite schema), <code>analytics/metrics.py</code> and
+        <code>analytics/segmentation.py</code> (analytics), <code>analytics/monte_carlo.py</code> (validation), <code>analytics/reports/generator.py</code> and
+        <code>analytics/reports/templates/</code> (dashboard), <code>CONSTANTS.py</code> (RTP configuration).
+    </p>
+</section>
 {% endblock %}

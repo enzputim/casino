@@ -156,11 +156,12 @@ class TestSegmentation:
 class TestDataQuality:
     """Test data quality invariants."""
 
-    def test_house_edge_non_negative(self):
-        """House edge should be non-negative."""
+    def test_house_edge_values_are_finite(self):
+        """Realized house edge can wobble (even negative) in small samples, but must be numeric."""
         df = calculate_house_edge_by_game()
         if not df.empty:
-            assert (df['house_edge_pct'] >= 0).all()
+            assert df['house_edge_pct'].notna().all()
+            assert df['house_edge_pct'].map(lambda v: abs(float(v)) < 100).all()
 
     def test_retention_bounds(self):
         """Retention percentages should be 0-100."""

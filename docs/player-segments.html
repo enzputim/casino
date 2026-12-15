@@ -3,384 +3,765 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PyStake BI — a business intelligence showcase built on a simulated casino analytics pipeline.">
     <title>Player Segments - PyStake BI</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Inter', sans-serif; }
-        .chart-container { position: relative; height: 300px; width: 100%; }
-        .kpi-card { transition: transform 0.2s; }
-        .kpi-card:hover { transform: translateY(-2px); }
-        .sidebar-link { transition: all 0.2s; }
-        .sidebar-link:hover { background: rgba(60, 180, 120, 0.1); }
-        .sidebar-link.active { background: rgba(60, 180, 120, 0.2); border-left: 3px solid #3CB478; }
-        .heatmap-cell { transition: background 0.2s; }
-        .heatmap-cell:hover { transform: scale(1.02); }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #020617;
+            background-image:
+                radial-gradient(900px 500px at 85% -10%, rgba(16, 185, 129, 0.09), transparent 60%),
+                radial-gradient(700px 450px at 10% 0%, rgba(59, 130, 246, 0.07), transparent 55%);
+        }
+        main { min-width: 0; }
+        .card {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.68));
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            border-radius: 1rem;
+            box-shadow: 0 12px 30px rgba(2, 6, 23, 0.25);
+            min-width: 0;
+        }
+        .grid > * { min-width: 0; }
+        .kpi-card {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(60, 180, 120, 0.45);
+            box-shadow: 0 16px 34px rgba(2, 6, 23, 0.4);
+        }
+        .sidebar-link { transition: all 0.18s ease; border-left: 3px solid transparent; }
+        .sidebar-link:hover { background: rgba(60, 180, 120, 0.08); color: #fff; }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, rgba(60, 180, 120, 0.18), transparent);
+            border-left-color: #3CB478;
+            color: #fff;
+        }
+        .chart-container { position: relative; height: 320px; width: 100%; }
+        .chart-container.tall { height: 360px; }
+        .chart-container.short { height: 280px; }
+        .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
+        .heatmap-cell:hover { transform: scale(1.04); filter: brightness(1.12); z-index: 2; position: relative; }
+        .badge-sim {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid rgba(60, 180, 120, 0.35);
+            background: rgba(60, 180, 120, 0.08);
+            color: #6ee7b7;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            white-space: nowrap;
+        }
+        .section-kicker {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            font-weight: 700;
+            color: #34d399;
+        }
+        .formula {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px solid rgba(51, 65, 85, 0.75);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            overflow-x: auto;
+            line-height: 1.55;
+        }
+        .table-wrap { overflow-x: auto; max-width: 100%; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            padding: 0 0.75rem 0.7rem;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+            white-space: nowrap;
+        }
+        .data-table td {
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+            white-space: nowrap;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+        }
+        .data-table tbody tr:hover { background: rgba(30, 41, 59, 0.45); }
+        .data-table tbody tr:last-child td { border-bottom: 0; }
+        .sticky-col { position: sticky; left: 0; z-index: 2; background: #0f172a; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .callout {
+            border-left: 3px solid #3CB478;
+            background: rgba(6, 78, 59, 0.16);
+            border-radius: 0 0.75rem 0.75rem 0;
+            padding: 0.9rem 1rem;
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+        .callout.amber {
+            border-left-color: #f59e0b;
+            background: rgba(120, 53, 15, 0.16);
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.86em;
+            color: #6ee7b7;
+            background: rgba(2, 6, 23, 0.55);
+            padding: 0.08rem 0.3rem;
+            border-radius: 0.35rem;
+        }
+        .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
+        @media (max-width: 900px) {
+            aside { display: none; }
+            main { margin-left: 0 !important; }
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
     <div class="flex">
         <!-- Sidebar -->
-        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-900 border-r border-slate-800 flex flex-col z-10">
-            <div class="p-6 border-b border-slate-800">
-                <h1 class="text-xl font-bold text-emerald-400 flex items-center gap-2">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                    </svg>
-                    PyStake BI
-                </h1>
-                <p class="text-xs text-slate-500 mt-1">Business Intelligence Dashboard</p>
+        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-950/95 border-r border-slate-800/80 flex flex-col z-20">
+            <div class="p-5 border-b border-slate-800/80">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold tracking-tight text-white leading-tight">PyStake <span class="text-emerald-400">BI</span></h1>
+                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Casino simulator → BI showcase</p>
+                    </div>
+                </a>
+                <div class="mt-4">
+                    <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> SIMULATED DATA</span>
+                </div>
             </div>
-            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
-                <a href="index.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                    Executive Dashboard
+
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <p class="px-3 pt-2 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Explore the business</p>
+                <a href="index.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    <span class="font-medium">Executive Dashboard</span>
                 </a>
-                <a href="unit-economics.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Unit Economics
+                <a href="unit-economics.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="font-medium">Unit Economics</span>
                 </a>
-                <a href="player-segments.html" class="sidebar-link active flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                    Player Segments
+                <a href="player-segments.html" class="sidebar-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span class="font-medium">Player Segments</span>
                 </a>
-                <a href="retention.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Retention & Cohorts
+                <a href="retention.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="font-medium">Retention &amp; Cohorts</span>
                 </a>
-                <a href="monte-carlo.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                    Monte Carlo Validation
+                <a href="monte-carlo.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <span class="font-medium">Monte Carlo Validation</span>
                 </a>
-                <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    Methodology
+                <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span class="font-medium">Methodology &amp; Simulation</span>
                 </a>
             </nav>
-            <div class="p-4 border-t border-slate-800">
-                <a href="https://github.com/enzputim/casino" target="_blank" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1">
+
+            <div class="p-4 border-t border-slate-800/80 space-y-3">
+                <a href="https://github.com/enzputim/casino" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-2">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-                    View Source
+                    View source on GitHub
                 </a>
+                <p class="text-[10px] text-slate-600 leading-relaxed">Static dashboard generated from SQLite. No real money, accounts or personal data.</p>
             </div>
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 ml-64 min-h-screen">
-            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-sm border-b border-slate-800 z-20">
-                <div class="px-6 py-4 flex items-center justify-between">
-                    <h2 class="text-2xl font-bold text-white">Player Segments</h2>
-                    <div class="flex items-center gap-4 text-sm text-slate-400">
-                        <span>Last updated: <span id="last-updated">2026-12-15T10:52:53.030159Z</span></span>
+        <main class="flex-1 ml-64 min-w-0 min-h-screen">
+            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
+                <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
+                    <div>
+                        <span class="section-kicker">Who creates the value</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mt-1">Player Segments</h2>
+                        <p class="text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">Two complementary lenses on the same player base: value tiers cut by lifetime wager volume, and RFM behavioral labels cut by how recently, how often and how valuably players play.</p>
+                    </div>
+                    <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
+                        <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 12:14 UTC</span>
                     </div>
                 </div>
             </header>
 
-            <div class="p-6 md:p-8 lg:p-10">
+            <div class="px-6 md:px-10 py-8 max-w-[1500px]">
                 
-<!-- KPI Row -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Players</p>
-        <p class="text-3xl font-bold text-white mt-1" id="totalPlayers">—</p>
+<!-- Intro -->
+<section class="card p-6 mb-6">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <div class="xl:col-span-2">
+            <span class="section-kicker">Two lenses, one player base</span>
+            <h2 class="text-xl font-bold text-white mt-1.5">Value tiers answer “how much?” · RFM answers “what kind of relationship?”</h2>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                Value tiers rank players by <strong class="text-slate-200">lifetime wager volume</strong> and split them into percentile bands:
+                top 5% = Whale, next 15% = High Value, middle 60% = Regular, bottom 20% = Minnow. Using wager volume instead of raw profit means a
+                lucky low-volume player isn't mislabeled as a Minnow just because the house happened to lose money to them in a short sample.
+                RFM then labels behavior with 1–5 quintile scores on Recency, Frequency and Monetary value.
+            </p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">The punchline</p>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                The top 5% of players by wager volume are the Whale tier. Their share of house revenue versus their share of players is the clearest
+                single picture of concentration risk on this page.
+            </p>
+        </div>
     </div>
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Whales</p>
-        <p class="text-3xl font-bold text-amber-400 mt-1" id="whaleCount">—</p>
-    </div>
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Whale Revenue %</p>
-        <p class="text-3xl font-bold text-emerald-400 mt-1" id="whaleRevPct">—</p>
-    </div>
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Avg LTV</p>
-        <p class="text-3xl font-bold text-blue-400 mt-1" id="avgLTV">—</p>
-    </div>
-</div>
+</section>
 
-<!-- Charts Row 1 -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">RFM Segments Revenue</h3>
+<!-- KPI Row -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Whales</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">30</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">5.0% of all players · top 5% by lifetime wager volume.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Whale Share of GGR</p>
+        <p class="text-3xl font-extrabold text-emerald-400 mt-2">44.8%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of total house revenue contributed by the Whale tier.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Avg Whale LTV</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">$19.91K</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Expected lifetime value per Whale — an expected-value estimate, not observed cash.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">High + Critical Churn Risk</p>
+        <p class="text-3xl font-extrabold text-red-400 mt-2">5</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Players scored High or Critical by the churn model (0 Critical).</p>
+    </div>
+</section>
+
+<!-- Value tier charts -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Value tiers: share of players vs share of revenue</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Grey bars are each tier's share of players; green bars are its share of house revenue. When the green bar is much taller than the grey bar,
+            a small player group is funding a disproportionate slice of the business.
+        </p>
+        <div class="chart-container tall">
+            <canvas id="whaleChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Expected LTV by value tier</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            LTV = (average weekly wager per player × 4% target house margin) ÷ segment weekly churn rate. Higher tiers combine larger wagers with
+            longer expected lifetimes, so their bars rise steeply.
+        </p>
+        <div class="chart-container tall">
+            <canvas id="ltvChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<!-- Whale table -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">Value tier detail</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">Player counts, revenue contribution and average session count by tier. “Avg Revenue” is mean net house revenue per player in that tier.</p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Segment</th>
+                    <th class="num">Players</th>
+                    <th class="num">Player %</th>
+                    <th class="num">Total Revenue</th>
+                    <th class="num">Revenue %</th>
+                    <th class="num">Avg Revenue</th>
+                    <th class="num">Avg Sessions</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+                <tr>
+                    <td class="font-semibold text-amber-300">Whale</td>
+                    <td class="num">30</td>
+                    <td class="num">5.0%</td>
+                    <td class="num">$206K</td>
+                    <td class="num font-bold text-emerald-300">44.8%</td>
+                    <td class="num">$6.87K</td>
+                    <td class="num">18.8</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">High Value</td>
+                    <td class="num">90</td>
+                    <td class="num">15.0%</td>
+                    <td class="num">$150K</td>
+                    <td class="num font-bold text-emerald-300">32.5%</td>
+                    <td class="num">$1.66K</td>
+                    <td class="num">11.9</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Regular</td>
+                    <td class="num">360</td>
+                    <td class="num">60.0%</td>
+                    <td class="num">$101K</td>
+                    <td class="num font-bold text-emerald-300">21.9%</td>
+                    <td class="num">$280.63</td>
+                    <td class="num">6.4</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Minnow</td>
+                    <td class="num">120</td>
+                    <td class="num">20.0%</td>
+                    <td class="num">$4K</td>
+                    <td class="num font-bold text-emerald-300">0.8%</td>
+                    <td class="num">$29.42</td>
+                    <td class="num">3.2</td>
+                </tr>
+                
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- LTV table -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">LTV model detail &amp; assumptions</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Weekly churn is an assumption per tier (Whale 5%, High Value 10%, Regular 15%, Minnow 20%). Expected lifetime in weeks is
+        <code>1 ÷ weekly churn</code>, so LTV is weekly house revenue multiplied by expected weeks — there is no 52× annualization.
+    </p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Segment</th>
+                    <th class="num">Players</th>
+                    <th class="num">Avg Weekly House Revenue</th>
+                    <th class="num">Weekly Churn Assumption</th>
+                    <th class="num">Avg LTV</th>
+                    <th class="num">Total LTV</th>
+                    <th class="num">LTV Share</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+                <tr>
+                    <td class="font-semibold text-white">Whale</td>
+                    <td class="num">30</td>
+                    <td class="num">$995.57</td>
+                    <td class="num">5%</td>
+                    <td class="num font-bold text-blue-300">$19.91K</td>
+                    <td class="num">$597K</td>
+                    <td class="num">60.8%</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">High Value</td>
+                    <td class="num">90</td>
+                    <td class="num">$256.69</td>
+                    <td class="num">10%</td>
+                    <td class="num font-bold text-blue-300">$2.57K</td>
+                    <td class="num">$231K</td>
+                    <td class="num">23.5%</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Regular</td>
+                    <td class="num">360</td>
+                    <td class="num">$61.97</td>
+                    <td class="num">15%</td>
+                    <td class="num font-bold text-blue-300">$413.12</td>
+                    <td class="num">$149K</td>
+                    <td class="num">15.1%</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Minnow</td>
+                    <td class="num">120</td>
+                    <td class="num">$9.40</td>
+                    <td class="num">20%</td>
+                    <td class="num font-bold text-blue-300">$47.01</td>
+                    <td class="num">$6K</td>
+                    <td class="num">0.6%</td>
+                </tr>
+                
+            </tbody>
+        </table>
+    </div>
+    <div class="callout amber mt-4">
+        <strong class="text-slate-100">Why is Minnow LTV positive? (And why did it used to be negative?)</strong>
+        An earlier version multiplied observed weekly P&amp;L by the churn formula. Because Minnows wager small amounts, a few lucky Minnows winning more than
+        they lost in a short sample could push average weekly revenue below zero — producing a misleading negative LTV. This version models weekly house revenue
+        as <em>average weekly wager × the configured 4% margin</em> instead, so LTV reflects expected economics and stays positive for every tier. The trade-off is
+        that LTV is now an expected-value estimate rather than a cash actual; Methodology explains the exact formula and assumptions.
+    </div>
+</section>
+
+<!-- Pareto + churn charts -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Pareto concentration of positive revenue</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Players with positive net house revenue are sorted from highest to lowest; the curve shows cumulative share of all positive revenue.
+            The top 20% of profitable players generate <strong class="text-amber-300">76.2%</strong> of positive house revenue.
+            Players who won more than they lost (negative net revenue) are excluded so winners don't distort the 80/20 picture.
+        </p>
+        <div class="chart-container">
+            <canvas id="paretoChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Churn risk distribution</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Every player receives a 0–100 churn-risk score from four weighted factors: recency (40%), frequency (20%), revenue (20%) and engagement (20%).
+            Bands run from Minimal (&lt;15) to Critical (≥70); higher bars on the right mean more players need retention attention.
+        </p>
+        <div class="chart-container">
+            <canvas id="churnChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<!-- RFM chart + table -->
+<section class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+    <div class="card p-6 xl:col-span-2">
+        <h3 class="text-lg font-bold text-white">RFM revenue by behavioral segment</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Recency = days since last session (lower is better), Frequency = total sessions, Monetary = net house revenue. Each is scored 1–5 by quintiles
+            (Recency reversed so 5 = most recent), then mapped to a label with ordered rules.
+        </p>
         <div class="chart-container">
             <canvas id="rfmChart"></canvas>
         </div>
     </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">Whale/Minnow Revenue Split</h3>
-        <div class="chart-container">
-            <canvas id="whaleChart"></canvas>
+    <div class="card p-6 xl:col-span-3">
+        <h3 class="text-lg font-bold text-white">RFM segment detail</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">Average recency, frequency and monetary value per segment, plus total house revenue and revenue share.</p>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Segment</th>
+                        <th class="num">Players</th>
+                        <th class="num">Avg Recency (days)</th>
+                        <th class="num">Avg Frequency</th>
+                        <th class="num">Avg Monetary</th>
+                        <th class="num">Total Revenue</th>
+                        <th class="num">Revenue Share</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    <tr>
+                        <td class="font-semibold text-white">Champions</td>
+                        <td class="num">72</td>
+                        <td class="num">1.7</td>
+                        <td class="num">13.7</td>
+                        <td class="num">$3.35K</td>
+                        <td class="num">$241K</td>
+                        <td class="num font-bold text-purple-300">52.3%</td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="font-semibold text-white">At Risk</td>
+                        <td class="num">61</td>
+                        <td class="num">19.3</td>
+                        <td class="num">10.7</td>
+                        <td class="num">$1.96K</td>
+                        <td class="num">$119K</td>
+                        <td class="num font-bold text-purple-300">25.9%</td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="font-semibold text-white">Loyal Customers</td>
+                        <td class="num">123</td>
+                        <td class="num">4.9</td>
+                        <td class="num">8.5</td>
+                        <td class="num">$834.78</td>
+                        <td class="num">$103K</td>
+                        <td class="num font-bold text-purple-300">22.3%</td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="font-semibold text-white">Cannot Lose Them</td>
+                        <td class="num">49</td>
+                        <td class="num">25.6</td>
+                        <td class="num">3.5</td>
+                        <td class="num">$302.31</td>
+                        <td class="num">$15K</td>
+                        <td class="num font-bold text-purple-300">3.2%</td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="font-semibold text-white">New Customers</td>
+                        <td class="num">68</td>
+                        <td class="num">2.4</td>
+                        <td class="num">4.0</td>
+                        <td class="num">$138.11</td>
+                        <td class="num">$9K</td>
+                        <td class="num font-bold text-purple-300">2.0%</td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="font-semibold text-white">Lost</td>
+                        <td class="num">94</td>
+                        <td class="num">27.4</td>
+                        <td class="num">3.2</td>
+                        <td class="num">-$6.49</td>
+                        <td class="num">-$610</td>
+                        <td class="num font-bold text-purple-300">-0.1%</td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="font-semibold text-white">Promising</td>
+                        <td class="num">29</td>
+                        <td class="num">8.1</td>
+                        <td class="num">3.7</td>
+                        <td class="num">-$53.72</td>
+                        <td class="num">-$2K</td>
+                        <td class="num font-bold text-purple-300">-0.3%</td>
+                    </tr>
+                    
+                    <tr>
+                        <td class="font-semibold text-white">Needs Attention</td>
+                        <td class="num">104</td>
+                        <td class="num">9.7</td>
+                        <td class="num">7.8</td>
+                        <td class="num">-$236.48</td>
+                        <td class="num">-$25K</td>
+                        <td class="num font-bold text-purple-300">-5.3%</td>
+                    </tr>
+                    
+                </tbody>
+            </table>
         </div>
+        <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+            RFM labels are heuristic rules evaluated in order: Champions → Loyal Customers → New Customers → At Risk → Cannot Lose Them → Lost → Promising → Needs Attention.
+            The exact thresholds are documented in Methodology.
+        </p>
     </div>
-</div>
+</section>
 
-<!-- Charts Row 2 -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">LTV by Segment</h3>
-        <div class="chart-container">
-            <canvas id="ltvChart"></canvas>
-        </div>
-    </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">Churn Risk Funnel</h3>
-        <div class="chart-container">
-            <canvas id="churnChart"></canvas>
-        </div>
-    </div>
-</div>
-
-<!-- RFM Segment Detail Table -->
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h3 class="text-lg font-semibold text-white mb-4">RFM Segment Details</h3>
-    <div class="overflow-x-auto">
-        <table class="w-full" id="rfmTable">
-            <thead>
-                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                    <th class="pb-3">Segment</th>
-                    <th class="pb-3 text-right">Players</th>
-                    <th class="pb-3 text-right">Avg Recency (days)</th>
-                    <th class="pb-3 text-right">Avg Frequency</th>
-                    <th class="pb-3 text-right">Avg Revenue</th>
-                    <th class="pb-3 text-right">Total Revenue</th>
-                    <th class="pb-3 text-right">Revenue Share</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Whale/Minnow Table -->
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h3 class="text-lg font-semibold text-white mb-4">Whale / Minnow Segmentation</h3>
-    <div class="overflow-x-auto">
-        <table class="w-full" id="whaleTable">
-            <thead>
-                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                    <th class="pb-3">Segment</th>
-                    <th class="pb-3 text-right">Players</th>
-                    <th class="pb-3 text-right">Player %</th>
-                    <th class="pb-3 text-right">Total Revenue</th>
-                    <th class="pb-3 text-right">Revenue %</th>
-                    <th class="pb-3 text-right">Avg Revenue</th>
-                    <th class="pb-3 text-right">Avg Sessions</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- LTV Table -->
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-    <h3 class="text-lg font-semibold text-white mb-4">LTV by Segment</h3>
-    <div class="overflow-x-auto">
-        <table class="w-full" id="ltvTable">
-            <thead>
-                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                    <th class="pb-3">Segment</th>
-                    <th class="pb-3 text-right">Players</th>
-                    <th class="pb-3 text-right">Avg LTV</th>
-                    <th class="pb-3 text-right">Avg Weekly Rev</th>
-                    <th class="pb-3 text-right">Weekly Churn</th>
-                    <th class="pb-3 text-right">Total LTV</th>
-                    <th class="pb-3 text-right">LTV Share</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-            </tbody>
-        </table>
-    </div>
-</div>
-
+                <footer class="mt-12 pt-6 border-t border-slate-800/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11px] text-slate-600">
+                    <span>Generated Dec 15, 2026 · 12:14 UTC · PyStake BI — simulated casino analytics showcase. Every figure comes from the seeded SQLite event log unless explicitly marked as a worked example.</span>
+                    <a href="methodology.html" class="text-emerald-400/80 hover:text-emerald-300">How this was built →</a>
+                </footer>
             </div>
         </main>
     </div>
 
     <script>
-        // Format numbers
+        // Shared JS helpers for every page.
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;
+            Chart.defaults.plugins.legend.labels.boxWidth = 8;
+            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.animation.duration = 550;
+        }
+
         function formatNumber(num, decimals = 0) {
-            if (num === null || num === undefined) return '—';
-            if (num >= 1e9) return (num / 1e9).toFixed(decimals) + 'B';
-            if (num >= 1e6) return (num / 1e6).toFixed(decimals) + 'M';
-            if (num >= 1e3) return (num / 1e3).toFixed(decimals) + 'K';
-            return num.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            const value = Number(num);
+            if (Math.abs(value) >= 1e9) return (value / 1e9).toFixed(decimals) + 'B';
+            if (Math.abs(value) >= 1e6) return (value / 1e6).toFixed(decimals) + 'M';
+            if (Math.abs(value) >= 1e3) return (value / 1e3).toFixed(decimals) + 'K';
+            return value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
         }
 
         function formatCurrency(num, decimals = 2) {
-            return '$' + formatNumber(num, decimals);
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            const value = Number(num);
+            const sign = value < 0 ? '-' : '';
+            return sign + '$' + formatNumber(Math.abs(value), decimals);
         }
 
         function formatPercent(num, decimals = 1) {
-            return num.toFixed(decimals) + '%';
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            return Number(num).toFixed(decimals) + '%';
         }
 
-        // Initialize KPIs first (before charts, so errors don't block KPIs)
-        
-
-        // Initialize charts after KPIs
-        
-    </script>
-    
-    <!-- KPI initialization - runs after DOM is ready (script at bottom of body) -->
-    <script>
-        // IMMEDIATE VISUAL TEST - change body background to prove script runs
-        document.body.style.backgroundColor = '#1a1a2e';
-        document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
-        
-        
-    // Populate KPIs immediately (before charts)
-    (function() {
-        console.log('KPI IIFE START');
-        try {
-            const rfmSummary = [{"avg_frequency": 13.6, "avg_monetary": 1129.4566666666672, "avg_recency": 1.2, "player_count": 15, "revenue_share_pct": 63.4, "rfm_segment": "Champions", "total_revenue": 16941.850000000006}, {"avg_frequency": 10.076923076923077, "avg_monetary": 836.4492307692307, "avg_recency": 2.6153846153846154, "player_count": 13, "revenue_share_pct": 40.7, "rfm_segment": "Loyal Customers", "total_revenue": 10873.839999999998}, {"avg_frequency": 12.2, "avg_monetary": 768.8020000000001, "avg_recency": 10.8, "player_count": 5, "revenue_share_pct": 14.4, "rfm_segment": "At Risk", "total_revenue": 3844.0100000000007}, {"avg_frequency": 3.625, "avg_monetary": 109.93812499999996, "avg_recency": 18.5, "player_count": 16, "revenue_share_pct": 6.6, "rfm_segment": "Cannot Lose Them", "total_revenue": 1759.0099999999993}, {"avg_frequency": 4.166666666666667, "avg_monetary": 96.06666666666666, "avg_recency": 0.9166666666666666, "player_count": 12, "revenue_share_pct": 4.3, "rfm_segment": "New Customers", "total_revenue": 1152.8}, {"avg_frequency": 4.5, "avg_monetary": 7.124999999999973, "avg_recency": 5.0, "player_count": 2, "revenue_share_pct": 0.1, "rfm_segment": "Promising", "total_revenue": 14.249999999999947}, {"avg_frequency": 3.142857142857143, "avg_monetary": -72.43142857142858, "avg_recency": 18.928571428571427, "player_count": 14, "revenue_share_pct": -3.8, "rfm_segment": "Lost", "total_revenue": -1014.0400000000001}, {"avg_frequency": 9.956521739130435, "avg_monetary": -298.4956521739126, "avg_recency": 3.652173913043478, "player_count": 23, "revenue_share_pct": -25.7, "rfm_segment": "Needs Attention", "total_revenue": -6865.3999999999905}];
-            const whaleSummary = [{"avg_revenue": 924.2613333333333, "avg_sessions": 11.733333333333333, "player_count": 15, "player_pct": 15.0, "revenue_pct": 51.9, "segment": "High Value", "total_revenue": 13863.919999999998}, {"avg_revenue": -447.02149999999955, "avg_sessions": 9.85, "player_count": 20, "player_pct": 20.0, "revenue_pct": -33.5, "segment": "Minnow", "total_revenue": -8940.429999999991}, {"avg_revenue": 109.26916666666669, "avg_sessions": 5.3, "player_count": 60, "player_pct": 60.0, "revenue_pct": 24.5, "segment": "Regular", "total_revenue": 6556.1500000000015}, {"avg_revenue": 3045.3360000000007, "avg_sessions": 19.0, "player_count": 5, "player_pct": 5.0, "revenue_pct": 57.0, "segment": "Whale", "total_revenue": 15226.680000000004}];
-            const ltvTable = [{"avg_ltv": 1355.9460317460316, "avg_weekly_churn": 0.1, "avg_weekly_revenue": 135.59460317460315, "ltv_share_pct": 35.3, "player_count": 15, "segment": "High Value", "total_ltv": 20339.190476190473}, {"avg_ltv": -388.68704166666635, "avg_weekly_churn": 0.2, "avg_weekly_revenue": -77.73740833333326, "ltv_share_pct": -13.5, "player_count": 20, "segment": "Minnow", "total_ltv": -7773.740833333327}, {"avg_ltv": 152.57079894179896, "avg_weekly_churn": 0.15, "avg_weekly_revenue": 22.885619841269843, "ltv_share_pct": 15.9, "player_count": 60, "segment": "Regular", "total_ltv": 9154.247936507938}, {"avg_ltv": 7180.568777777778, "avg_weekly_churn": 0.05, "avg_weekly_revenue": 359.028438888889, "ltv_share_pct": 62.3, "player_count": 5, "segment": "Whale", "total_ltv": 35902.84388888889}];
-
-            // Total players from RFM
-            const totalPlayers = rfmSummary.reduce((sum, s) => sum + s.player_count, 0);
-            const elTotal = document.getElementById('totalPlayers');
-            if (elTotal) {
-                elTotal.textContent = totalPlayers.toLocaleString();
-                elTotal.style.color = '#00ff00';
-                elTotal.style.backgroundColor = '#003300';
-                console.log('KPI updated: totalPlayers =', totalPlayers);
-            } else {
-                console.error('totalPlayers element not found');
-            }
-
-            // Whale data
-            const whaleSeg = whaleSummary.find(s => s.segment === 'Whale');
-            if (whaleSeg) {
-                const elWhaleCount = document.getElementById('whaleCount');
-                const elWhaleRev = document.getElementById('whaleRevPct');
-                if (elWhaleCount) elWhaleCount.textContent = whaleSeg.player_count.toLocaleString();
-                if (elWhaleRev) elWhaleRev.textContent = whaleSeg.revenue_pct + '%';
-            }
-
-            // Avg LTV
-            const avgLTV = ltvTable.reduce((sum, s) => sum + s.avg_ltv * s.player_count, 0) / totalPlayers || 0;
-            const elAvgLTV = document.getElementById('avgLTV');
-            if (elAvgLTV) elAvgLTV.textContent = '$' + avgLTV.toLocaleString(undefined, {maximumFractionDigits: 0});
-        } catch (e) {
-            console.error('KPI update error:', e);
+        function chartTooltip(callbacks = {}) {
+            return {
+                backgroundColor: 'rgba(2, 6, 23, 0.96)',
+                borderColor: 'rgba(51, 65, 85, 0.95)',
+                borderWidth: 1,
+                titleColor: '#f8fafc',
+                bodyColor: '#cbd5e1',
+                padding: 12,
+                cornerRadius: 8,
+                displayColors: true,
+                callbacks: callbacks,
+            };
         }
-    })();
 
+        function makeChart(id, config) {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            return new Chart(el, config);
+        }
     </script>
-    
-    <!-- Chart initialization - runs after KPIs -->
     <script>
         
-    // RFM Chart
-    const rfmData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [16941.850000000006, 10873.839999999998, 3844.0100000000007, 1759.0099999999993, 1152.8, 14.249999999999947, -1014.0400000000001, -6865.3999999999905], "fill": true, "label": "Revenue by Segment", "tension": 0.3}], "labels": ["Champions", "Loyal Customers", "At Risk", "Cannot Lose Them", "New Customers", "Promising", "Lost", "Needs Attention"]};
-    new Chart(document.getElementById('rfmChart'), {
+    // Whale/minnow share chart
+    makeChart('whaleChart', {
         type: 'bar',
-        data: rfmData,
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+        data: {"datasets": [{"backgroundColor": "rgba(100, 116, 139, 0.75)", "borderRadius": 5, "data": [5.0, 15.0, 60.0, 20.0], "label": "% of Players"}, {"backgroundColor": "rgba(60, 180, 120, 0.85)", "borderRadius": 5, "data": [44.8, 32.5, 21.9, 0.8], "label": "% of House Revenue"}], "labels": ["Whale", "High Value", "Regular", "Minnow"]},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)}`
+                })
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Share (%)', color: '#94a3b8' }
+                }
+            }
+        }
     });
 
-    // Whale Pareto Chart
-    const whaleData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [51.9, -33.5, 24.5, 57.0], "fill": true, "label": "Revenue %", "tension": 0.3}], "labels": ["High Value", "Minnow", "Regular", "Whale"]};
-    new Chart(document.getElementById('whaleChart'), {
-        type: 'doughnut',
-        data: whaleData,
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } }, cutout: '60%' }
-    });
-
-    // LTV Chart
-    const ltvData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [1355.9460317460316, -388.68704166666635, 152.57079894179896, 7180.568777777778], "fill": true, "label": "Avg LTV ($)", "tension": 0.3}], "labels": ["High Value", "Minnow", "Regular", "Whale"]};
-    new Chart(document.getElementById('ltvChart'), {
+    // LTV chart
+    makeChart('ltvChart', {
         type: 'bar',
-        data: ltvData,
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => '$' + v } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+        data: {"datasets": [{"backgroundColor": ["rgba(245, 158, 11, 0.85)", "rgba(60, 180, 120, 0.85)", "rgba(59, 130, 246, 0.85)", "rgba(100, 116, 139, 0.75)"], "borderRadius": 5, "data": [19911.4, 2566.87, 413.12, 47.01], "label": "Estimated LTV per Player ($)"}], "labels": ["Whale", "High Value", "Regular", "Minnow"]},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${formatCurrency(ctx.parsed.y)} per player`
+                })
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) },
+                    title: { display: true, text: 'Expected LTV per player ($)', color: '#94a3b8' }
+                }
+            }
+        }
     });
 
-    // Churn Funnel
-    const churnData = {"critical": 0, "high": 2, "low": 43, "medium": 7, "minimal": 48, "total_players": 100};
-    new Chart(document.getElementById('churnChart'), {
+    // Pareto curve
+    makeChart('paretoChart', {
+        type: 'line',
+        data: {"datasets": [{"backgroundColor": "rgba(245, 158, 11, 0.12)", "borderColor": "rgba(245, 158, 11, 0.95)", "borderWidth": 2, "data": [0.0, 4.01, 7.91, 11.69, 15.02, 17.74, 19.94, 22.06, 23.9, 25.59, 27.22, 28.8, 30.31, 31.8, 33.25, 34.61, 35.89, 37.13, 38.32, 39.45, 40.54, 41.58, 42.61, 43.56, 44.48, 45.39, 46.28, 47.11, 47.94, 48.72, 49.51, 50.28, 51.04, 51.77, 52.49, 53.2, 53.88, 54.55, 55.2, 55.84, 56.48, 57.1, 57.71, 58.29, 58.84, 59.39, 59.92, 60.44, 60.96, 61.47, 61.98, 62.45, 62.88, 63.32, 63.75, 64.17, 64.59, 65.0, 65.4, 65.79, 66.19, 66.58, 66.96, 67.34, 67.71, 68.07, 68.43, 68.78, 69.14, 69.49, 69.83, 70.18, 70.51, 70.85, 71.19, 71.51, 71.83, 72.14, 72.45, 72.76, 73.06, 73.37, 73.66, 73.95, 74.24, 74.53, 74.81, 75.08, 75.36, 75.63, 75.89, 76.16, 76.42, 76.67, 76.93, 77.18, 77.43, 77.68, 77.93, 78.18, 78.41, 78.65, 78.87, 79.09, 79.31, 79.54, 79.76, 79.97, 80.18, 80.39, 80.6, 80.8, 81.0, 81.2, 81.39, 81.59, 81.78, 81.96, 82.15, 82.33, 82.51, 82.69, 82.87, 83.05, 83.23, 83.41, 83.58, 83.75, 83.92, 84.08, 84.24, 84.4, 84.56, 84.71, 84.87, 85.03, 85.18, 85.33, 85.48, 85.63, 85.77, 85.91, 86.05, 86.18, 86.32, 86.45, 86.59, 86.72, 86.84, 86.97, 87.09, 87.22, 87.34, 87.46, 87.58, 87.7, 87.82, 87.93, 88.05, 88.17, 88.28, 88.4, 88.51, 88.62, 88.73, 88.84, 88.95, 89.06, 89.17, 89.27, 89.38, 89.48, 89.59, 89.69, 89.79, 89.89, 89.99, 90.09, 90.19, 90.28, 90.38, 90.47, 90.56, 90.66, 90.75, 90.84, 90.94, 91.03, 91.12, 91.21, 91.3, 91.39, 91.48, 91.57, 91.66, 91.74, 91.83, 91.92, 92.0, 92.09, 92.18, 92.26, 92.34, 92.43, 92.51, 92.6, 92.68, 92.76, 92.84, 92.92, 93.0, 93.08, 93.15, 93.23, 93.31, 93.38, 93.46, 93.53, 93.61, 93.68, 93.75, 93.82, 93.89, 93.96, 94.03, 94.1, 94.17, 94.24, 94.3, 94.37, 94.43, 94.5, 94.56, 94.62, 94.68, 94.74, 94.8, 94.86, 94.92, 94.98, 95.04, 95.1, 95.16, 95.22, 95.27, 95.33, 95.39, 95.45, 95.5, 95.56, 95.61, 95.67, 95.72, 95.78, 95.83, 95.88, 95.93, 95.99, 96.04, 96.09, 96.14, 96.19, 96.24, 96.29, 96.34, 96.38, 96.43, 96.48, 96.53, 96.57, 96.62, 96.67, 96.71, 96.76, 96.8, 96.85, 96.89, 96.94, 96.98, 97.02, 97.07, 97.11, 97.15, 97.19, 97.24, 97.28, 97.32, 97.36, 97.4, 97.44, 97.48, 97.52, 97.56, 97.6, 97.64, 97.68, 97.72, 97.75, 97.79, 97.83, 97.86, 97.9, 97.93, 97.97, 98.0, 98.04, 98.07, 98.1, 98.14, 98.17, 98.2, 98.23, 98.26, 98.3, 98.33, 98.36, 98.39, 98.42, 98.45, 98.48, 98.51, 98.54, 98.57, 98.6, 98.63, 98.65, 98.68, 98.71, 98.73, 98.76, 98.79, 98.81, 98.84, 98.86, 98.88, 98.91, 98.93, 98.95, 98.98, 99.0, 99.02, 99.04, 99.06, 99.08, 99.1, 99.12, 99.13, 99.15, 99.17, 99.19, 99.21, 99.22, 99.24, 99.26, 99.27, 99.29, 99.31, 99.32, 99.34, 99.35, 99.37, 99.38, 99.4, 99.41, 99.43, 99.44, 99.45, 99.47, 99.48, 99.49, 99.51, 99.52, 99.53, 99.54, 99.55, 99.57, 99.58, 99.59, 99.6, 99.61, 99.62, 99.63, 99.64, 99.65, 99.66, 99.67, 99.68, 99.69, 99.7, 99.71, 99.72, 99.72, 99.73, 99.74, 99.75, 99.76, 99.77, 99.78, 99.78, 99.79, 99.8, 99.81, 99.81, 99.82, 99.83, 99.83, 99.84, 99.84, 99.85, 99.86, 99.86, 99.87, 99.87, 99.88, 99.88, 99.89, 99.89, 99.9, 99.9, 99.91, 99.91, 99.91, 99.92, 99.92, 99.93, 99.93, 99.93, 99.94, 99.94, 99.94, 99.95, 99.95, 99.95, 99.96, 99.96, 99.96, 99.97, 99.97, 99.97, 99.97, 99.98, 99.98, 99.98, 99.98, 99.99, 99.99, 99.99, 99.99, 99.99, 99.99, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0], "fill": true, "label": "Cumulative % of Positive House Revenue", "pointRadius": 0, "tension": 0.25}], "labels": [0.0, 0.2, 0.4, 0.7, 0.9, 1.1, 1.3, 1.5, 1.8, 2.0, 2.2, 2.4, 2.6, 2.9, 3.1, 3.3, 3.5, 3.7, 4.0, 4.2, 4.4, 4.6, 4.8, 5.1, 5.3, 5.5, 5.7, 5.9, 6.2, 6.4, 6.6, 6.8, 7.0, 7.3, 7.5, 7.7, 7.9, 8.1, 8.4, 8.6, 8.8, 9.0, 9.2, 9.5, 9.7, 9.9, 10.1, 10.3, 10.5, 10.8, 11.0, 11.2, 11.4, 11.6, 11.9, 12.1, 12.3, 12.5, 12.7, 13.0, 13.2, 13.4, 13.6, 13.8, 14.1, 14.3, 14.5, 14.7, 14.9, 15.2, 15.4, 15.6, 15.8, 16.0, 16.3, 16.5, 16.7, 16.9, 17.1, 17.4, 17.6, 17.8, 18.0, 18.2, 18.5, 18.7, 18.9, 19.1, 19.3, 19.6, 19.8, 20.0, 20.2, 20.4, 20.7, 20.9, 21.1, 21.3, 21.5, 21.8, 22.0, 22.2, 22.4, 22.6, 22.9, 23.1, 23.3, 23.5, 23.7, 24.0, 24.2, 24.4, 24.6, 24.8, 25.1, 25.3, 25.5, 25.7, 25.9, 26.2, 26.4, 26.6, 26.8, 27.0, 27.3, 27.5, 27.7, 27.9, 28.1, 28.4, 28.6, 28.8, 29.0, 29.2, 29.5, 29.7, 29.9, 30.1, 30.3, 30.5, 30.8, 31.0, 31.2, 31.4, 31.6, 31.9, 32.1, 32.3, 32.5, 32.7, 33.0, 33.2, 33.4, 33.6, 33.8, 34.1, 34.3, 34.5, 34.7, 34.9, 35.2, 35.4, 35.6, 35.8, 36.0, 36.3, 36.5, 36.7, 36.9, 37.1, 37.4, 37.6, 37.8, 38.0, 38.2, 38.5, 38.7, 38.9, 39.1, 39.3, 39.6, 39.8, 40.0, 40.2, 40.4, 40.7, 40.9, 41.1, 41.3, 41.5, 41.8, 42.0, 42.2, 42.4, 42.6, 42.9, 43.1, 43.3, 43.5, 43.7, 44.0, 44.2, 44.4, 44.6, 44.8, 45.1, 45.3, 45.5, 45.7, 45.9, 46.2, 46.4, 46.6, 46.8, 47.0, 47.3, 47.5, 47.7, 47.9, 48.1, 48.4, 48.6, 48.8, 49.0, 49.2, 49.5, 49.7, 49.9, 50.1, 50.3, 50.5, 50.8, 51.0, 51.2, 51.4, 51.6, 51.9, 52.1, 52.3, 52.5, 52.7, 53.0, 53.2, 53.4, 53.6, 53.8, 54.1, 54.3, 54.5, 54.7, 54.9, 55.2, 55.4, 55.6, 55.8, 56.0, 56.3, 56.5, 56.7, 56.9, 57.1, 57.4, 57.6, 57.8, 58.0, 58.2, 58.5, 58.7, 58.9, 59.1, 59.3, 59.6, 59.8, 60.0, 60.2, 60.4, 60.7, 60.9, 61.1, 61.3, 61.5, 61.8, 62.0, 62.2, 62.4, 62.6, 62.9, 63.1, 63.3, 63.5, 63.7, 64.0, 64.2, 64.4, 64.6, 64.8, 65.1, 65.3, 65.5, 65.7, 65.9, 66.2, 66.4, 66.6, 66.8, 67.0, 67.3, 67.5, 67.7, 67.9, 68.1, 68.4, 68.6, 68.8, 69.0, 69.2, 69.5, 69.7, 69.9, 70.1, 70.3, 70.5, 70.8, 71.0, 71.2, 71.4, 71.6, 71.9, 72.1, 72.3, 72.5, 72.7, 73.0, 73.2, 73.4, 73.6, 73.8, 74.1, 74.3, 74.5, 74.7, 74.9, 75.2, 75.4, 75.6, 75.8, 76.0, 76.3, 76.5, 76.7, 76.9, 77.1, 77.4, 77.6, 77.8, 78.0, 78.2, 78.5, 78.7, 78.9, 79.1, 79.3, 79.6, 79.8, 80.0, 80.2, 80.4, 80.7, 80.9, 81.1, 81.3, 81.5, 81.8, 82.0, 82.2, 82.4, 82.6, 82.9, 83.1, 83.3, 83.5, 83.7, 84.0, 84.2, 84.4, 84.6, 84.8, 85.1, 85.3, 85.5, 85.7, 85.9, 86.2, 86.4, 86.6, 86.8, 87.0, 87.3, 87.5, 87.7, 87.9, 88.1, 88.4, 88.6, 88.8, 89.0, 89.2, 89.5, 89.7, 89.9, 90.1, 90.3, 90.5, 90.8, 91.0, 91.2, 91.4, 91.6, 91.9, 92.1, 92.3, 92.5, 92.7, 93.0, 93.2, 93.4, 93.6, 93.8, 94.1, 94.3, 94.5, 94.7, 94.9, 95.2, 95.4, 95.6, 95.8, 96.0, 96.3, 96.5, 96.7, 96.9, 97.1, 97.4, 97.6, 97.8, 98.0, 98.2, 98.5, 98.7, 98.9, 99.1, 99.3, 99.6, 99.8, 100.0]},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    title: (items) => `${items[0]?.parsed.x?.toFixed(1) || 0}% of profitable players`,
+                    label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)}`
+                })
+            },
+            scales: {
+                x: {
+                    type: 'linear',
+                    min: 0,
+                    max: 100,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Cumulative % of profitable players (highest revenue first)', color: '#94a3b8' }
+                },
+                y: {
+                    min: 0,
+                    max: 100,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Cumulative % of positive house revenue', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+
+    // Churn risk distribution
+    makeChart('churnChart', {
         type: 'bar',
-        data: {
-            labels: ['Minimal', 'Low', 'Medium', 'High', 'Critical'],
-            datasets: [{
-                label: 'Players at Risk',
-                data: [churnData.minimal, churnData.low, churnData.medium, churnData.high, churnData.critical],
-                backgroundColor: ['rgba(34, 197, 94, 0.8)', 'rgba(74, 222, 128, 0.8)', 'rgba(234, 179, 8, 0.8)', 'rgba(249, 115, 22, 0.8)', 'rgba(239, 68, 68, 0.8)'],
-                borderWidth: 0,
-            }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } } }
+        data: {"datasets": [{"backgroundColor": ["rgba(34, 197, 94, 0.8)", "rgba(74, 222, 128, 0.8)", "rgba(234, 179, 8, 0.8)", "rgba(249, 115, 22, 0.8)", "rgba(239, 68, 68, 0.8)"], "borderRadius": 4, "data": [325, 174, 96, 5, 0], "label": "Players"}], "labels": ["Minimal", "Low", "Medium", "High", "Critical"]},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${formatNumber(ctx.parsed.y)} players`
+                })
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8' },
+                    title: { display: true, text: 'Number of players', color: '#94a3b8' }
+                }
+            }
+        }
     });
 
-    // Populate Tables (after KPIs and charts)
-    const rfmSummary = [{"avg_frequency": 13.6, "avg_monetary": 1129.4566666666672, "avg_recency": 1.2, "player_count": 15, "revenue_share_pct": 63.4, "rfm_segment": "Champions", "total_revenue": 16941.850000000006}, {"avg_frequency": 10.076923076923077, "avg_monetary": 836.4492307692307, "avg_recency": 2.6153846153846154, "player_count": 13, "revenue_share_pct": 40.7, "rfm_segment": "Loyal Customers", "total_revenue": 10873.839999999998}, {"avg_frequency": 12.2, "avg_monetary": 768.8020000000001, "avg_recency": 10.8, "player_count": 5, "revenue_share_pct": 14.4, "rfm_segment": "At Risk", "total_revenue": 3844.0100000000007}, {"avg_frequency": 3.625, "avg_monetary": 109.93812499999996, "avg_recency": 18.5, "player_count": 16, "revenue_share_pct": 6.6, "rfm_segment": "Cannot Lose Them", "total_revenue": 1759.0099999999993}, {"avg_frequency": 4.166666666666667, "avg_monetary": 96.06666666666666, "avg_recency": 0.9166666666666666, "player_count": 12, "revenue_share_pct": 4.3, "rfm_segment": "New Customers", "total_revenue": 1152.8}, {"avg_frequency": 4.5, "avg_monetary": 7.124999999999973, "avg_recency": 5.0, "player_count": 2, "revenue_share_pct": 0.1, "rfm_segment": "Promising", "total_revenue": 14.249999999999947}, {"avg_frequency": 3.142857142857143, "avg_monetary": -72.43142857142858, "avg_recency": 18.928571428571427, "player_count": 14, "revenue_share_pct": -3.8, "rfm_segment": "Lost", "total_revenue": -1014.0400000000001}, {"avg_frequency": 9.956521739130435, "avg_monetary": -298.4956521739126, "avg_recency": 3.652173913043478, "player_count": 23, "revenue_share_pct": -25.7, "rfm_segment": "Needs Attention", "total_revenue": -6865.3999999999905}];
-    const whaleSummary = [{"avg_revenue": 924.2613333333333, "avg_sessions": 11.733333333333333, "player_count": 15, "player_pct": 15.0, "revenue_pct": 51.9, "segment": "High Value", "total_revenue": 13863.919999999998}, {"avg_revenue": -447.02149999999955, "avg_sessions": 9.85, "player_count": 20, "player_pct": 20.0, "revenue_pct": -33.5, "segment": "Minnow", "total_revenue": -8940.429999999991}, {"avg_revenue": 109.26916666666669, "avg_sessions": 5.3, "player_count": 60, "player_pct": 60.0, "revenue_pct": 24.5, "segment": "Regular", "total_revenue": 6556.1500000000015}, {"avg_revenue": 3045.3360000000007, "avg_sessions": 19.0, "player_count": 5, "player_pct": 5.0, "revenue_pct": 57.0, "segment": "Whale", "total_revenue": 15226.680000000004}];
-    const ltvTable = [{"avg_ltv": 1355.9460317460316, "avg_weekly_churn": 0.1, "avg_weekly_revenue": 135.59460317460315, "ltv_share_pct": 35.3, "player_count": 15, "segment": "High Value", "total_ltv": 20339.190476190473}, {"avg_ltv": -388.68704166666635, "avg_weekly_churn": 0.2, "avg_weekly_revenue": -77.73740833333326, "ltv_share_pct": -13.5, "player_count": 20, "segment": "Minnow", "total_ltv": -7773.740833333327}, {"avg_ltv": 152.57079894179896, "avg_weekly_churn": 0.15, "avg_weekly_revenue": 22.885619841269843, "ltv_share_pct": 15.9, "player_count": 60, "segment": "Regular", "total_ltv": 9154.247936507938}, {"avg_ltv": 7180.568777777778, "avg_weekly_churn": 0.05, "avg_weekly_revenue": 359.028438888889, "ltv_share_pct": 62.3, "player_count": 5, "segment": "Whale", "total_ltv": 35902.84388888889}];
-
-    // RFM Table
-    const rfmTbody = document.querySelector('#rfmTable tbody');
-    if (rfmTbody) {
-        rfmSummary.forEach(row => {
-            const tr = document.createElement('tr');
-            tr.className = 'hover:bg-slate-800/50';
-            tr.innerHTML = `
-                <td class="py-3 font-medium">${row.rfm_segment}</td>
-                <td class="py-3 text-right">${row.player_count}</td>
-                <td class="py-3 text-right">${row.avg_recency.toFixed(1)}</td>
-                <td class="py-3 text-right">${row.avg_frequency.toFixed(1)}</td>
-                <td class="py-3 text-right">$${row.avg_monetary.toFixed(2)}</td>
-                <td class="py-3 text-right">$${row.total_revenue.toLocaleString()}</td>
-                <td class="py-3 text-right font-bold text-emerald-400">${row.revenue_share_pct}%</td>
-            `;
-            rfmTbody.appendChild(tr);
-        });
-    }
-
-    // Whale Table
-    const whaleTbody = document.querySelector('#whaleTable tbody');
-    if (whaleTbody) {
-        whaleSummary.forEach(row => {
-            const tr = document.createElement('tr');
-            tr.className = 'hover:bg-slate-800/50';
-            tr.innerHTML = `
-                <td class="py-3 font-medium ${row.segment === 'Whale' ? 'text-amber-400' : ''}">${row.segment}</td>
-                <td class="py-3 text-right">${row.player_count}</td>
-                <td class="py-3 text-right">${row.player_pct}%</td>
-                <td class="py-3 text-right">$${row.total_revenue.toLocaleString()}</td>
-                <td class="py-3 text-right font-bold">${row.revenue_pct}%</td>
-                <td class="py-3 text-right">$${row.avg_revenue.toFixed(2)}</td>
-                <td class="py-3 text-right">${row.avg_sessions.toFixed(1)}</td>
-            `;
-            whaleTbody.appendChild(tr);
-        });
-    }
-
-    // LTV Table
-    const ltvTbody = document.querySelector('#ltvTable tbody');
-    if (ltvTbody) {
-        ltvTable.forEach(row => {
-            const tr = document.createElement('tr');
-            tr.className = 'hover:bg-slate-800/50';
-            tr.innerHTML = `
-                <td class="py-3 font-medium">${row.segment}</td>
-                <td class="py-3 text-right">${row.player_count}</td>
-                <td class="py-3 text-right">$${row.avg_ltv.toLocaleString()}</td>
-                <td class="py-3 text-right">$${row.avg_weekly_revenue.toFixed(2)}</td>
-                <td class="py-3 text-right">${(row.avg_weekly_churn * 100).toFixed(1)}%</td>
-                <td class="py-3 text-right">$${row.total_ltv.toLocaleString()}</td>
-                <td class="py-3 text-right font-bold text-emerald-400">${row.ltv_share_pct}%</td>
-            `;
-            ltvTbody.appendChild(tr);
-        });
-    }
+    // RFM revenue chart
+    makeChart('rfmChart', {
+        type: 'bar',
+        data: {"datasets": [{"backgroundColor": "rgba(139, 92, 246, 0.8)", "borderRadius": 5, "data": [240976.16999999993, 119333.59000000005, 102677.65000000001, 14813.259999999995, 9391.34, -609.8599999999976, -1557.7899999999986, -24593.859999999997], "label": "House Revenue ($)"}], "labels": ["Champions", "At Risk", "Loyal Customers", "Cannot Lose Them", "New Customers", "Lost", "Promising", "Needs Attention"]},
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${formatCurrency(ctx.parsed.x)} house revenue`
+                })
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) }
+                },
+                y: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+            }
+        }
+    });
 
     </script>
-    
 </body>
 </html>

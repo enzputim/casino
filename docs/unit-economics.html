@@ -3,305 +3,692 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PyStake BI — a business intelligence showcase built on a simulated casino analytics pipeline.">
     <title>Unit Economics - PyStake BI</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { font-family: 'Inter', sans-serif; }
-        .chart-container { position: relative; height: 300px; width: 100%; }
-        .kpi-card { transition: transform 0.2s; }
-        .kpi-card:hover { transform: translateY(-2px); }
-        .sidebar-link { transition: all 0.2s; }
-        .sidebar-link:hover { background: rgba(60, 180, 120, 0.1); }
-        .sidebar-link.active { background: rgba(60, 180, 120, 0.2); border-left: 3px solid #3CB478; }
-        .heatmap-cell { transition: background 0.2s; }
-        .heatmap-cell:hover { transform: scale(1.02); }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #020617;
+            background-image:
+                radial-gradient(900px 500px at 85% -10%, rgba(16, 185, 129, 0.09), transparent 60%),
+                radial-gradient(700px 450px at 10% 0%, rgba(59, 130, 246, 0.07), transparent 55%);
+        }
+        main { min-width: 0; }
+        .card {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.68));
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            border-radius: 1rem;
+            box-shadow: 0 12px 30px rgba(2, 6, 23, 0.25);
+            min-width: 0;
+        }
+        .grid > * { min-width: 0; }
+        .kpi-card {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(60, 180, 120, 0.45);
+            box-shadow: 0 16px 34px rgba(2, 6, 23, 0.4);
+        }
+        .sidebar-link { transition: all 0.18s ease; border-left: 3px solid transparent; }
+        .sidebar-link:hover { background: rgba(60, 180, 120, 0.08); color: #fff; }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, rgba(60, 180, 120, 0.18), transparent);
+            border-left-color: #3CB478;
+            color: #fff;
+        }
+        .chart-container { position: relative; height: 320px; width: 100%; }
+        .chart-container.tall { height: 360px; }
+        .chart-container.short { height: 280px; }
+        .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
+        .heatmap-cell:hover { transform: scale(1.04); filter: brightness(1.12); z-index: 2; position: relative; }
+        .badge-sim {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid rgba(60, 180, 120, 0.35);
+            background: rgba(60, 180, 120, 0.08);
+            color: #6ee7b7;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            white-space: nowrap;
+        }
+        .section-kicker {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            font-weight: 700;
+            color: #34d399;
+        }
+        .formula {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px solid rgba(51, 65, 85, 0.75);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            overflow-x: auto;
+            line-height: 1.55;
+        }
+        .table-wrap { overflow-x: auto; max-width: 100%; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            padding: 0 0.75rem 0.7rem;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+            white-space: nowrap;
+        }
+        .data-table td {
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+            white-space: nowrap;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+        }
+        .data-table tbody tr:hover { background: rgba(30, 41, 59, 0.45); }
+        .data-table tbody tr:last-child td { border-bottom: 0; }
+        .sticky-col { position: sticky; left: 0; z-index: 2; background: #0f172a; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .callout {
+            border-left: 3px solid #3CB478;
+            background: rgba(6, 78, 59, 0.16);
+            border-radius: 0 0.75rem 0.75rem 0;
+            padding: 0.9rem 1rem;
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+        .callout.amber {
+            border-left-color: #f59e0b;
+            background: rgba(120, 53, 15, 0.16);
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.86em;
+            color: #6ee7b7;
+            background: rgba(2, 6, 23, 0.55);
+            padding: 0.08rem 0.3rem;
+            border-radius: 0.35rem;
+        }
+        .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
+        @media (max-width: 900px) {
+            aside { display: none; }
+            main { margin-left: 0 !important; }
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
     <div class="flex">
         <!-- Sidebar -->
-        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-900 border-r border-slate-800 flex flex-col z-10">
-            <div class="p-6 border-b border-slate-800">
-                <h1 class="text-xl font-bold text-emerald-400 flex items-center gap-2">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                    </svg>
-                    PyStake BI
-                </h1>
-                <p class="text-xs text-slate-500 mt-1">Business Intelligence Dashboard</p>
+        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-950/95 border-r border-slate-800/80 flex flex-col z-20">
+            <div class="p-5 border-b border-slate-800/80">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold tracking-tight text-white leading-tight">PyStake <span class="text-emerald-400">BI</span></h1>
+                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Casino simulator → BI showcase</p>
+                    </div>
+                </a>
+                <div class="mt-4">
+                    <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> SIMULATED DATA</span>
+                </div>
             </div>
-            <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
-                <a href="index.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                    Executive Dashboard
+
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <p class="px-3 pt-2 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Explore the business</p>
+                <a href="index.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    <span class="font-medium">Executive Dashboard</span>
                 </a>
-                <a href="unit-economics.html" class="sidebar-link active flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Unit Economics
+                <a href="unit-economics.html" class="sidebar-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="font-medium">Unit Economics</span>
                 </a>
-                <a href="player-segments.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                    Player Segments
+                <a href="player-segments.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span class="font-medium">Player Segments</span>
                 </a>
-                <a href="retention.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Retention & Cohorts
+                <a href="retention.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="font-medium">Retention &amp; Cohorts</span>
                 </a>
-                <a href="monte-carlo.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                    Monte Carlo Validation
+                <a href="monte-carlo.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <span class="font-medium">Monte Carlo Validation</span>
                 </a>
-                <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2 rounded-lg text-slate-300 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    Methodology
+                <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span class="font-medium">Methodology &amp; Simulation</span>
                 </a>
             </nav>
-            <div class="p-4 border-t border-slate-800">
-                <a href="https://github.com/enzputim/casino" target="_blank" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1">
+
+            <div class="p-4 border-t border-slate-800/80 space-y-3">
+                <a href="https://github.com/enzputim/casino" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-2">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-                    View Source
+                    View source on GitHub
                 </a>
+                <p class="text-[10px] text-slate-600 leading-relaxed">Static dashboard generated from SQLite. No real money, accounts or personal data.</p>
             </div>
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 ml-64 min-h-screen">
-            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-sm border-b border-slate-800 z-20">
-                <div class="px-6 py-4 flex items-center justify-between">
-                    <h2 class="text-2xl font-bold text-white">Unit Economics</h2>
-                    <div class="flex items-center gap-4 text-sm text-slate-400">
-                        <span>Last updated: <span id="last-updated">2026-12-15T10:52:52.724197Z</span></span>
+        <main class="flex-1 ml-64 min-w-0 min-h-screen">
+            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
+                <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
+                    <div>
+                        <span class="section-kicker">The margin engine</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mt-1">Unit Economics</h2>
+                        <p class="text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">How a thin, configured edge on every wager turns wager volume into house revenue — and why realized game-by-game edges wobble around the 4% target when samples are finite.</p>
+                    </div>
+                    <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
+                        <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 12:14 UTC</span>
                     </div>
                 </div>
             </header>
 
-            <div class="p-6 md:p-8 lg:p-10">
+            <div class="px-6 md:px-10 py-8 max-w-[1500px]">
                 
-<!-- KPI Row -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Overall Hold %</p>
-        <p class="text-3xl font-bold text-emerald-400 mt-1">3.38%</p>
+<!-- Intro -->
+<section class="card p-6 mb-6">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <div class="xl:col-span-2">
+            <span class="section-kicker">The rule baked into the games</span>
+            <h2 class="text-xl font-bold text-white mt-1.5">Every game targets a 96% return to player (RTP)</h2>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                PyStake's games scale their payouts through <code>CONSTANTS.get_return_ratio()</code> and <code>payout_scale()</code>.
+                With <code>RETURN = 96.0</code>, the long-run expected return to players is 96%, which leaves the house a
+                <strong class="text-emerald-300">4.0% theoretical house edge</strong>. The dashboard doesn't assume that edge: it measures the realized
+                edge directly from the SQLite event log as <code>(wagers − payouts) ÷ wagers</code>.
+            </p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">Why per-game bars move</p>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Each game's realized edge is a sample statistic based on the bets observed. Even if the true expected edge is exactly 4%, a game with
+                ~23,000 bets can easily land 1–2 percentage points above or below 4% by chance alone. The table below shows the 95% confidence interval for every game.
+            </p>
+        </div>
     </div>
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Bets</p>
-        <p class="text-3xl font-bold text-blue-400 mt-1">$791.09K</p>
-    </div>
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Payouts</p>
-        <p class="text-3xl font-bold text-amber-400 mt-1">$764.38K</p>
-    </div>
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">House Revenue</p>
-        <p class="text-3xl font-bold text-white mt-1">$26.71K</p>
-    </div>
-</div>
+</section>
 
-<!-- Charts -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">House Edge by Game</h3>
-        <div class="chart-container">
+<!-- KPI Row -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Overall Realized Hold %</p>
+        <p class="text-3xl font-extrabold text-emerald-400 mt-2">3.81%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">(Total wagers − total payouts) ÷ total wagers across all games.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Total Wager Volume</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">$12.10M</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Sum of every simulated bet amount in the event log.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Avg Bet Size</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">$46.96</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Total wager volume divided by the number of bets placed.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Target RTP</p>
+        <p class="text-3xl font-extrabold text-purple-400 mt-2">96.0%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Configured in <code>CONSTANTS.RETURN</code>; target house edge is 4.0%.</p>
+    </div>
+</section>
+
+<!-- Unit economics in one sentence -->
+<section class="card p-6 mb-6">
+    <div class="flex flex-col lg:flex-row items-stretch gap-3">
+        <div class="flex-1 rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Players wager</p>
+            <p class="text-xl font-bold text-slate-100 mt-1">$12.10M</p>
+        </div>
+        <div class="flex items-center justify-center text-slate-600 text-xl">−</div>
+        <div class="flex-1 rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Payouts returned</p>
+            <p class="text-xl font-bold text-blue-300 mt-1">$11.64M</p>
+        </div>
+        <div class="flex items-center justify-center text-slate-600 text-xl">=</div>
+        <div class="flex-1 rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-4">
+            <p class="text-[10px] uppercase tracking-wider text-emerald-500">House revenue (GGR)</p>
+            <p class="text-xl font-bold text-emerald-300 mt-1">$460.43K</p>
+            <p class="text-[11px] text-emerald-200/70 mt-1">3.81% hold on volume</p>
+        </div>
+    </div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        Read it left to right: wagers minus what is paid back to winners leaves Gross Gaming Revenue. Divide GGR by wager volume and you get
+        the realized hold percentage — this dashboard's measure of house edge.
+    </p>
+</section>
+
+<!-- Charts Row 1 -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">House edge by game: realized vs target</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Bars show each game's realized edge from the event log; the dashed line is the 4.0% configured target.
+            <span class="text-emerald-300">9 of 11</span> games have a 95% confidence interval that contains the 4.0% target (green = contains, amber = outside).
+        </p>
+        <div class="chart-container tall">
             <canvas id="houseEdgeChart"></canvas>
         </div>
     </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">Revenue by Game</h3>
-        <div class="chart-container">
-            <canvas id="revenueChart"></canvas>
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Where house revenue comes from</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Net house revenue by game (wagers minus payouts). In the seeded demo every game receives equal traffic, so differences are random
+            sampling noise rather than a game being structurally more profitable.
+        </p>
+        <div class="chart-container tall">
+            <canvas id="revenueMixChart"></canvas>
         </div>
     </div>
-</div>
+</section>
 
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">Bet Size Distribution (% of Volume)</h3>
-        <div class="chart-container">
+<!-- Charts Row 2 -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Bet size distribution: bets vs dollars</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Grey bars show the share of bet <em>count</em>; green bars show the share of <em>wager volume</em>. A small number of large wagers carries
+            a disproportionate share of the dollars even though most bets are small.
+        </p>
+        <div class="chart-container tall">
             <canvas id="betDistChart"></canvas>
         </div>
     </div>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">Risk-Return Profile by Game</h3>
-        <div class="chart-container">
-            <canvas id="riskReturnChart"></canvas>
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">How to read a realized edge</h3>
+        <div class="mt-4 space-y-4">
+            <div class="formula">
+                realized_edge% = (wagers − payouts) ÷ wagers × 100<br>
+                expected_edge% = 1 − RTP = 1 − 0.96 = 4.0%
+            </div>
+            <div class="space-y-3 text-sm text-slate-400 leading-relaxed">
+                <p><strong class="text-slate-200">Win rate is not house edge.</strong> A game can win 48% of even-money bets and still have a 4% edge because winners are paid 2× their stake: expected return per $1 bet is 0.48 × $2 = $0.96, so the house keeps $0.04.</p>
+                <p><strong class="text-slate-200">Confidence interval.</strong> For the even-money model used by the seed simulator, the standard error of the realized edge is <code>2 × √(p(1−p) ÷ n)</code>, where <code>p</code> is the observed win rate and <code>n</code> is the number of bets. A 95% interval is roughly the estimate ± 1.96 standard errors.</p>
+                <p><strong class="text-slate-200">Why tables show a gap.</strong> The gap column is realized edge minus the 4.0% target. A negative gap is just a game that ran slightly player-friendly in this sample; it does not mean the configured RTP changed.</p>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
 <!-- House Edge Table -->
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h3 class="text-lg font-semibold text-white mb-4">House Edge Detail</h3>
-    <div class="overflow-x-auto">
-        <table class="w-full" id="houseEdgeTable">
+<section class="card p-6">
+    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-4">
+        <div>
+            <h3 class="text-lg font-bold text-white">House edge detail — realized vs 4.0% target</h3>
+            <p class="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
+                Sorted by wager volume. The 95% confidence interval uses the observed win rate and bet count under the even-money 2× payout model
+                used to generate the demo event log.
+            </p>
+        </div>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 whitespace-nowrap">Target edge 4.0%</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
             <thead>
-                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                    <th class="pb-3">Game</th>
-                    <th class="pb-3 text-right">Total Bets</th>
-                    <th class="pb-3 text-right">Bet Count</th>
-                    <th class="pb-3 text-right">Avg Bet</th>
-                    <th class="pb-3 text-right">Total Wins</th>
-                    <th class="pb-3 text-right">Total Losses</th>
-                    <th class="pb-3 text-right">House Edge %</th>
-                    <th class="pb-3 text-right">Win Rate %</th>
+                <tr>
+                    <th>Game</th>
+                    <th class="num">Bets</th>
+                    <th class="num">Wager Volume</th>
+                    <th class="num">Avg Bet</th>
+                    <th class="num">Win Rate</th>
+                    <th class="num">Realized Edge</th>
+                    <th class="num">95% CI</th>
+                    <th class="num">Gap vs Target</th>
+                    <th>Status</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-800">
+            <tbody>
+                
+                <tr>
+                    <td class="font-semibold text-white">Mines</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$47.21</td>
+                    <td class="num">47.89%</td>
+                    <td class="num font-bold text-emerald-300">+4.76%</td>
+                    <td class="num text-slate-400">3.48% to 6.04%</td>
+                    <td class="num text-emerald-300">+0.76 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">CI contains target</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Pump</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$47.08</td>
+                    <td class="num">47.91%</td>
+                    <td class="num font-bold text-emerald-300">+3.58%</td>
+                    <td class="num text-slate-400">2.30% to 4.86%</td>
+                    <td class="num text-amber-300">-0.42 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">CI contains target</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Blackjack</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$47.05</td>
+                    <td class="num">47.83%</td>
+                    <td class="num font-bold text-emerald-300">+4.74%</td>
+                    <td class="num text-slate-400">3.46% to 6.02%</td>
+                    <td class="num text-emerald-300">+0.74 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">CI contains target</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">CoinFlip</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$47.05</td>
+                    <td class="num">47.75%</td>
+                    <td class="num font-bold text-emerald-300">+5.48%</td>
+                    <td class="num text-slate-400">4.20% to 6.76%</td>
+                    <td class="num text-emerald-300">+1.48 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">Target outside CI</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Dice</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$46.97</td>
+                    <td class="num">47.80%</td>
+                    <td class="num font-bold text-emerald-300">+4.59%</td>
+                    <td class="num text-slate-400">3.31% to 5.87%</td>
+                    <td class="num text-emerald-300">+0.59 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">CI contains target</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Plinko</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$46.98</td>
+                    <td class="num">47.91%</td>
+                    <td class="num font-bold text-emerald-300">+4.11%</td>
+                    <td class="num text-slate-400">2.83% to 5.39%</td>
+                    <td class="num text-emerald-300">+0.11 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">CI contains target</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Keno</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$46.92</td>
+                    <td class="num">48.11%</td>
+                    <td class="num font-bold text-emerald-300">+3.33%</td>
+                    <td class="num text-slate-400">2.05% to 4.61%</td>
+                    <td class="num text-amber-300">-0.67 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">CI contains target</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">HiLo</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$46.92</td>
+                    <td class="num">48.35%</td>
+                    <td class="num font-bold text-emerald-300">+2.89%</td>
+                    <td class="num text-slate-400">1.61% to 4.17%</td>
+                    <td class="num text-amber-300">-1.11 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">CI contains target</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">DragonTower</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$46.90</td>
+                    <td class="num">48.54%</td>
+                    <td class="num font-bold text-emerald-300">+3.03%</td>
+                    <td class="num text-slate-400">1.75% to 4.31%</td>
+                    <td class="num text-amber-300">-0.97 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">CI contains target</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Limbo</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$46.82</td>
+                    <td class="num">48.82%</td>
+                    <td class="num font-bold text-emerald-300">+2.94%</td>
+                    <td class="num text-slate-400">1.66% to 4.22%</td>
+                    <td class="num text-amber-300">-1.06 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">CI contains target</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Roulette</td>
+                    <td class="num">23K</td>
+                    <td class="num">$1M</td>
+                    <td class="num">$46.70</td>
+                    <td class="num">48.44%</td>
+                    <td class="num font-bold text-emerald-300">+2.39%</td>
+                    <td class="num text-slate-400">1.11% to 3.67%</td>
+                    <td class="num text-amber-300">-1.61 pp</td>
+                    <td>
+                        
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">Target outside CI</span>
+                        
+                    </td>
+                </tr>
+                
             </tbody>
         </table>
     </div>
-</div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        “pp” means percentage points. Realized edge is computed from actual bet and win amounts in SQLite; a negative value means players won more than expected in that game's finite sample.
+        “CI contains target” means the 95% confidence interval around the realized edge includes the configured 4.0% theoretical edge — the sample is statistically consistent with the target.
+    </p>
+</section>
 
-<!-- Volatility Table -->
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-    <h3 class="text-lg font-semibold text-white mb-4">Volatility by Game (Coefficient of Variation)</h3>
-    <div class="overflow-x-auto">
-        <table class="w-full" id="volatilityTable">
-            <thead>
-                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                    <th class="pb-3">Game</th>
-                    <th class="pb-3 text-right">Mean P&L</th>
-                    <th class="pb-3 text-right">Std Dev</th>
-                    <th class="pb-3 text-right">Sessions</th>
-                    <th class="pb-3 text-right">Volatility (CV)</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-            </tbody>
-        </table>
-    </div>
-</div>
 
+                <footer class="mt-12 pt-6 border-t border-slate-800/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11px] text-slate-600">
+                    <span>Generated Dec 15, 2026 · 12:14 UTC · PyStake BI — simulated casino analytics showcase. Every figure comes from the seeded SQLite event log unless explicitly marked as a worked example.</span>
+                    <a href="methodology.html" class="text-emerald-400/80 hover:text-emerald-300">How this was built →</a>
+                </footer>
             </div>
         </main>
     </div>
 
     <script>
-        // Format numbers
+        // Shared JS helpers for every page.
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;
+            Chart.defaults.plugins.legend.labels.boxWidth = 8;
+            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.animation.duration = 550;
+        }
+
         function formatNumber(num, decimals = 0) {
-            if (num === null || num === undefined) return '—';
-            if (num >= 1e9) return (num / 1e9).toFixed(decimals) + 'B';
-            if (num >= 1e6) return (num / 1e6).toFixed(decimals) + 'M';
-            if (num >= 1e3) return (num / 1e3).toFixed(decimals) + 'K';
-            return num.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            const value = Number(num);
+            if (Math.abs(value) >= 1e9) return (value / 1e9).toFixed(decimals) + 'B';
+            if (Math.abs(value) >= 1e6) return (value / 1e6).toFixed(decimals) + 'M';
+            if (Math.abs(value) >= 1e3) return (value / 1e3).toFixed(decimals) + 'K';
+            return value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
         }
 
         function formatCurrency(num, decimals = 2) {
-            return '$' + formatNumber(num, decimals);
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            const value = Number(num);
+            const sign = value < 0 ? '-' : '';
+            return sign + '$' + formatNumber(Math.abs(value), decimals);
         }
 
         function formatPercent(num, decimals = 1) {
-            return num.toFixed(decimals) + '%';
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            return Number(num).toFixed(decimals) + '%';
         }
 
-        // Initialize KPIs first (before charts, so errors don't block KPIs)
-        
+        function chartTooltip(callbacks = {}) {
+            return {
+                backgroundColor: 'rgba(2, 6, 23, 0.96)',
+                borderColor: 'rgba(51, 65, 85, 0.95)',
+                borderWidth: 1,
+                titleColor: '#f8fafc',
+                bodyColor: '#cbd5e1',
+                padding: 12,
+                cornerRadius: 8,
+                displayColors: true,
+                callbacks: callbacks,
+            };
+        }
 
-        // Initialize charts after KPIs
+        function makeChart(id, config) {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            return new Chart(el, config);
+        }
+    </script>
+    <script>
         
-    // House Edge Chart
-    const houseEdgeData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [7.71, 4.5, 0.74, 0.0, 23.86, 0.11, 5.63, 3.06, 1.04, 0.0, 0.0], "fill": true, "label": "House Edge %", "tension": 0.3}], "labels": ["DragonTower", "HiLo", "Mines", "Dice", "Keno", "Pump", "Limbo", "Plinko", "Blackjack", "Roulette", "CoinFlip"]};
-    new Chart(document.getElementById('houseEdgeChart'), {
+    // House edge: realized bars + target line
+    const houseEdgeData = {"datasets": [{"backgroundColor": ["rgba(60, 180, 120, 0.85)", "rgba(60, 180, 120, 0.85)", "rgba(60, 180, 120, 0.85)", "rgba(245, 158, 11, 0.85)", "rgba(60, 180, 120, 0.85)", "rgba(60, 180, 120, 0.85)", "rgba(60, 180, 120, 0.85)", "rgba(60, 180, 120, 0.85)", "rgba(60, 180, 120, 0.85)", "rgba(60, 180, 120, 0.85)", "rgba(245, 158, 11, 0.85)"], "borderRadius": 5, "data": [4.76, 3.58, 4.74, 5.48, 4.59, 4.11, 3.33, 2.89, 3.03, 2.94, 2.39], "label": "Realized House Edge %", "order": 2, "type": "bar"}, {"backgroundColor": "rgba(245, 158, 11, 0.0)", "borderColor": "rgba(245, 158, 11, 0.95)", "borderDash": [6, 4], "borderWidth": 2, "data": [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "fill": false, "label": "Theoretical Target 4.0%", "order": 1, "pointRadius": 0, "tension": 0, "type": "line"}], "labels": ["Mines", "Pump", "Blackjack", "CoinFlip", "Dice", "Plinko", "Keno", "HiLo", "DragonTower", "Limbo", "Roulette"]};
+    makeChart('houseEdgeChart', {
         type: 'bar',
         data: houseEdgeData,
         options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } }
-        }
-    });
-
-    // Revenue Chart
-    const revenueData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [17252.510000000002, 6038.919999999998, 4010.350000000006, 3289.149999999994, 2179.220000000001, 732.320000000007, 534.4000000000087, 81.30999999999767, -1661.9599999999919, -2181.929999999993, -3567.970000000001], "fill": true, "label": "Revenue ($)", "tension": 0.3}], "labels": ["Keno", "DragonTower", "Limbo", "HiLo", "Plinko", "Blackjack", "Mines", "Pump", "Roulette", "CoinFlip", "Dice"]};
-    new Chart(document.getElementById('revenueChart'), {
-        type: 'bar',
-        data: revenueData,
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => '$' + v } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } }
-        }
-    });
-
-    // Bet Distribution Chart
-    const betDistData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.1)", "borderColor": "rgb(60, 180, 120)", "data": [0.0, 0.6, 2.1, 12.6, 22.5, 29.0, 33.2, 0.0, 0.0], "fill": true, "label": "% of Volume", "tension": 0.3}], "labels": ["$0-1", "$1-5", "$5-10", "$10-25", "$25-50", "$50-100", "$100-500", "$500-1K", "$1K+"]};
-    new Chart(document.getElementById('betDistChart'), {
-        type: 'bar',
-        data: betDistData,
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => v + '%' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } }
-        }
-    });
-
-    // Risk-Return Scatter
-    const rrData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.6)", "data": [{"r": 78.29222, "x": 0.0, "y": 7.71}, {"r": 73.04551, "x": 0.0, "y": 4.5}, {"r": 72.66916, "x": 0.0, "y": 0.74}, {"r": 72.64241, "x": 0.0, "y": 0.0}, {"r": 72.31163000000001, "x": 0.0, "y": 23.86}, {"r": 71.52461, "x": 0.0, "y": 0.11}, {"r": 71.27063000000001, "x": 0.0, "y": 5.63}, {"r": 71.11726, "x": 0.0, "y": 3.06}, {"r": 70.4123, "x": 0.0, "y": 1.04}, {"r": 69.84352, "x": 0.0, "y": 0.0}, {"r": 67.95763000000001, "x": 0.0, "y": 0.0}], "label": "Games"}]};
-    new Chart(document.getElementById('riskReturnChart'), {
-        type: 'scatter',
-        data: rrData,
-        options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                tooltip: chartTooltip({
+                    title: (items) => items[0]?.label || '',
+                    label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 2)}`
+                })
+            },
             scales: {
-                x: { title: { display: true, text: 'Volatility (CV)', color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
-                y: { title: { display: true, text: 'House Edge %', color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'House edge (%)', color: '#94a3b8' }
+                }
             }
         }
     });
 
-    // Populate tables
-    const houseEdgeTableData = [{"avg_bet": 40.04717135549872, "bet_count": 1955, "game_name": "DragonTower", "hold_pct": 7.71, "house_edge_pct": 7.71, "total_bets": 78292.22, "total_losses": 6038.919999999998, "total_wins": 72253.3, "win_count": 944, "win_rate_pct": 48.29}, {"avg_bet": 40.35663535911602, "bet_count": 1810, "game_name": "HiLo", "hold_pct": 4.5, "house_edge_pct": 4.5, "total_bets": 73045.51, "total_losses": 3289.149999999994, "total_wins": 69756.36, "win_count": 896, "win_rate_pct": 49.5}, {"avg_bet": 38.88130551096843, "bet_count": 1869, "game_name": "Mines", "hold_pct": 0.74, "house_edge_pct": 0.74, "total_bets": 72669.16, "total_losses": 534.4000000000087, "total_wins": 72134.76, "win_count": 917, "win_rate_pct": 49.06}, {"avg_bet": 39.73873632385121, "bet_count": 1828, "game_name": "Dice", "hold_pct": 0.0, "house_edge_pct": 0.0, "total_bets": 72642.41, "total_losses": -3567.970000000001, "total_wins": 76210.38, "win_count": 930, "win_rate_pct": 50.88}, {"avg_bet": 40.352472098214285, "bet_count": 1792, "game_name": "Keno", "hold_pct": 23.86, "house_edge_pct": 23.86, "total_bets": 72311.63, "total_losses": 17252.510000000002, "total_wins": 55059.12, "win_count": 685, "win_rate_pct": 38.23}, {"avg_bet": 39.21305372807018, "bet_count": 1824, "game_name": "Pump", "hold_pct": 0.11, "house_edge_pct": 0.11, "total_bets": 71524.61, "total_losses": 81.30999999999767, "total_wins": 71443.3, "win_count": 901, "win_rate_pct": 49.4}, {"avg_bet": 39.94990470852018, "bet_count": 1784, "game_name": "Limbo", "hold_pct": 5.63, "house_edge_pct": 5.63, "total_bets": 71270.63, "total_losses": 4010.350000000006, "total_wins": 67260.28, "win_count": 851, "win_rate_pct": 47.7}, {"avg_bet": 38.441762162162156, "bet_count": 1850, "game_name": "Plinko", "hold_pct": 3.06, "house_edge_pct": 3.06, "total_bets": 71117.26, "total_losses": 2179.220000000001, "total_wins": 68938.04, "win_count": 893, "win_rate_pct": 48.27}, {"avg_bet": 38.645609220636665, "bet_count": 1822, "game_name": "Blackjack", "hold_pct": 1.04, "house_edge_pct": 1.04, "total_bets": 70412.3, "total_losses": 732.320000000007, "total_wins": 69679.98, "win_count": 905, "win_rate_pct": 49.67}, {"avg_bet": 38.291403508771936, "bet_count": 1824, "game_name": "Roulette", "hold_pct": 0.0, "house_edge_pct": 0.0, "total_bets": 69843.52, "total_losses": -1661.9599999999919, "total_wins": 71505.48, "win_count": 903, "win_rate_pct": 49.51}, {"avg_bet": 37.75423888888889, "bet_count": 1800, "game_name": "CoinFlip", "hold_pct": 0.0, "house_edge_pct": 0.0, "total_bets": 67957.63, "total_losses": -2181.929999999993, "total_wins": 70139.56, "win_count": 898, "win_rate_pct": 49.89}];
-    const tbody1 = document.querySelector('#houseEdgeTable tbody');
-    houseEdgeTableData.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/50';
-        tr.innerHTML = `
-            <td class="py-3 font-medium">${row.game_name}</td>
-            <td class="py-3 text-right">${row.total_bets.toLocaleString()}</td>
-            <td class="py-3 text-right">${row.bet_count}</td>
-            <td class="py-3 text-right">$${row.avg_bet.toFixed(2)}</td>
-            <td class="py-3 text-right">${row.total_wins.toLocaleString()}</td>
-            <td class="py-3 text-right">${row.total_losses.toLocaleString()}</td>
-            <td class="py-3 text-right font-bold text-emerald-400">${row.house_edge_pct}%</td>
-            <td class="py-3 text-right">${row.win_rate_pct}%</td>
-        `;
-        tbody1.appendChild(tr);
+    // Revenue mix: horizontal bar
+    const revenueMixData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.8)", "borderRadius": 5, "data": [60377.119999999995, 52555.53000000003, 52245.75, 50490.75, 45226.929999999935, 39473.28000000003, 36649.70999999996, 33331.439999999944, 32232.679999999935, 31718.050000000047, 26129.26000000001], "label": "House Revenue ($)"}], "labels": ["CoinFlip", "Mines", "Blackjack", "Dice", "Plinko", "Pump", "Keno", "DragonTower", "Limbo", "HiLo", "Roulette"]};
+    makeChart('revenueMixChart', {
+        type: 'bar',
+        data: revenueMixData,
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${formatCurrency(ctx.parsed.x)} house revenue`
+                })
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) }
+                },
+                y: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+            }
+        }
     });
 
-    const volTableData = [{"count": 0, "game_name": "Blackjack", "mean": NaN, "std": NaN, "volatility_cv": 0.0}, {"count": 0, "game_name": "CoinFlip", "mean": NaN, "std": NaN, "volatility_cv": 0.0}, {"count": 0, "game_name": "Dice", "mean": NaN, "std": NaN, "volatility_cv": 0.0}, {"count": 0, "game_name": "DragonTower", "mean": NaN, "std": NaN, "volatility_cv": 0.0}, {"count": 0, "game_name": "HiLo", "mean": NaN, "std": NaN, "volatility_cv": 0.0}, {"count": 0, "game_name": "Keno", "mean": NaN, "std": NaN, "volatility_cv": 0.0}, {"count": 0, "game_name": "Limbo", "mean": NaN, "std": NaN, "volatility_cv": 0.0}, {"count": 0, "game_name": "Mines", "mean": NaN, "std": NaN, "volatility_cv": 0.0}, {"count": 0, "game_name": "Plinko", "mean": NaN, "std": NaN, "volatility_cv": 0.0}, {"count": 0, "game_name": "Pump", "mean": NaN, "std": NaN, "volatility_cv": 0.0}, {"count": 0, "game_name": "Roulette", "mean": NaN, "std": NaN, "volatility_cv": 0.0}];
-    const tbody2 = document.querySelector('#volatilityTable tbody');
-    volTableData.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/50';
-        tr.innerHTML = `
-            <td class="py-3 font-medium">${row.game_name}</td>
-            <td class="py-3 text-right">$${row.mean.toFixed(2)}</td>
-            <td class="py-3 text-right">$${row.std.toFixed(2)}</td>
-            <td class="py-3 text-right">${row.count}</td>
-            <td class="py-3 text-right font-bold ${row.volatility_cv > 5 ? 'text-red-400' : row.volatility_cv > 2 ? 'text-amber-400' : 'text-emerald-400'}">${row.volatility_cv.toFixed(2)}</td>
-        `;
-        tbody2.appendChild(tr);
+    // Bet size distribution grouped bars
+    const betDistData = {"datasets": [{"backgroundColor": "rgba(100, 116, 139, 0.8)", "borderRadius": 4, "data": [0.9, 8.1, 12.1, 30.9, 22.3, 12.2, 13.5, 0.0, 0.0], "label": "% of Bets"}, {"backgroundColor": "rgba(60, 180, 120, 0.85)", "borderRadius": 4, "data": [0.0, 0.5, 1.9, 11.0, 16.7, 18.9, 51.0, 0.0, 0.0], "label": "% of Wager Volume"}], "labels": ["$0-1", "$1-5", "$5-10", "$10-25", "$25-50", "$50-100", "$100-500", "$500-1K", "$1K+"]};
+    makeChart('betDistChart', {
+        type: 'bar',
+        data: betDistData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)}`
+                })
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Share of total (%)', color: '#94a3b8' }
+                }
+            }
+        }
     });
 
     </script>
-    
-    <!-- KPI initialization - runs after DOM is ready (script at bottom of body) -->
-    <script>
-        // IMMEDIATE VISUAL TEST - change body background to prove script runs
-        document.body.style.backgroundColor = '#1a1a2e';
-        document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
-        
-        
-    </script>
-    
-    <!-- Chart initialization - runs after KPIs -->
-    <script>
-        
-    </script>
-    
 </body>
 </html>

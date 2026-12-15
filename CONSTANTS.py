@@ -24,8 +24,9 @@ colors = {
             'pink' : (255,192,203)
         }
 
-# Target return percentage; `return` itself is a reserved Python keyword.
-RETURN = 99.0
+# Target return-to-player percentage (RTP); `return` itself is a reserved keyword.
+# 96.0 => 4% house edge, the long-run share of wagers the house keeps.
+RETURN = 96.0
 
 
 def get_return_ratio():

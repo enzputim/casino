@@ -1,227 +1,210 @@
 {% extends "base.html" %}
 
 {% block title %}Executive Dashboard - PyStake BI{% endblock %}
-
+{% block page_kicker %}The headline story{% endblock %}
 {% block page_title %}Executive Dashboard{% endblock %}
+{% block page_subtitle %}The whole business on one screen: how much players wager, how much the house keeps, and the guided path to the deep dives behind the numbers.{% endblock %}
 
 {% block content %}
+<!-- Hero -->
+<section class="card p-6 md:p-8 mb-6 relative overflow-hidden">
+    <div class="absolute -top-24 -right-20 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+    <div class="relative grid grid-cols-1 xl:grid-cols-5 gap-6 items-center">
+        <div class="xl:col-span-3">
+            <span class="section-kicker">PyStake in one sentence</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mt-2 leading-tight">
+                A playable casino simulator, instrumented like a real iGaming business.
+            </h2>
+            <p class="text-slate-400 text-sm md:text-base mt-3 leading-relaxed">
+                Players place simulated wagers across 11 games. Every session start, bet, win, loss and session end is written to SQLite as a behavioral event.
+                The metrics on this site turn that raw event log into unit economics, player segments, cohort retention and an expected-value check of the
+                house edge — all rendered as a static site with no backend.
+            </p>
+            <div class="flex flex-wrap gap-2 mt-4">
+                <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">11 pygame games</span>
+                <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">SQLite event log</span>
+                <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">pandas metrics</span>
+                <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">static GitHub Pages</span>
+            </div>
+        </div>
+        <div class="xl:col-span-2">
+            <div class="rounded-2xl border border-emerald-500/20 bg-slate-950/60 p-5">
+                <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400">The business model</p>
+                <div class="mt-4 space-y-2.5 text-sm">
+                    <div class="flex items-center gap-2 rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2.5">
+                        <span class="text-[11px] font-bold text-slate-500">01</span>
+                        <span class="text-slate-300">Wager volume × hold %</span>
+                    </div>
+                    <div class="text-center text-slate-600 text-xs">↓</div>
+                    <div class="flex items-center gap-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5">
+                        <span class="text-[11px] font-bold text-emerald-500">02</span>
+                        <span class="text-emerald-200 font-semibold">Gross Gaming Revenue (GGR)</span>
+                    </div>
+                    <div class="text-center text-slate-600 text-xs">÷ all players</div>
+                    <div class="flex items-center gap-2 rounded-xl bg-blue-500/10 border border-blue-500/25 px-3 py-2.5">
+                        <span class="text-[11px] font-bold text-blue-500">03</span>
+                        <span class="text-blue-200 font-semibold">ARPU — average revenue per user</span>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">The rest of this dashboard explains each step, checks the edge with an independent simulation, and segments the players behind the volume. Simulated balances only.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- KPI Cards -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Hold %</p>
-                <p class="text-3xl font-bold text-emerald-400 mt-1">{{ kpis.unit_economics.hold_pct }}%</p>
-            </div>
-            <div class="w-12 h-12 bg-emerald-500/10 rounded-lg flex items-center justify-center">
-                <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-            </div>
-        </div>
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Gross Gaming Revenue</p>
+        <p class="text-3xl font-extrabold text-emerald-400 mt-2">{{ kpis.unit_economics.total_losses | formatCurrency(2) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Total wagers minus payouts returned to players (the house's net take).</p>
     </div>
-
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">ARPU</p>
-                <p class="text-3xl font-bold text-blue-400 mt-1">{{ kpis.arpu.arpu | default(0) | formatCurrency }}</p>
-            </div>
-            <div class="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center">
-                <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-        </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">ARPU</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ kpis.arpu.arpu | formatCurrency(2) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Average revenue per user: GGR divided by every player in the simulated population.</p>
     </div>
-
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Whale Revenue %</p>
-                <p class="text-3xl font-bold text-amber-400 mt-1">{{ kpis.pareto.top_20_pct_revenue_share }}%</p>
-            </div>
-            <div class="w-12 h-12 bg-amber-500/10 rounded-lg flex items-center justify-center">
-                <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-            </div>
-        </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Avg Session Revenue</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">{{ kpis.session_metrics.avg_session_revenue | formatCurrency(2) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Mean house revenue per player session, before any acquisition or operating cost.</p>
     </div>
-
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Day 30 Retention</p>
-                <p class="text-3xl font-bold text-purple-400 mt-1">{{ kpis.retention.day_30 }}%</p>
-            </div>
-            <div class="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center">
-                <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </div>
-        </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Avg Bets per Session</p>
+        <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ kpis.session_metrics.avg_bets_per_session }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Mean number of bets placed in a session (count of wagers, not dollars).</p>
     </div>
+</section>
 
-    <div class="kpi-card bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Sessions</p>
-                <p class="text-3xl font-bold text-white mt-1">{{ kpis.session_metrics.total_sessions }}</p>
+<!-- Weekly Trend -->
+<section class="card p-6 mb-6">
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-5">
+        <div>
+            <h3 class="text-lg font-bold text-white">Weekly wager volume &amp; house revenue</h3>
+            <p class="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
+                Green bars are net house revenue (GGR) each week; the blue line is total dollars wagered on the right axis.
+                The demo window runs for {{ dataset.window_days }} days so new weekly cohorts ramp up, mature and keep returning.
+            </p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 shrink-0">
+            <div class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2.5">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Best week</p>
+                <p class="text-sm font-bold text-white mt-0.5">{{ momentum.best_week_label }}</p>
+                <p class="text-xs text-emerald-400">{{ momentum.best_week_revenue | formatCurrency(2) }}</p>
             </div>
-            <div class="w-12 h-12 bg-slate-600/10 rounded-lg flex items-center justify-center">
-                <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+            <div class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2.5">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Latest week*</p>
+                <p class="text-sm font-bold text-white mt-0.5">{{ momentum.latest_week_label }}</p>
+                <p class="text-xs text-blue-400">{{ momentum.latest_week_revenue | formatCurrency(2) }}</p>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2.5">
+                <p class="text-[10px] uppercase tracking-wider text-slate-500">Weekly average</p>
+                <p class="text-sm font-bold text-emerald-400 mt-0.5">{{ momentum.avg_weekly_revenue | formatCurrency(2) }}</p>
+                <p class="text-[10px] text-slate-500">{{ momentum.weeks_tracked }} weeks tracked</p>
             </div>
         </div>
     </div>
-</div>
-
-<!-- Charts Row 1 -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">House Edge by Game</h3>
-        <div class="chart-container">
-            <canvas id="houseEdgeChart"></canvas>
-        </div>
+    <div class="chart-container tall">
+        <canvas id="weeklyTrendChart"></canvas>
     </div>
-
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">Revenue by Game</h3>
-        <div class="chart-container">
-            <canvas id="revenueChart"></canvas>
-        </div>
+    <div class="callout mt-5">
+        <strong class="text-slate-100">How to read it:</strong> the two series move together because revenue is a thin slice of wager volume.
+        A busy week with more active sessions generates more wagers and, over a large enough sample, more predictable house revenue.
+        <span class="text-slate-400">* The latest week can be partial because the demo window ends at generation time.</span>
     </div>
-</div>
+</section>
 
-<!-- Charts Row 2 -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">Game Popularity (Bet Count)</h3>
-        <div class="chart-container">
-            <canvas id="popularityChart"></canvas>
+<!-- Guided Tour -->
+<section class="mb-2">
+    <div class="flex items-end justify-between gap-4 mb-4">
+        <div>
+            <span class="section-kicker">Where to go next</span>
+            <h3 class="text-xl font-bold text-white mt-1">Five deep dives, each answering one question</h3>
         </div>
+        <a href="methodology.html" class="hidden md:inline-flex text-xs font-semibold text-emerald-400 hover:text-emerald-300">Read the full methodology →</a>
     </div>
-
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h3 class="text-lg font-semibold text-white mb-4">Pareto: Top 20% Players → Revenue Share</h3>
-        <div class="chart-container">
-            <canvas id="paretoChart"></canvas>
-        </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <a href="unit-economics.html" class="card p-5 hover:border-emerald-500/40 transition group">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold">01</div>
+                <div>
+                    <h4 class="font-bold text-white group-hover:text-emerald-300 transition">Unit Economics — Does a 4% edge become real revenue?</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">See realized vs target house edge per game with 95% confidence intervals, the wager-to-revenue conversion, and how bet-size mix concentrates volume in a few large wagers.</p>
+                </div>
+            </div>
+        </a>
+        <a href="player-segments.html" class="card p-5 hover:border-amber-500/40 transition group">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 font-bold">02</div>
+                <div>
+                    <h4 class="font-bold text-white group-hover:text-amber-300 transition">Player Segments — Who funds the house?</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Value tiers from Whales to Minnows, RFM behavioral labels, Pareto concentration, churn-risk scoring and the expected lifetime value formula behind each player.</p>
+                </div>
+            </div>
+        </a>
+        <a href="retention.html" class="card p-5 hover:border-blue-500/40 transition group">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">03</div>
+                <div>
+                    <h4 class="font-bold text-white group-hover:text-blue-300 transition">Retention &amp; Cohorts — Do players come back?</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Weekly cohort heatmaps, Day 1/7/30 return rates, lifetime session-frequency buckets, and cumulative LTV buildup with a plain-English explanation of Week N_cum.</p>
+                </div>
+            </div>
+        </a>
+        <a href="monte-carlo.html" class="card p-5 hover:border-purple-500/40 transition group">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 font-bold">04</div>
+                <div>
+                    <h4 class="font-bold text-white group-hover:text-purple-300 transition">Monte Carlo Validation — Is the math actually fair?</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">An independent NumPy simulation of 100,000 bets per game tests whether realized edges land within 95% confidence intervals around the configured 4% target.</p>
+                </div>
+            </div>
+        </a>
+        <a href="methodology.html" class="card p-5 hover:border-slate-500/60 transition group md:col-span-2">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-slate-500/10 border border-slate-600/40 flex items-center justify-center text-slate-300 font-bold">05</div>
+                <div>
+                    <h4 class="font-bold text-white group-hover:text-slate-200 transition">Methodology &amp; Simulation — How every number was produced</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The full narrative: simulation engine parameters and archetypes, event pipeline from pygame to SQLite to GitHub Pages, every metric formula with a worked example, segmentation rules, LTV assumptions and honest limitations. Read this page and you can explain the entire dashboard without asking a follow-up question.</p>
+                </div>
+            </div>
+        </a>
     </div>
-</div>
-
-<!-- Session Metrics Table -->
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8">
-    <h3 class="text-lg font-semibold text-white mb-4">Session Metrics</h3>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="p-4 bg-slate-800/50 rounded-lg">
-            <p class="text-xs text-slate-400 uppercase tracking-wider">Avg Duration</p>
-            <p class="text-2xl font-bold text-white">{{ kpis.session_metrics.avg_session_duration }} min</p>
-        </div>
-        <div class="p-4 bg-slate-800/50 rounded-lg">
-            <p class="text-xs text-slate-400 uppercase tracking-wider">Median Duration</p>
-            <p class="text-2xl font-bold text-white">{{ kpis.session_metrics.median_session_duration }} min</p>
-        </div>
-        <div class="p-4 bg-slate-800/50 rounded-lg">
-            <p class="text-xs text-slate-400 uppercase tracking-wider">Avg Bets/Session</p>
-            <p class="text-2xl font-bold text-white">{{ kpis.session_metrics.avg_bets_per_session | formatCurrency }}</p>
-        </div>
-        <div class="p-4 bg-slate-800/50 rounded-lg">
-            <p class="text-xs text-slate-400 uppercase tracking-wider">Avg Revenue/Session</p>
-            <p class="text-2xl font-bold text-white">{{ kpis.session_metrics.avg_session_revenue | formatCurrency }}</p>
-        </div>
-    </div>
-</div>
-
-<!-- Top Games Table -->
-<div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
-    <h3 class="text-lg font-semibold text-white mb-4">Top Games by Volume</h3>
-    <div class="overflow-x-auto">
-        <table class="w-full">
-            <thead>
-                <tr class="text-left text-xs font-medium text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                    <th class="pb-3">Game</th>
-                    <th class="pb-3 text-right">Bets</th>
-                    <th class="pb-3 text-right">Volume</th>
-                    <th class="pb-3 text-right">Unique Players</th>
-                    <th class="pb-3 text-right">% of Bets</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800">
-                {% for game in kpis.top_games %}
-                <tr class="hover:bg-slate-800/50">
-                    <td class="py-3 font-medium">{{ game.game_name }}</td>
-                    <td class="py-3 text-right">{{ game.bet_count }}</td>
-                    <td class="py-3 text-right">{{ game.total_volume | formatCurrency }}</td>
-                    <td class="py-3 text-right">{{ game.unique_players }}</td>
-                    <td class="py-3 text-right">{{ game.pct_of_bets }}%</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+</section>
 {% endblock %}
 
 {% block chart_init %}
-    // House Edge Chart
-    const houseEdgeData = {{ house_edge_chart | tojson }};
-    new Chart(document.getElementById('houseEdgeChart'), {
+    const weeklyData = {{ weekly_trend_chart | tojson }};
+    makeChart('weeklyTrendChart', {
         type: 'bar',
-        data: houseEdgeData,
+        data: weeklyData,
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y)}`
+                })
+            },
             scales: {
-                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
-                x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                y: {
+                    beginAtZero: true,
+                    position: 'left',
+                    title: { display: true, text: 'House Revenue ($)', color: '#6ee7b7' },
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) }
+                },
+                y1: {
+                    beginAtZero: true,
+                    position: 'right',
+                    title: { display: true, text: 'Wager Volume ($)', color: '#93c5fd' },
+                    grid: { drawOnChartArea: false },
+                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) }
+                }
             }
-        }
-    });
-
-    // Revenue Chart
-    const revenueData = {{ revenue_chart | tojson }};
-    new Chart(document.getElementById('revenueChart'), {
-        type: 'bar',
-        data: revenueData,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', callback: v => '$' + v } },
-                x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
-            }
-        }
-    });
-
-    // Popularity Chart
-    const popData = {{ popularity_chart | tojson }};
-    new Chart(document.getElementById('popularityChart'), {
-        type: 'bar',
-        data: popData,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
-                x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
-            }
-        }
-    });
-
-    // Pareto Chart
-    const paretoData = {
-        labels: ['Top 20%', 'Bottom 80%'],
-        datasets: [{
-            label: 'Revenue Share',
-            data: [{{ kpis.pareto.top_20_pct_revenue_share }}, {{ 100 - kpis.pareto.top_20_pct_revenue_share }}],
-            backgroundColor: ['rgba(245, 158, 11, 0.8)', 'rgba(100, 116, 139, 0.5)'],
-            borderWidth: 0,
-        }]
-    };
-    new Chart(document.getElementById('paretoChart'), {
-        type: 'doughnut',
-        data: paretoData,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8' } } },
-            cutout: '60%',
         }
     });
 {% endblock %}
