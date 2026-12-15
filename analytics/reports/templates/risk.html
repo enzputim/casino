@@ -49,28 +49,26 @@
     </div>
 </section>
 
-<!-- Histogram -->
+<!-- Distribution strip -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Distribution of daily house profit/loss</h3>
+    <h3 class="text-lg font-bold text-white">Every day on one line</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Each bar counts days that landed in that profit/loss range. Red bars are entirely losing days, amber bars straddle zero, green bars are
-        entirely profitable. Both sides of zero are normal for a thin-margin business: the average day is profitable, but the spread is wide.
+        Each dot is one of the {{ summary.days }} days, placed by its profit/loss (red = losing day, green = profitable).
+        Most days cluster near the typical profitable result; losing days form a short tail on the left, and the best day sits far right alone.
     </p>
     <div class="chart-container tall">
-        <canvas id="riskHistogram"></canvas>
+        <canvas id="stripChart"></canvas>
     </div>
-    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        Worst day: {{ summary.worst_day_label }} ({{ "%+.1f"|format(summary.worst_hold_pct) }}% hold). Best day: {{ summary.best_day_label }}
-        ({{ "%+.1f"|format(summary.best_hold_pct) }}% hold). Average day: +{{ summary.mean_daily_ggr | formatCurrency(0) }} at the simulation's dollar scale.
-    </p>
 </section>
 
 <!-- Takeaway -->
 <section class="card p-6">
     <div class="callout">
-        <strong class="text-slate-100">The takeaway:</strong> short-run losses like these are not a sign the edge is broken — they are what a thin
-        edge over random outcomes looks like up close. A production risk system would additionally model game-specific payout shapes, jackpots
-        and correlated exposure; in this simulation every game uses the same even-money payouts, so the swings above come from stake sizes and bet counts rather than game rules.
+        <strong class="text-slate-100">The takeaway:</strong> <span class="text-slate-300">losing days are a normal operating cost here, not a warning sign.
+        They never cluster (longest run: {{ longest_losing_streak }} days), and the worst one gave back
+        {{ (-summary.worst_day) | formatCurrency(0) }} — about {{ "%.1f"|format(-summary.worst_day * 100 / total_revenue) }}% of the
+        {{ total_revenue | formatCurrency(0) }} kept across the window. The planning implication is mundane: keep a small buffer for occasional
+        losing days, while a typical day adds about {{ summary.mean_daily_ggr | formatCurrency(0) }}.</span>
     </div>
 </section>
 {% endblock %}
@@ -104,31 +102,27 @@
         }
     });
 
-    makeChart('riskHistogram', {
-        type: 'bar',
-        data: {{ histogram | tojson }},
+    makeChart('stripChart', {
+        type: 'scatter',
+        data: {{ strip_chart | tojson }},
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { display: false },
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
                 tooltip: chartTooltip({
-                    title: (items) => items[0]?.label || '',
-                    label: (ctx) => `${formatNumber(ctx.parsed.y)} day(s)`
+                    title: (items) => items[0]?.raw?.label || '',
+                    label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.parsed.x)}`
                 })
             },
             scales: {
                 x: {
-                    grid: { display: false },
-                    ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0, font: { size: 9 } },
-                    title: { display: true, text: 'Daily house profit/loss range', color: '#94a3b8' }
-                },
-                y: {
-                    beginAtZero: true,
+                    type: 'linear',
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', precision: 0 },
-                    title: { display: true, text: 'Number of days', color: '#94a3b8' }
-                }
+                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) },
+                    title: { display: true, text: 'Daily house profit/loss ($)', color: '#94a3b8' }
+                },
+                y: { display: false, min: -0.7, max: 0.7 }
             }
         }
     });

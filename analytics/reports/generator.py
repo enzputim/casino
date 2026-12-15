@@ -247,8 +247,19 @@ def generate_unit_economics() -> dict[str, Any]:
     else:
         bet_dist_chart = {'labels': [], 'datasets': []}
 
+    total_bets = float(hold.get('total_bets', 0.0) or 0.0)
+    total_revenue = float(hold.get('total_losses', 0.0) or 0.0)
+    per100 = {
+        'paid_back': round(100.0 - float(hold.get('hold_pct', 0.0) or 0.0), 2),
+        'kept': round(float(hold.get('hold_pct', 0.0) or 0.0), 2),
+        'expected_kept': target_edge,
+        'volume_plus_1pct': round(total_revenue * 0.01, 0),
+        'hold_plus_01pp': round(total_bets * 0.001, 0),
+    }
+
     return {
         'hold': hold,
+        'per100': per100,
         'house_edge_chart': house_edge_chart,
         'bet_dist_chart': bet_dist_chart,
         'games_within_ci': games_within_ci,
@@ -305,8 +316,36 @@ def generate_risk() -> dict[str, Any]:
     else:
         daily_chart = {'labels': [], 'datasets': []}
 
+    losing_points: list[dict[str, Any]] = []
+    winning_points: list[dict[str, Any]] = []
+    if not daily.empty:
+        for i, (day, value) in enumerate(zip(daily['day'], daily['ggr'], strict=True)):
+            point = {
+                'x': round(float(value), 2),
+                'y': round(((i * 29) % 11) / 10 - 0.5, 2),
+                'label': str(day),
+            }
+            (losing_points if float(value) < 0 else winning_points).append(point)
+
     profile['daily_chart'] = daily_chart
     profile['longest_losing_streak'] = longest_streak
+    profile['total_revenue'] = round(float(daily['ggr'].sum()), 2) if not daily.empty else 0.0
+    profile['strip_chart'] = {
+        'datasets': [
+            {
+                'label': 'Losing days',
+                'data': losing_points,
+                'backgroundColor': 'rgba(239, 68, 68, 0.85)',
+                'pointRadius': 5,
+            },
+            {
+                'label': 'Profitable days',
+                'data': winning_points,
+                'backgroundColor': 'rgba(60, 180, 120, 0.85)',
+                'pointRadius': 5,
+            },
+        ],
+    }
     return profile
 
 

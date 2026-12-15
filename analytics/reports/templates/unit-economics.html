@@ -37,6 +37,30 @@
     </div>
 </section>
 
+<!-- Per $100 flow -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">Every $100 wagered, in plain dollars</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Revenue is just two numbers multiplied: wager volume × hold %. At this window's scale, the two levers compare like this —
+        <strong class="text-slate-200">+1% more volume</strong> at the same hold ≈ <strong class="text-emerald-300">+{{ per100.volume_plus_1pct | formatCurrency(0) }}</strong> revenue, while
+        <strong class="text-slate-200">+0.1pp more hold</strong> on the same volume ≈ <strong class="text-emerald-300">+{{ per100.hold_plus_01pp | formatCurrency(0) }}</strong>.
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Players paid back</p>
+            <p class="text-2xl font-extrabold text-blue-400 mt-1">${{ per100.paid_back }}</p>
+        </div>
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-4 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-emerald-400/70">House kept (realized)</p>
+            <p class="text-2xl font-extrabold text-emerald-300 mt-1">${{ per100.kept }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">House kept (expected)</p>
+            <p class="text-2xl font-extrabold text-slate-300 mt-1">${{ per100.expected_kept }}</p>
+        </div>
+    </div>
+</section>
+
 <!-- Charts Row 1 -->
 <section class="mb-6">
     <div class="card p-6">
