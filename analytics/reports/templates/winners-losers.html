@@ -55,6 +55,7 @@
         “Result” is from the player's point of view: money won from the house (green) or lost to it (red), also shown as a share of everything
         they wagered. “Expected” is always a loss of {{ target_edge_pct }}% of their total wagers. “Chance” answers: given their exact bets,
         how often would luck alone produce a result at least this far ahead or behind?
+        The first two rows step outside the categories: the most lucky and most unlucky results (by chance) among all {{ kpis.total_players }} players combined.
     </p>
     <div class="table-wrap">
         <table class="data-table">
@@ -69,11 +70,11 @@
             </thead>
             <tbody>
                 {% for row in featured %}
-                <tr>
+                <tr {% if row.tier == 'Overall' %}class="bg-amber-500/5"{% endif %}>
                     <td class="font-semibold {% if row.tier == 'Whale' %}text-amber-300{% elif row.tier == 'High Value' %}text-emerald-300{% else %}text-white{% endif %}">{{ row.tier }}</td>
                     <td>
                         <span class="font-semibold text-white">{{ row.player_id }}</span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full {% if row.outcome == 'Winner' %}bg-emerald-500/10 text-emerald-300 border border-emerald-500/20{% else %}bg-red-500/10 text-red-300 border border-red-500/20{% endif %}">{{ row.outcome }}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full {% if row.outcome in ['Winner', 'Most lucky'] %}bg-emerald-500/10 text-emerald-300 border border-emerald-500/20{% else %}bg-red-500/10 text-red-300 border border-red-500/20{% endif %}">{{ row.outcome }}</span>
                     </td>
                     <td class="num">
                         <span class="font-bold {% if row.player_profit >= 0 %}text-emerald-300{% else %}text-red-300{% endif %}">{% if row.player_profit >= 0 %}+{% endif %}{{ row.player_profit | formatCurrency(0) }}</span>

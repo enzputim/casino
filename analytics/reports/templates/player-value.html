@@ -79,7 +79,7 @@
 
 <!-- Tier table -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Value tier detail</h3>
+    <h3 class="text-lg font-bold text-white">Value tiers: same margin rate, very different scale</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
         The chart above shows each tier's share of players vs share of volume. This table adds what the chart cannot: how big each tier bets
         compared with the average player, and the hold % each tier actually realized against the {{ target_margin_pct }}% expected.
@@ -106,9 +106,18 @@
             </tbody>
         </table>
     </div>
-    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        Target hold is {{ target_margin_pct }}%. A tier above it kept more per dollar wagered than expected in this sample; below it, less. Tier averages over hundreds of players are close to target.
-    </p>
+    {% if tiers | length == 4 %}
+    <div class="callout mt-5">
+        <strong class="text-slate-100">Why realized hold barely moves across tiers:</strong>
+        <span class="text-slate-300">
+            Whales wager {{ tiers[0].avg_vs_average_player }}× the average player and supply {{ tiers[0].wager_share_pct }}% of volume from just
+            {{ tiers[0].player_pct }}% of players — yet their realized hold ({{ "%+.2f"|format(tiers[0].realized_hold_pct) }}%) is the lowest of any tier.
+            Minnows are the mirror image: smallest bets, highest realized hold ({{ "%+.2f"|format(tiers[3].realized_hold_pct) }}%) on only
+            {{ tiers[3].wager_share_pct }}% of volume, where sample deviations are largest. The edge is charged per dollar wagered, so a tier's
+            revenue share is essentially its volume share — tier changes the scale, not the margin rate.
+        </span>
+    </div>
+    {% endif %}
 </section>
 
 {% endblock %}

@@ -24,6 +24,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from analytics.metrics import (
     calculate_bet_size_distribution,
+    calculate_daily_ggr,
     calculate_extreme_players,
     calculate_hold_percentage,
     calculate_house_edge_by_game,
@@ -187,18 +188,22 @@ def generate_unit_economics() -> dict[str, Any]:
     games_above_target = sum(1 for r in rows if float(r['house_edge_pct']) > target_edge)
     game_count = len(rows)
 
+    # Order games by realized edge (highest first) so the revenue chart can
+    # use the identical order and the edge/revenue correspondence is visible.
+    rows_by_edge = sorted(rows, key=lambda r: float(r['house_edge_pct']), reverse=True)
+
     if rows:
         bar_colors = [
             'rgba(60, 180, 120, 0.85)' if r['within_ci'] else 'rgba(245, 158, 11, 0.85)'
-            for r in rows
+            for r in rows_by_edge
         ]
         house_edge_chart = {
-            'labels': [r['game_name'] for r in rows],
+            'labels': [r['game_name'] for r in rows_by_edge],
             'datasets': [
                 {
                     'type': 'bar',
                     'label': 'Realized House Edge %',
-                    'data': [r['house_edge_pct'] for r in rows],
+                    'data': [r['house_edge_pct'] for r in rows_by_edge],
                     'backgroundColor': bar_colors,
                     'borderRadius': 5,
                     'order': 2,
@@ -206,7 +211,7 @@ def generate_unit_economics() -> dict[str, Any]:
                 {
                     'type': 'line',
                     'label': f'Theoretical Target {target_edge:.1f}%',
-                    'data': [target_edge] * len(rows),
+                    'data': [target_edge] * len(rows_by_edge),
                     'borderColor': 'rgba(245, 158, 11, 0.95)',
                     'backgroundColor': 'rgba(245, 158, 11, 0.0)',
                     'borderWidth': 2,
@@ -220,6 +225,19 @@ def generate_unit_economics() -> dict[str, Any]:
         }
     else:
         house_edge_chart = {'labels': [], 'datasets': []}
+
+    if rows_by_edge:
+        revenue_chart = {
+            'labels': [r['game_name'] for r in rows_by_edge],
+            'datasets': [{
+                'label': 'House Revenue ($)',
+                'data': [round(float(r['total_losses']), 2) for r in rows_by_edge],
+                'backgroundColor': 'rgba(60, 180, 120, 0.8)',
+                'borderRadius': 5,
+            }],
+        }
+    else:
+        revenue_chart = {'labels': [], 'datasets': []}
 
     if not bet_dist.empty:
         bet_dist_chart = {
@@ -245,6 +263,7 @@ def generate_unit_economics() -> dict[str, Any]:
     return {
         'hold': hold,
         'house_edge_chart': house_edge_chart,
+        'revenue_chart': revenue_chart,
         'bet_dist_chart': bet_dist_chart,
         'games_within_ci': games_within_ci,
         'games_above_target': games_above_target,
@@ -261,13 +280,40 @@ def generate_player_value() -> dict[str, Any]:
 
 def generate_risk() -> dict[str, Any]:
     """Data for the risk & volatility page (observed P&L outcomes)."""
-    return calculate_risk_profile()
+    profile = calculate_risk_profile()
+    daily = calculate_daily_ggr()
+
+    longest_streak = 0
+    streak = 0
+    for value in daily['ggr'] if not daily.empty else []:
+        streak = streak + 1 if float(value) < 0 else 0
+        longest_streak = max(longest_streak, streak)
+
+    if not daily.empty:
+        daily_chart = {
+            'labels': daily['day'].tolist(),
+            'datasets': [{
+                'label': 'Daily house profit/loss ($)',
+                'data': [round(float(v), 2) for v in daily['ggr']],
+                'backgroundColor': [
+                    'rgba(239, 68, 68, 0.8)' if float(v) < 0
+                    else 'rgba(60, 180, 120, 0.8)' for v in daily['ggr']
+                ],
+                'borderRadius': 3,
+            }],
+        }
+    else:
+        daily_chart = {'labels': [], 'datasets': []}
+
+    profile['daily_chart'] = daily_chart
+    profile['longest_losing_streak'] = longest_streak
+    return profile
 
 
 def generate_winners_losers() -> dict[str, Any]:
     """Data for the big winners & losers page (real players + theoretical chance)."""
     extremes = calculate_extreme_players()
-    featured = extremes['featured']
+    featured = [r for r in extremes['featured'] if r['tier'] != 'Overall']
 
     if featured:
         result_chart = {

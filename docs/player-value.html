@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 21:21 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 21:39 UTC</span>
                     </div>
                 </div>
             </header>
@@ -282,7 +282,7 @@
 
 <!-- Tier table -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Value tier detail</h3>
+    <h3 class="text-lg font-bold text-white">Value tiers: same margin rate, very different scale</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
         The chart above shows each tier's share of players vs share of volume. This table adds what the chart cannot: how big each tier bets
         compared with the average player, and the hold % each tier actually realized against the 4.0% expected.
@@ -330,9 +330,18 @@
             </tbody>
         </table>
     </div>
-    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        Target hold is 4.0%. A tier above it kept more per dollar wagered than expected in this sample; below it, less. Tier averages over hundreds of players are close to target.
-    </p>
+    
+    <div class="callout mt-5">
+        <strong class="text-slate-100">Why realized hold barely moves across tiers:</strong>
+        <span class="text-slate-300">
+            Whales wager 9.44× the average player and supply 47.2% of volume from just
+            5.0% of players — yet their realized hold (+3.61%) is the lowest of any tier.
+            Minnows are the mirror image: smallest bets, highest realized hold (+4.61%) on only
+            0.6% of volume, where sample deviations are largest. The edge is charged per dollar wagered, so a tier's
+            revenue share is essentially its volume share — tier changes the scale, not the margin rate.
+        </span>
+    </div>
+    
 </section>
 
 

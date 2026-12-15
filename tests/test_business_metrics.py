@@ -125,13 +125,18 @@ class TestExtremePlayers:
         # where a tier's best player can still be net-negative overall).
         if result['kpis']['total_players'] != 600:
             return
-        assert len(featured) == 8
+        # 2 overall extremes (by chance score) + winner/loser per tier.
+        assert len(featured) == 10
+        assert featured[0]['tier'] == 'Overall' and featured[0]['outcome'] == 'Most lucky'
+        assert featured[1]['tier'] == 'Overall' and featured[1]['outcome'] == 'Most unlucky'
+        assert featured[0]['player_id'] == 'player_0350'
+        assert featured[1]['player_id'] == 'player_0480'
         by_tier = {(r['tier'], r['outcome']) for r in featured}
         for tier in ['Whale', 'High Value', 'Regular', 'Minnow']:
             assert (tier, 'Winner') in by_tier
             assert (tier, 'Loser') in by_tier
         for row in featured:
-            if row['outcome'] == 'Winner':
+            if row['outcome'] in ('Winner', 'Most lucky'):
                 assert row['z'] > 0
             else:
                 assert row['z'] < 0

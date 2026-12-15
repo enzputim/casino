@@ -719,6 +719,12 @@ def calculate_extreme_players() -> dict:
         }
 
     featured: list[dict] = []
+    # Overall extremes first: most/least likely results by chance among ALL
+    # players (by score), ahead of the per-tier biggest dollar outcomes.
+    featured.append(to_row(df.loc[df['z'].idxmax()], 'Most lucky'))
+    featured.append(to_row(df.loc[df['z'].idxmin()], 'Most unlucky'))
+    featured[-2]['tier'] = 'Overall'
+    featured[-1]['tier'] = 'Overall'
     for tier_name in TIER_ORDER:
         sub = df[df['tier'] == tier_name]
         if sub.empty:

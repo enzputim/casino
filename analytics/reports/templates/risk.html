@@ -36,6 +36,19 @@
     </div>
 </section>
 
+<!-- Daily time series -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">Daily profit/loss over time</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Each bar is one day: green profitable, red a losing day. Losing days never pile up — the longest run is
+        {{ longest_losing_streak }} days in a row, scattered among profitable weeks. The worst day lost
+        {{ summary.worst_day | formatCurrency(0) }} ({{ summary.worst_day_label }}); the best made {{ summary.best_day | formatCurrency(0) }}.
+    </p>
+    <div class="chart-container tall">
+        <canvas id="dailyChart"></canvas>
+    </div>
+</section>
+
 <!-- Histogram -->
 <section class="card p-6 mb-6">
     <h3 class="text-lg font-bold text-white">Distribution of daily house profit/loss</h3>
@@ -63,6 +76,34 @@
 {% endblock %}
 
 {% block chart_init %}
+    makeChart('dailyChart', {
+        type: 'bar',
+        data: {{ daily_chart | tojson }},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    title: (items) => items[0]?.label || '',
+                    label: (ctx) => `${formatCurrency(ctx.parsed.y)} house profit/loss`
+                })
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', maxRotation: 60, minRotation: 0, font: { size: 8 }, maxTicksLimit: 14 },
+                    title: { display: true, text: 'Day', color: '#94a3b8' }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) },
+                    title: { display: true, text: 'Daily house profit/loss ($)', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+
     makeChart('riskHistogram', {
         type: 'bar',
         data: {{ histogram | tojson }},
