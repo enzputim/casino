@@ -20,11 +20,15 @@
             </p>
         </div>
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">How to read the chance</p>
-            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                <strong class="text-slate-100">“1 in 45”</strong> means: if 45 players placed bets like theirs, about one would finish at least
-                that far ahead by luck alone. Bigger bets produce bigger wins and losses in dollars, so a large loss spread over many bets can
-                be ordinary, while a small loss over few bets can be rare.
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">The maths behind the chance</p>
+            <div class="formula mt-3 text-[11px]">
+                expected result = −{{ target_edge_pct }}% × total wagered<br>
+                typical swing = √(sum of every stake²)<br>
+                score = (actual result − expected result) ÷ typical swing<br>
+                chance = probability of a score at least that far from expected
+            </div>
+            <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                A player's typical swing grows with the number and size of their bets — that is why the chance depends on the bets placed, not just the final amount.
             </p>
         </div>
     </div>
@@ -60,7 +64,6 @@
                     <th>Player</th>
                     <th class="num">Result</th>
                     <th class="num">Expected Result</th>
-                    <th class="num">Bets · Sessions · Days</th>
                     <th class="num">Chance by Luck Alone</th>
                 </tr>
             </thead>
@@ -77,7 +80,6 @@
                         <span class="block text-[11px] text-slate-500">{{ "%+.1f"|format(row.net_pct_of_wager) }}% of wagered</span>
                     </td>
                     <td class="num text-slate-400">{{ row.expected_profit | formatCurrency(0) }}</td>
-                    <td class="num text-slate-300">{{ row.bets | formatNumber }} · {{ row.sessions | formatNumber }} · {{ row.days_active | formatNumber }}d</td>
                     <td class="num font-bold text-amber-300">1 in {{ row.chance_one_in_x | formatNumber }}</td>
                 </tr>
                 {% endfor %}
@@ -85,8 +87,8 @@
         </table>
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        Days = days between a player's first and last bet. The chance is worked out from each player's bet sizes and number of bets
-        (formula in Methodology). These labels describe luck in this sample, not skill — nobody's betting pattern changes any bet's odds.
+        The chance is worked out from each player's bet sizes and number of bets (formula above). These labels describe luck in this sample,
+        not skill — nobody's betting pattern changes any bet's odds.
     </p>
 </section>
 
@@ -107,8 +109,9 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">All {{ kpis.total_players }} players by result</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Each bar counts players whose net result fell in that percentage range. Most players cluster around the expected
-            −{{ target_edge_pct }}% (the peak at −10% to 0%), with thinner tails both ways. Players to the right of zero won money overall.
+            Each bar counts players whose net result fell in that percentage range. The amber line shows how many players chance alone would
+            put in each band, given every player's bet sizes. Where the bars track the line, the population behaves exactly like fair luck;
+            most players cluster around the expected −{{ target_edge_pct }}%, and players right of zero won money overall.
         </p>
         <div class="chart-container tall">
             <canvas id="histogramChart"></canvas>
@@ -175,9 +178,9 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { display: false },
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
                 tooltip: chartTooltip({
-                    label: (ctx) => `${formatNumber(ctx.parsed.y)} players`
+                    label: (ctx) => `${ctx.dataset.label}: ${formatNumber(ctx.parsed.y)} players`
                 })
             },
             scales: {

@@ -164,6 +164,10 @@ class TestExtremePlayers:
         # Most extreme of 600 fair players should be ~3 typical swings out.
         assert result['kpis']['max_abs_z'] < 3.5
         assert result['kpis']['count_abs_gt_3'] == 0
+        # Expected-from-chance line covers the same bins and totals ~all players.
+        hist = result['histogram']
+        assert len(hist['expected_counts']) == len(hist['labels'])
+        assert abs(sum(hist['expected_counts']) - result['kpis']['total_players']) < 2
 
     def test_player_value_tiers_scale_free_fields(self):
         result = calculate_player_value_tiers()

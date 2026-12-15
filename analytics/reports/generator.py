@@ -129,21 +129,28 @@ def generate_executive_dashboard() -> dict[str, Any]:
     else:
         weekly_chart = {'labels': [], 'datasets': []}
 
-    # Scale-free previews (percentages/shares) for the homepage KPI cards.
-    tiers = calculate_player_value_tiers()
-    risk = calculate_risk_profile()
-    extremes = calculate_extreme_players()
-    preview = {
-        'top_5_wager_share': tiers['kpis']['top_5_wager_share'],
-        'players_for_half_pct': tiers['kpis']['players_for_half_pct'],
-        'losing_day_pct': risk['summary']['losing_day_pct'],
-        'pct_finished_ahead': extremes['kpis']['pct_finished_ahead'],
+    # Headline dollar totals for the homepage (the deep pages carry the
+    # percentages; the front page shows the money and the gap to expected).
+    rtp = get_return_ratio()
+    target_edge = round((1.0 - rtp) * 100.0, 2)
+    total_wagered = round(float(kpis['unit_economics']['total_bets']), 2)
+    revenue = round(float(kpis['unit_economics']['total_losses']), 2)
+    expected_revenue = round(total_wagered * (1.0 - rtp), 2)
+    headline = {
+        'total_wagered': total_wagered,
+        'revenue': revenue,
+        'expected_revenue': expected_revenue,
+        'revenue_gap': round(revenue - expected_revenue, 2),
+        'realized_hold_pct': kpis['unit_economics']['hold_pct'],
+        'target_edge_pct': target_edge,
+        'arpu': kpis['arpu']['arpu'],
+        'total_players': kpis['arpu']['total_players'],
     }
 
     return {
         'kpis': kpis,
         'weekly_trend_chart': weekly_chart,
-        'preview': preview,
+        'headline': headline,
     }
 
 
@@ -284,12 +291,28 @@ def generate_winners_losers() -> dict[str, Any]:
     if histogram['labels']:
         histogram_chart = {
             'labels': histogram['labels'],
-            'datasets': [{
-                'label': 'Players',
-                'data': histogram['counts'],
-                'backgroundColor': 'rgba(59, 130, 246, 0.8)',
-                'borderRadius': 4,
-            }],
+            'datasets': [
+                {
+                    'type': 'bar',
+                    'label': 'Players (actual)',
+                    'data': histogram['counts'],
+                    'backgroundColor': 'rgba(59, 130, 246, 0.8)',
+                    'borderRadius': 4,
+                    'order': 2,
+                },
+                {
+                    'type': 'line',
+                    'label': 'Expected from chance alone',
+                    'data': histogram['expected_counts'],
+                    'borderColor': 'rgba(245, 158, 11, 0.95)',
+                    'backgroundColor': 'rgba(245, 158, 11, 0.0)',
+                    'borderWidth': 2,
+                    'pointRadius': 0,
+                    'fill': False,
+                    'tension': 0.3,
+                    'order': 1,
+                },
+            ],
         }
     else:
         histogram_chart = {'labels': [], 'datasets': []}

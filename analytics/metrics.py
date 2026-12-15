@@ -625,7 +625,7 @@ def calculate_extreme_players() -> dict:
             'count_abs_gt_3': 0,
             'pct_between_minus10_0': 0.0,
         },
-        'histogram': {'labels': [], 'counts': []},
+        'histogram': {'labels': [], 'counts': [], 'expected_counts': []},
         'win_prob_pct': round(get_return_ratio() / 2.0 * 100, 1),
         'target_edge_pct': round((1.0 - get_return_ratio()) * 100, 2),
     }
@@ -731,13 +731,29 @@ def calculate_extreme_players() -> dict:
     biggest_loser_dollar = to_row(df.loc[df['player_profit'].idxmin()], 'Loser')
 
     # Population histogram of net results as a plain percentage of total
-    # wagered (expected value is -margin_rate for every player).
+    # wagered (expected value is -margin_rate for every player). Expected
+    # counts sum each player's own normal probability of landing in the bin
+    # (mean -margin, spread from their stake sizes), so the comparison line
+    # accounts for different bet sizes across players.
     edges = np.arange(-45, 30, 5)
     clipped = df['net_pct_of_wager'].clip(-45, 25).to_numpy()
     counts, _ = np.histogram(clipped, bins=edges)
     labels: list[str] = []
+    expected_counts: list[float] = []
+    sd_pct = np.where(
+        df['wager'] > 0,
+        df['typical_swing'] / df['wager'].replace(0, np.nan) * 100,
+        0.0,
+    )
     for left, right in itertools.pairwise(edges):
         labels.append(f'{left:+.0f}% to {right:+.0f}%')
+        expected = 0.0
+        for sd in sd_pct:
+            if sd > 0:
+                expected += normal.cdf((float(right) + margin_rate * 100) / float(sd)) - normal.cdf(
+                    (float(left) + margin_rate * 100) / float(sd)
+                )
+        expected_counts.append(round(float(expected), 1))
 
     return {
         'featured': featured,
@@ -759,6 +775,7 @@ def calculate_extreme_players() -> dict:
         'histogram': {
             'labels': labels,
             'counts': counts.tolist(),
+            'expected_counts': expected_counts,
         },
         'win_prob_pct': round(win_prob * 100, 1),
         'target_edge_pct': round(margin_rate * 100, 2),

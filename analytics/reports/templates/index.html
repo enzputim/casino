@@ -46,7 +46,7 @@
                         <span class="text-blue-200 font-semibold">ARPU — average revenue per user</span>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">The rest of this dashboard explains each step, ranks the players behind the volume, and asks how lucky the luckiest players really were. Simulated balances only.</p>
+                <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">The rest of this dashboard explains each step, ranks the players behind the volume, and asks how lucky the luckiest players really were.</p>
             </div>
         </div>
     </div>
@@ -55,24 +55,24 @@
 <!-- KPI Cards -->
 <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Realized Hold %</p>
-        <p class="text-3xl font-extrabold text-emerald-400 mt-2">{{ kpis.unit_economics.hold_pct }}%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of every dollar wagered the house kept, vs the {{ dataset.target_edge_pct }}% target.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Total Wagered</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ headline.total_wagered | formatCurrency(1) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Every dollar players staked across all 11 games.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Top 5% Share of Volume</p>
-        <p class="text-3xl font-extrabold text-amber-400 mt-2">{{ preview.top_5_wager_share }}%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of all dollars wagered placed by the largest 5% of players.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">House Revenue</p>
+        <p class="text-3xl font-extrabold text-emerald-400 mt-2">{{ headline.revenue | formatCurrency(0) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Kept after paying winners — {{ headline.realized_hold_pct }}% of wagers (target {{ headline.target_edge_pct }}%).</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Players for 50% of Volume</p>
-        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ preview.players_for_half_pct }}%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Only this share of players, largest first, accounts for half of all wagers.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Revenue vs Expected</p>
+        <p class="text-3xl font-extrabold {% if headline.revenue_gap >= 0 %}text-emerald-400{% else %}text-amber-400{% endif %} mt-2">{{ headline.revenue_gap | formatCurrency(0) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Expected {{ headline.expected_revenue | formatCurrency(0) }} at the {{ headline.target_edge_pct }}% edge; realized hold landed {{ "%+.2f"|format(headline.realized_hold_pct - headline.target_edge_pct) }}pp from target.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Losing Days</p>
-        <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ preview.losing_day_pct }}%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of days payouts beat wagers — despite the positive edge on every bet.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Revenue per Player</p>
+        <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ headline.arpu | formatCurrency(0) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">House revenue divided by all {{ headline.total_players | formatNumber }} players (ARPU).</p>
     </div>
 </section>
 

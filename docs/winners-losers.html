@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 20:58 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 21:21 UTC</span>
                     </div>
                 </div>
             </header>
@@ -223,11 +223,15 @@
             </p>
         </div>
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">How to read the chance</p>
-            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                <strong class="text-slate-100">“1 in 45”</strong> means: if 45 players placed bets like theirs, about one would finish at least
-                that far ahead by luck alone. Bigger bets produce bigger wins and losses in dollars, so a large loss spread over many bets can
-                be ordinary, while a small loss over few bets can be rare.
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">The maths behind the chance</p>
+            <div class="formula mt-3 text-[11px]">
+                expected result = −4.0% × total wagered<br>
+                typical swing = √(sum of every stake²)<br>
+                score = (actual result − expected result) ÷ typical swing<br>
+                chance = probability of a score at least that far from expected
+            </div>
+            <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                A player's typical swing grows with the number and size of their bets — that is why the chance depends on the bets placed, not just the final amount.
             </p>
         </div>
     </div>
@@ -263,7 +267,6 @@
                     <th>Player</th>
                     <th class="num">Result</th>
                     <th class="num">Expected Result</th>
-                    <th class="num">Bets · Sessions · Days</th>
                     <th class="num">Chance by Luck Alone</th>
                 </tr>
             </thead>
@@ -280,7 +283,6 @@
                         <span class="block text-[11px] text-slate-500">+4.4% of wagered</span>
                     </td>
                     <td class="num text-slate-400">-$4K</td>
-                    <td class="num text-slate-300">632 · 12 · 40d</td>
                     <td class="num font-bold text-amber-300">1 in 45</td>
                 </tr>
                 
@@ -295,7 +297,6 @@
                         <span class="block text-[11px] text-slate-500">-6.8% of wagered</span>
                     </td>
                     <td class="num text-slate-400">-$12K</td>
-                    <td class="num text-slate-300">1K · 20 · 52d</td>
                     <td class="num font-bold text-amber-300">1 in 6</td>
                 </tr>
                 
@@ -310,7 +311,6 @@
                         <span class="block text-[11px] text-slate-500">+5.8% of wagered</span>
                     </td>
                     <td class="num text-slate-400">-$3K</td>
-                    <td class="num text-slate-300">862 · 14 · 63d</td>
                     <td class="num font-bold text-amber-300">1 in 305</td>
                 </tr>
                 
@@ -325,7 +325,6 @@
                         <span class="block text-[11px] text-slate-500">-10.0% of wagered</span>
                     </td>
                     <td class="num text-slate-400">-$3K</td>
-                    <td class="num text-slate-300">1K · 20 · 39d</td>
                     <td class="num font-bold text-amber-300">1 in 34</td>
                 </tr>
                 
@@ -340,7 +339,6 @@
                         <span class="block text-[11px] text-slate-500">+10.9% of wagered</span>
                     </td>
                     <td class="num text-slate-400">-$371</td>
-                    <td class="num text-slate-300">365 · 6 · 45d</td>
                     <td class="num font-bold text-amber-300">1 in 281</td>
                 </tr>
                 
@@ -355,7 +353,6 @@
                         <span class="block text-[11px] text-slate-500">-13.6% of wagered</span>
                     </td>
                     <td class="num text-slate-400">-$692</td>
-                    <td class="num text-slate-300">569 · 10 · 72d</td>
                     <td class="num font-bold text-amber-300">1 in 68</td>
                 </tr>
                 
@@ -370,7 +367,6 @@
                         <span class="block text-[11px] text-slate-500">+20.1% of wagered</span>
                     </td>
                     <td class="num text-slate-400">-$45</td>
-                    <td class="num text-slate-300">104 · 2 · 7d</td>
                     <td class="num font-bold text-amber-300">1 in 95</td>
                 </tr>
                 
@@ -385,7 +381,6 @@
                         <span class="block text-[11px] text-slate-500">-18.5% of wagered</span>
                     </td>
                     <td class="num text-slate-400">-$48</td>
-                    <td class="num text-slate-300">102 · 2 · 11d</td>
                     <td class="num font-bold text-amber-300">1 in 12</td>
                 </tr>
                 
@@ -393,8 +388,8 @@
         </table>
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        Days = days between a player's first and last bet. The chance is worked out from each player's bet sizes and number of bets
-        (formula in Methodology). These labels describe luck in this sample, not skill — nobody's betting pattern changes any bet's odds.
+        The chance is worked out from each player's bet sizes and number of bets (formula above). These labels describe luck in this sample,
+        not skill — nobody's betting pattern changes any bet's odds.
     </p>
 </section>
 
@@ -415,8 +410,9 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">All 600 players by result</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Each bar counts players whose net result fell in that percentage range. Most players cluster around the expected
-            −4.0% (the peak at −10% to 0%), with thinner tails both ways. Players to the right of zero won money overall.
+            Each bar counts players whose net result fell in that percentage range. The amber line shows how many players chance alone would
+            put in each band, given every player's bet sizes. Where the bars track the line, the population behaves exactly like fair luck;
+            most players cluster around the expected −4.0%, and players right of zero won money overall.
         </p>
         <div class="chart-container tall">
             <canvas id="histogramChart"></canvas>
@@ -540,14 +536,14 @@
 
     makeChart('histogramChart', {
         type: 'bar',
-        data: {"datasets": [{"backgroundColor": "rgba(59, 130, 246, 0.8)", "borderRadius": 4, "data": [1, 0, 0, 1, 5, 11, 59, 172, 206, 117, 20, 7, 0, 1], "label": "Players"}], "labels": ["-45% to -40%", "-40% to -35%", "-35% to -30%", "-30% to -25%", "-25% to -20%", "-20% to -15%", "-15% to -10%", "-10% to -5%", "-5% to +0%", "+0% to +5%", "+5% to +10%", "+10% to +15%", "+15% to +20%", "+20% to +25%"]},
+        data: {"datasets": [{"backgroundColor": "rgba(59, 130, 246, 0.8)", "borderRadius": 4, "data": [1, 0, 0, 1, 5, 11, 59, 172, 206, 117, 20, 7, 0, 1], "label": "Players (actual)", "order": 2, "type": "bar"}, {"backgroundColor": "rgba(245, 158, 11, 0.0)", "borderColor": "rgba(245, 158, 11, 0.95)", "borderWidth": 2, "data": [0.0, 0.1, 0.3, 1.1, 4.3, 16.9, 63.5, 169.2, 204.8, 100.4, 29.2, 7.4, 1.9, 0.5], "fill": false, "label": "Expected from chance alone", "order": 1, "pointRadius": 0, "tension": 0.3, "type": "line"}], "labels": ["-45% to -40%", "-40% to -35%", "-35% to -30%", "-30% to -25%", "-25% to -20%", "-20% to -15%", "-15% to -10%", "-10% to -5%", "-5% to +0%", "+0% to +5%", "+5% to +10%", "+10% to +15%", "+15% to +20%", "+20% to +25%"]},
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { display: false },
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
                 tooltip: chartTooltip({
-                    label: (ctx) => `${formatNumber(ctx.parsed.y)} players`
+                    label: (ctx) => `${ctx.dataset.label}: ${formatNumber(ctx.parsed.y)} players`
                 })
             },
             scales: {

@@ -145,14 +145,18 @@
         }
       ]
     },
-    "preview": {
-      "top_5_wager_share": 47.2,
-      "players_for_half_pct": 5.8,
-      "losing_day_pct": 10.7,
-      "pct_finished_ahead": 24.2
+    "headline": {
+      "total_wagered": 12096836.68,
+      "revenue": 460430.5,
+      "expected_revenue": 483873.47,
+      "revenue_gap": -23442.97,
+      "realized_hold_pct": 3.81,
+      "target_edge_pct": 4.0,
+      "arpu": 767.38,
+      "total_players": 600
     },
-    "generated_at": "2026-12-15T20:58:14.087606Z",
-    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
+    "generated_at": "2026-12-15T21:21:32.727946Z",
+    "generated_display": "Dec 15, 2026 \u00b7 21:21 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -310,8 +314,8 @@
     "game_count": 11,
     "target_edge_pct": 4.0,
     "target_rtp_pct": 96.0,
-    "generated_at": "2026-12-15T20:58:14.087606Z",
-    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
+    "generated_at": "2026-12-15T21:21:32.727946Z",
+    "generated_display": "Dec 15, 2026 \u00b7 21:21 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2266,8 +2270,8 @@
       "total_players": 600
     },
     "target_margin_pct": 4.0,
-    "generated_at": "2026-12-15T20:58:14.087606Z",
-    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
+    "generated_at": "2026-12-15T21:21:32.727946Z",
+    "generated_display": "Dec 15, 2026 \u00b7 21:21 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2532,6 +2536,22 @@
         7,
         0,
         1
+      ],
+      "expected_counts": [
+        0.0,
+        0.1,
+        0.3,
+        1.1,
+        4.3,
+        16.9,
+        63.5,
+        169.2,
+        204.8,
+        100.4,
+        29.2,
+        7.4,
+        1.9,
+        0.5
       ]
     },
     "win_prob_pct": 48.0,
@@ -2593,7 +2613,8 @@
       ],
       "datasets": [
         {
-          "label": "Players",
+          "type": "bar",
+          "label": "Players (actual)",
           "data": [
             1,
             0,
@@ -2611,12 +2632,40 @@
             1
           ],
           "backgroundColor": "rgba(59, 130, 246, 0.8)",
-          "borderRadius": 4
+          "borderRadius": 4,
+          "order": 2
+        },
+        {
+          "type": "line",
+          "label": "Expected from chance alone",
+          "data": [
+            0.0,
+            0.1,
+            0.3,
+            1.1,
+            4.3,
+            16.9,
+            63.5,
+            169.2,
+            204.8,
+            100.4,
+            29.2,
+            7.4,
+            1.9,
+            0.5
+          ],
+          "borderColor": "rgba(245, 158, 11, 0.95)",
+          "backgroundColor": "rgba(245, 158, 11, 0.0)",
+          "borderWidth": 2,
+          "pointRadius": 0,
+          "fill": false,
+          "tension": 0.3,
+          "order": 1
         }
       ]
     },
-    "generated_at": "2026-12-15T20:58:14.087606Z",
-    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
+    "generated_at": "2026-12-15T21:21:32.727946Z",
+    "generated_display": "Dec 15, 2026 \u00b7 21:21 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2759,8 +2808,8 @@
         "date": "2026-11-10"
       }
     ],
-    "generated_at": "2026-12-15T20:58:14.087606Z",
-    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
+    "generated_at": "2026-12-15T21:21:32.727946Z",
+    "generated_display": "Dec 15, 2026 \u00b7 21:21 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2835,8 +2884,8 @@
       "cohort_window_days": 56,
       "seed": 42
     },
-    "generated_at": "2026-12-15T20:58:14.087606Z",
-    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
+    "generated_at": "2026-12-15T21:21:32.727946Z",
+    "generated_display": "Dec 15, 2026 \u00b7 21:21 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
