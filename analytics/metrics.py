@@ -408,21 +408,6 @@ def _tier_cutoffs(wagers: pd.Series) -> tuple[float, float, float]:
     )
 
 
-def _top_whale_winner_id(players: pd.DataFrame) -> str:
-    """Player id of the whale who won most from the house (observed_margin < 0)."""
-    whales = players[(players['tier'] == 'Whale') & (players['observed_margin'] < 0)]
-    if whales.empty:
-        return '—'
-    return str(whales.loc[whales['observed_margin'].idxmin(), 'player_id'])
-
-
-def _top_whale_winner_profit(players: pd.DataFrame) -> float:
-    whales = players[(players['tier'] == 'Whale') & (players['observed_margin'] < 0)]
-    if whales.empty:
-        return 0.0
-    return round(float(-whales['observed_margin'].min()), 2)
-
-
 def calculate_player_value_tiers() -> dict:
     """Value tiers and wager-volume concentration.
 
@@ -445,10 +430,6 @@ def calculate_player_value_tiers() -> dict:
             'players_for_half_pct': 0.0,
             'players_finished_ahead_pct': 0.0,
             'players_ahead_count': 0,
-            'whale_count': 0,
-            'whales_ahead_count': 0,
-            'top_whale_winner_id': '—',
-            'top_whale_winner_profit': 0.0,
             'total_players': 0,
         },
         'target_margin_pct': round((1.0 - get_return_ratio()) * 100, 2),
@@ -579,12 +560,6 @@ def calculate_player_value_tiers() -> dict:
                 float((players['observed_margin'] < 0).mean() * 100), 1
             ) if n else 0.0,
             'players_ahead_count': int((players['observed_margin'] < 0).sum()),
-            'whale_count': int((players['tier'] == 'Whale').sum()),
-            'whales_ahead_count': int(
-                ((players['tier'] == 'Whale') & (players['observed_margin'] < 0)).sum()
-            ),
-            'top_whale_winner_id': _top_whale_winner_id(players),
-            'top_whale_winner_profit': _top_whale_winner_profit(players),
             'total_players': n,
         },
         'target_margin_pct': round(margin_rate * 100, 2),
@@ -648,8 +623,9 @@ def calculate_extreme_players() -> dict:
             'expected_max_abs_z': 0.0,
             'pct_abs_gt_2': 0.0,
             'count_abs_gt_3': 0,
+            'pct_between_minus10_0': 0.0,
         },
-        'histogram': {'labels': [], 'counts': [], 'expected_counts': []},
+        'histogram': {'labels': [], 'counts': []},
         'win_prob_pct': round(get_return_ratio() / 2.0 * 100, 1),
         'target_edge_pct': round((1.0 - get_return_ratio()) * 100, 2),
     }
@@ -754,15 +730,14 @@ def calculate_extreme_players() -> dict:
     most_unusual_loser = to_row(df.loc[df['z'].idxmin()], 'Loser')
     biggest_loser_dollar = to_row(df.loc[df['player_profit'].idxmin()], 'Loser')
 
-    # Population histogram of scores vs the theoretical normal expectation.
-    edges = np.arange(-3.5, 4.0, 0.5)
-    clipped = df['z'].clip(-3.5, 3.5).to_numpy()
+    # Population histogram of net results as a plain percentage of total
+    # wagered (expected value is -margin_rate for every player).
+    edges = np.arange(-45, 30, 5)
+    clipped = df['net_pct_of_wager'].clip(-45, 25).to_numpy()
     counts, _ = np.histogram(clipped, bins=edges)
     labels: list[str] = []
-    expected_counts: list[float] = []
     for left, right in itertools.pairwise(edges):
-        labels.append(f'{left:+.1f} to {right:+.1f}')
-        expected_counts.append(round(n_players * (normal.cdf(float(right)) - normal.cdf(float(left))), 1))
+        labels.append(f'{left:+.0f}% to {right:+.0f}%')
 
     return {
         'featured': featured,
@@ -777,11 +752,13 @@ def calculate_extreme_players() -> dict:
             'expected_max_abs_z': round(float(normal.inv_cdf(1.0 - 1.0 / (n_players + 1))), 2) if n_players else 0.0,
             'pct_abs_gt_2': round(float((df['z'].abs() > 2).mean() * 100), 1),
             'count_abs_gt_3': int((df['z'].abs() > 3).sum()),
+            'pct_between_minus10_0': round(
+                float(((df['net_pct_of_wager'] >= -10) & (df['net_pct_of_wager'] < 0)).mean() * 100), 1
+            ),
         },
         'histogram': {
             'labels': labels,
             'counts': counts.tolist(),
-            'expected_counts': expected_counts,
         },
         'win_prob_pct': round(win_prob * 100, 1),
         'target_edge_pct': round(margin_rate * 100, 2),

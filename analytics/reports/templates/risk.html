@@ -15,7 +15,7 @@
             <p class="text-sm text-slate-400 mt-2 leading-relaxed">
                 Every bet is expected to keep {{ target_edge_pct }}% for the house, but individual outcomes are random — so on some days and in
                 some sessions, payouts simply beat wagers. This page counts how often that happened in the simulated history. For the
-                player-by-player version of the same swings, see
+                individual players' results over their whole history, see
                 <a href="winners-losers.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">Big Winners &amp; Losers</a>.
             </p>
         </div>
@@ -71,7 +71,7 @@
     <div class="callout">
         <strong class="text-slate-100">The takeaway:</strong> short-run losses like these are not a sign the edge is broken — they are what a thin
         edge over random outcomes looks like up close. A production risk system would additionally model game-specific payout shapes, jackpots
-        and correlated exposure; this demo's even-money model produces dispersion driven by stake sizes and bet counts.
+        and correlated exposure; in this simulation every game uses the same even-money payouts, so the swings above come from stake sizes and bet counts rather than game rules.
     </div>
 </section>
 {% endblock %}

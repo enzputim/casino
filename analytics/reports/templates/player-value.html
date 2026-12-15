@@ -107,25 +107,10 @@
         </table>
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        Target hold is {{ target_margin_pct }}%. A tier above it kept more per dollar wagered than expected in this sample; below it, less. Tier averages over hundreds of players are close to target — individual luck is on the next page.
+        Target hold is {{ target_margin_pct }}%. A tier above it kept more per dollar wagered than expected in this sample; below it, less. Tier averages over hundreds of players are close to target.
     </p>
 </section>
 
-<!-- Whale winner teaser -->
-<section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Did any whale beat the house?</h3>
-    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        As a group, no: whales were profitable for the house. Individually, {{ kpis.whales_ahead_count }} of {{ kpis.whale_count }} whale-tier
-        players finished ahead
-        {% if kpis.whales_ahead_count > 0 %}({{ kpis.top_whale_winner_id }}, +{{ kpis.top_whale_winner_profit | formatCurrency(0) }} overall){% endif %}.
-        The <a href="winners-losers.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">Big Winners &amp; Losers page</a> shows
-        that player in full, the biggest winner and loser in every tier, and how likely each result was by pure chance.
-    </p>
-    <div class="callout">
-        <strong class="text-slate-100">Why this matters:</strong> a small group supplies a large share of wager volume, so a change in their staking
-        moves total volume — and therefore expected margin — far more than a change among the long tail.
-    </div>
-</section>
 {% endblock %}
 
 {% block chart_init %}

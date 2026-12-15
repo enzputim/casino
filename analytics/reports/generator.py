@@ -263,13 +263,13 @@ def generate_winners_losers() -> dict[str, Any]:
     featured = extremes['featured']
 
     if featured:
-        swing_chart = {
+        result_chart = {
             'labels': [
                 f"{r['player_id']} ({r['tier']} {r['outcome'].lower()})" for r in featured
             ],
             'datasets': [{
-                'label': 'Typical swings from expected result',
-                'data': [r['z'] for r in featured],
+                'label': 'Net result as % of total wagered',
+                'data': [r['net_pct_of_wager'] for r in featured],
                 'backgroundColor': [
                     'rgba(60, 180, 120, 0.85)' if r['outcome'] == 'Winner'
                     else 'rgba(239, 68, 68, 0.8)' for r in featured
@@ -278,39 +278,23 @@ def generate_winners_losers() -> dict[str, Any]:
             }],
         }
     else:
-        swing_chart = {'labels': [], 'datasets': []}
+        result_chart = {'labels': [], 'datasets': []}
 
     histogram = extremes['histogram']
     if histogram['labels']:
         histogram_chart = {
             'labels': histogram['labels'],
-            'datasets': [
-                {
-                    'type': 'bar',
-                    'label': 'Players (actual)',
-                    'data': histogram['counts'],
-                    'backgroundColor': 'rgba(59, 130, 246, 0.8)',
-                    'borderRadius': 4,
-                    'order': 2,
-                },
-                {
-                    'type': 'line',
-                    'label': 'Expected if pure chance',
-                    'data': histogram['expected_counts'],
-                    'borderColor': 'rgba(245, 158, 11, 0.95)',
-                    'backgroundColor': 'rgba(245, 158, 11, 0.0)',
-                    'borderWidth': 2,
-                    'pointRadius': 0,
-                    'fill': False,
-                    'tension': 0.3,
-                    'order': 1,
-                },
-            ],
+            'datasets': [{
+                'label': 'Players',
+                'data': histogram['counts'],
+                'backgroundColor': 'rgba(59, 130, 246, 0.8)',
+                'borderRadius': 4,
+            }],
         }
     else:
         histogram_chart = {'labels': [], 'datasets': []}
 
-    extremes['swing_chart'] = swing_chart
+    extremes['result_chart'] = result_chart
     extremes['histogram_chart'] = histogram_chart
     return extremes
 

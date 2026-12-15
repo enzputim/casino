@@ -397,8 +397,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-4">
         <div>
             <p class="text-sm text-slate-400 leading-relaxed">
-                The Winners &amp; Losers page does not invent or re-simulate anyone. It reads the existing players, assigns the same
-                wager-volume tiers as Player Value, and picks — per tier — the player with the largest actual profit and the player with the
+                The Winners &amp; Losers page groups players by lifetime wager (the same tiers as Player Value) and picks — per tier — the player with the largest actual profit and the player with the
                 largest actual loss. Player profit is from the player's point of view (<code>total_wins − total_bets</code>; the players table's
                 <code>net_revenue</code> is the same number with the house's sign).
             </p>
@@ -410,8 +409,7 @@
             </div>
             <p class="text-sm text-slate-400 mt-3 leading-relaxed">
                 Conditioning on each player's actual stake sizes is what makes the chance fair: a player who placed a few hundred large bets has
-                much wider swings than one who placed many small bets, even at the same total wagered. The score is measured in typical swings
-                (standard deviations); the page converts it to plain language — “1 in X players like this would finish at least this far
+                much wider swings than one who placed many small bets, even at the same total wagered. The score is measured in standard deviations; the page converts it to plain language — “1 in X players like this would finish at least this far
                 ahead/behind by luck alone”. The normal approximation behind it was sanity-checked by replaying featured players' exact stake
                 sequences under the 48% rule; the replay frequencies match the formula closely.
             </p>
@@ -424,7 +422,7 @@
             </div>
             <div class="callout amber mt-3">
                 <strong class="text-slate-100">Crowd correction:</strong> “1 in X” describes a player identified in advance. With hundreds of
-                players, the most extreme score in the whole population is expected to reach roughly ±2.9 typical swings, and the
+                players, the most extreme score in the whole population is expected to reach roughly ±2.9 standard deviations, and the
                 chance that at least one player reaches any given featured player's level is computed as
                 <code>1 − (1 − p)^n</code> over all players. Extremes in a crowd are expected under fair odds — that is the point of the page.
                 Separately, <code>analytics/monte_carlo.py</code> remains in the repository as a standalone NumPy RTP check, but it has no

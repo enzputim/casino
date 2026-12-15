@@ -14,7 +14,7 @@
         PyStake's games scale their payouts through <code>CONSTANTS.get_return_ratio()</code> and <code>payout_scale()</code>.
         With <code>RETURN = 96.0</code>, the long-run expected return to players is 96%, which leaves the house a
         <strong class="text-emerald-300">4.0% theoretical house edge</strong>. This page doesn't assume that edge: it measures the realized
-        edge directly from the SQLite event log as <code>(wagers − payouts) ÷ wagers</code>, game by game.
+        edge directly from the recorded bets as <code>(wagers − payouts) ÷ wagers</code>, game by game.
     </p>
 </section>
 
@@ -42,7 +42,7 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">House edge by game: realized vs target</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Bars show each game's realized edge from the event log; the dashed line is the {{ target_edge_pct }}% configured target.
+            Bars show each game's realized edge from the recorded bets; the dashed line is the {{ target_edge_pct }}% configured target.
             <span class="text-emerald-300">{{ games_within_ci }} of {{ game_count }}</span> games have a 95% confidence interval that contains the {{ target_edge_pct }}% target (green = contains, amber = outside).
             Even with a true 4% edge everywhere, a game with ~23,000 bets can land 1–2 percentage points away by chance alone.
         </p>

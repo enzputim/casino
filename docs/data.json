@@ -151,8 +151,8 @@
       "losing_day_pct": 10.7,
       "pct_finished_ahead": 24.2
     },
-    "generated_at": "2026-12-15T19:26:58.196251Z",
-    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
+    "generated_at": "2026-12-15T20:58:14.087606Z",
+    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -310,8 +310,8 @@
     "game_count": 11,
     "target_edge_pct": 4.0,
     "target_rtp_pct": 96.0,
-    "generated_at": "2026-12-15T19:26:58.196251Z",
-    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
+    "generated_at": "2026-12-15T20:58:14.087606Z",
+    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2263,15 +2263,11 @@
       "players_for_half_pct": 5.8,
       "players_finished_ahead_pct": 24.2,
       "players_ahead_count": 145,
-      "whale_count": 30,
-      "whales_ahead_count": 1,
-      "top_whale_winner_id": "player_0316",
-      "top_whale_winner_profit": 4872.2,
       "total_players": 600
     },
     "target_margin_pct": 4.0,
-    "generated_at": "2026-12-15T19:26:58.196251Z",
-    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
+    "generated_at": "2026-12-15T20:58:14.087606Z",
+    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2501,61 +2497,46 @@
       "max_abs_z": 2.86,
       "expected_max_abs_z": 2.94,
       "pct_abs_gt_2": 3.8,
-      "count_abs_gt_3": 0
+      "count_abs_gt_3": 0,
+      "pct_between_minus10_0": 63.0
     },
     "histogram": {
       "labels": [
-        "-3.5 to -3.0",
-        "-3.0 to -2.5",
-        "-2.5 to -2.0",
-        "-2.0 to -1.5",
-        "-1.5 to -1.0",
-        "-1.0 to -0.5",
-        "-0.5 to +0.0",
-        "+0.0 to +0.5",
-        "+0.5 to +1.0",
-        "+1.0 to +1.5",
-        "+1.5 to +2.0",
-        "+2.0 to +2.5",
-        "+2.5 to +3.0",
-        "+3.0 to +3.5"
+        "-45% to -40%",
+        "-40% to -35%",
+        "-35% to -30%",
+        "-30% to -25%",
+        "-25% to -20%",
+        "-20% to -15%",
+        "-15% to -10%",
+        "-10% to -5%",
+        "-5% to +0%",
+        "+0% to +5%",
+        "+5% to +10%",
+        "+10% to +15%",
+        "+15% to +20%",
+        "+20% to +25%"
       ],
       "counts": [
+        1,
         0,
+        0,
+        1,
         5,
-        9,
-        21,
-        45,
-        88,
-        131,
-        121,
-        84,
-        53,
-        34,
+        11,
+        59,
+        172,
+        206,
+        117,
+        20,
         7,
-        2,
-        0
-      ],
-      "expected_counts": [
-        0.7,
-        2.9,
-        9.9,
-        26.4,
-        55.1,
-        89.9,
-        114.9,
-        114.9,
-        89.9,
-        55.1,
-        26.4,
-        9.9,
-        2.9,
-        0.7
+        0,
+        1
       ]
     },
     "win_prob_pct": 48.0,
     "target_edge_pct": 4.0,
-    "swing_chart": {
+    "result_chart": {
       "labels": [
         "player_0316 (Whale winner)",
         "player_0272 (Whale loser)",
@@ -2568,16 +2549,16 @@
       ],
       "datasets": [
         {
-          "label": "Typical swings from expected result",
+          "label": "Net result as % of total wagered",
           "data": [
-            2.01,
-            -0.94,
-            2.72,
-            -1.88,
-            2.69,
-            -2.18,
-            2.31,
-            -1.39
+            4.4,
+            -6.8,
+            5.8,
+            -10.0,
+            10.9,
+            -13.6,
+            20.1,
+            -18.5
           ],
           "backgroundColor": [
             "rgba(60, 180, 120, 0.85)",
@@ -2595,76 +2576,47 @@
     },
     "histogram_chart": {
       "labels": [
-        "-3.5 to -3.0",
-        "-3.0 to -2.5",
-        "-2.5 to -2.0",
-        "-2.0 to -1.5",
-        "-1.5 to -1.0",
-        "-1.0 to -0.5",
-        "-0.5 to +0.0",
-        "+0.0 to +0.5",
-        "+0.5 to +1.0",
-        "+1.0 to +1.5",
-        "+1.5 to +2.0",
-        "+2.0 to +2.5",
-        "+2.5 to +3.0",
-        "+3.0 to +3.5"
+        "-45% to -40%",
+        "-40% to -35%",
+        "-35% to -30%",
+        "-30% to -25%",
+        "-25% to -20%",
+        "-20% to -15%",
+        "-15% to -10%",
+        "-10% to -5%",
+        "-5% to +0%",
+        "+0% to +5%",
+        "+5% to +10%",
+        "+10% to +15%",
+        "+15% to +20%",
+        "+20% to +25%"
       ],
       "datasets": [
         {
-          "type": "bar",
-          "label": "Players (actual)",
+          "label": "Players",
           "data": [
+            1,
             0,
+            0,
+            1,
             5,
-            9,
-            21,
-            45,
-            88,
-            131,
-            121,
-            84,
-            53,
-            34,
+            11,
+            59,
+            172,
+            206,
+            117,
+            20,
             7,
-            2,
-            0
+            0,
+            1
           ],
           "backgroundColor": "rgba(59, 130, 246, 0.8)",
-          "borderRadius": 4,
-          "order": 2
-        },
-        {
-          "type": "line",
-          "label": "Expected if pure chance",
-          "data": [
-            0.7,
-            2.9,
-            9.9,
-            26.4,
-            55.1,
-            89.9,
-            114.9,
-            114.9,
-            89.9,
-            55.1,
-            26.4,
-            9.9,
-            2.9,
-            0.7
-          ],
-          "borderColor": "rgba(245, 158, 11, 0.95)",
-          "backgroundColor": "rgba(245, 158, 11, 0.0)",
-          "borderWidth": 2,
-          "pointRadius": 0,
-          "fill": false,
-          "tension": 0.3,
-          "order": 1
+          "borderRadius": 4
         }
       ]
     },
-    "generated_at": "2026-12-15T19:26:58.196251Z",
-    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
+    "generated_at": "2026-12-15T20:58:14.087606Z",
+    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2807,8 +2759,8 @@
         "date": "2026-11-10"
       }
     ],
-    "generated_at": "2026-12-15T19:26:58.196251Z",
-    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
+    "generated_at": "2026-12-15T20:58:14.087606Z",
+    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2883,8 +2835,8 @@
       "cohort_window_days": 56,
       "seed": 42
     },
-    "generated_at": "2026-12-15T19:26:58.196251Z",
-    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
+    "generated_at": "2026-12-15T20:58:14.087606Z",
+    "generated_display": "Dec 15, 2026 \u00b7 20:58 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,

@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 19:26 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 20:58 UTC</span>
                     </div>
                 </div>
             </header>
@@ -220,7 +220,7 @@
             </h2>
             <p class="text-slate-400 text-sm md:text-base mt-3 leading-relaxed">
                 Players place simulated wagers across 11 games. Every session start, bet, win, loss and session end is written to SQLite as an event.
-                The metrics on this site turn that raw event log into unit economics, player-value concentration, the luckiest and unluckiest real
+                The metrics on this site turn that raw event log into unit economics, player-value concentration, the luckiest and unluckiest
                 players, and observed P&amp;L risk — all rendered as a static site with no backend.
             </p>
             <div class="flex flex-wrap gap-2 mt-4">
@@ -286,7 +286,7 @@
             <h3 class="text-lg font-bold text-white">Weekly wager volume &amp; house revenue</h3>
             <p class="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
                 Green bars are net house revenue (GGR) each week; the blue line is total dollars wagered on the right axis.
-                The demo window runs for 84 days so the weekly series shows both the build-up of wager volume and the
+                The 84-day window shows both the build-up of wager volume and the
                 week-to-week dispersion that a thin margin produces.
             </p>
         </div>
@@ -297,7 +297,7 @@
     <div class="callout mt-5">
         <strong class="text-slate-100">How to read it:</strong> the two series move together because revenue is a thin slice of wager volume.
         A busy week with more active sessions generates more wagers and, over a large enough sample, more predictable house revenue.
-        <span class="text-slate-400">* The latest week can be partial because the demo window ends at generation time.</span>
+        <span class="text-slate-400">* The latest week can be partial if the window ends mid-week.</span>
     </div>
 </section>
 
