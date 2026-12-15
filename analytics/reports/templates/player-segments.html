@@ -15,7 +15,15 @@
     document.body.style.backgroundColor = '#1a1a2e';
     document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
     
-    try {
+    // Wait for DOM to be fully ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initKPIs);
+    } else {
+        initKPIs();
+    }
+    
+    function initKPIs() {
+        try {
         const rfmSummary = {{ rfm_summary_table | safe }};
         const whaleSummary = {{ whale_summary_table | safe }};
         const ltvTable = {{ ltv_table | safe }};
@@ -50,6 +58,7 @@
     } catch (e) {
         console.error('KPI update error:', e);
         alert('KPI ERROR: ' + e.message);
+    }
     }
 {% endblock %}
 
