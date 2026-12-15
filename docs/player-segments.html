@@ -72,7 +72,7 @@
                 <div class="px-6 py-4 flex items-center justify-between">
                     <h2 class="text-2xl font-bold text-white">Player Segments</h2>
                     <div class="flex items-center gap-4 text-sm text-slate-400">
-                        <span>Last updated: <span id="last-updated">2026-12-15T09:58:00.300788Z</span></span>
+                        <span>Last updated: <span id="last-updated">2026-12-15T10:01:53.175465Z</span></span>
                     </div>
                 </div>
             </header>
@@ -241,18 +241,21 @@
     debugDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;height:50px;background:#ff0000;color:#fff;text-align:center;z-index:9999;font-size:24px;padding:10px;';
     debugDiv.textContent = 'SCRIPT EXECUTING - ' + new Date().toLocaleTimeString();
     document.body.insertBefore(debugDiv, document.body.firstChild);
-    console.log('KPI INIT START');
+    console.log('KPI INIT START - readyState:', document.readyState);
     document.body.style.backgroundColor = '#1a1a2e';
     document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
     
     // Wait for DOM to be fully ready
     if (document.readyState === 'loading') {
+        console.log('Adding DOMContentLoaded listener');
         document.addEventListener('DOMContentLoaded', initKPIs);
     } else {
+        console.log('DOM already ready, calling initKPIs immediately');
         initKPIs();
     }
     
     function initKPIs() {
+        console.log('initKPIs called');
         try {
         const rfmSummary = [{"rfm_segment":"Champions","player_count":15,"avg_recency":1.2,"avg_frequency":13.6,"avg_monetary":1129.4566666667,"total_revenue":16941.85,"revenue_share_pct":63.4},{"rfm_segment":"Loyal Customers","player_count":13,"avg_recency":2.6153846154,"avg_frequency":10.0769230769,"avg_monetary":836.4492307692,"total_revenue":10873.84,"revenue_share_pct":40.7},{"rfm_segment":"At Risk","player_count":5,"avg_recency":10.8,"avg_frequency":12.2,"avg_monetary":768.802,"total_revenue":3844.01,"revenue_share_pct":14.4},{"rfm_segment":"Cannot Lose Them","player_count":16,"avg_recency":18.5,"avg_frequency":3.625,"avg_monetary":109.938125,"total_revenue":1759.01,"revenue_share_pct":6.6},{"rfm_segment":"New Customers","player_count":12,"avg_recency":0.9166666667,"avg_frequency":4.1666666667,"avg_monetary":96.0666666667,"total_revenue":1152.8,"revenue_share_pct":4.3},{"rfm_segment":"Promising","player_count":2,"avg_recency":5.0,"avg_frequency":4.5,"avg_monetary":7.125,"total_revenue":14.25,"revenue_share_pct":0.1},{"rfm_segment":"Lost","player_count":14,"avg_recency":18.9285714286,"avg_frequency":3.1428571429,"avg_monetary":-72.4314285714,"total_revenue":-1014.04,"revenue_share_pct":-3.8},{"rfm_segment":"Needs Attention","player_count":23,"avg_recency":3.652173913,"avg_frequency":9.9565217391,"avg_monetary":-298.4956521739,"total_revenue":-6865.4,"revenue_share_pct":-25.7}];
         const whaleSummary = [{"segment":"High Value","player_count":15,"total_revenue":13863.92,"avg_revenue":924.2613333333,"avg_sessions":11.7333333333,"player_pct":15.0,"revenue_pct":51.9},{"segment":"Minnow","player_count":20,"total_revenue":-8940.43,"avg_revenue":-447.0215,"avg_sessions":9.85,"player_pct":20.0,"revenue_pct":-33.5},{"segment":"Regular","player_count":60,"total_revenue":6556.15,"avg_revenue":109.2691666667,"avg_sessions":5.3,"player_pct":60.0,"revenue_pct":24.5},{"segment":"Whale","player_count":5,"total_revenue":15226.68,"avg_revenue":3045.336,"avg_sessions":19.0,"player_pct":5.0,"revenue_pct":57.0}];

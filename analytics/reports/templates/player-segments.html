@@ -11,18 +11,21 @@
     debugDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;height:50px;background:#ff0000;color:#fff;text-align:center;z-index:9999;font-size:24px;padding:10px;';
     debugDiv.textContent = 'SCRIPT EXECUTING - ' + new Date().toLocaleTimeString();
     document.body.insertBefore(debugDiv, document.body.firstChild);
-    console.log('KPI INIT START');
+    console.log('KPI INIT START - readyState:', document.readyState);
     document.body.style.backgroundColor = '#1a1a2e';
     document.title = 'PyStake BI - SCRIPT EXECUTING: ' + new Date().toLocaleTimeString();
     
     // Wait for DOM to be fully ready
     if (document.readyState === 'loading') {
+        console.log('Adding DOMContentLoaded listener');
         document.addEventListener('DOMContentLoaded', initKPIs);
     } else {
+        console.log('DOM already ready, calling initKPIs immediately');
         initKPIs();
     }
     
     function initKPIs() {
+        console.log('initKPIs called');
         try {
         const rfmSummary = {{ rfm_summary_table | safe }};
         const whaleSummary = {{ whale_summary_table | safe }};
