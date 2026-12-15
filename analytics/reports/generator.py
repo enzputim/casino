@@ -120,11 +120,11 @@ def generate_unit_economics() -> dict[str, Any]:
 
     return {
         'hold': hold,
-        'house_edge_table': house_edge.to_json(orient='records'),
+        'house_edge_table': house_edge.to_dict('records'),
         'house_edge_chart': _df_to_chartjs(house_edge, 'game_name', 'house_edge_pct', 'House Edge %'),
         'revenue_chart': _df_to_chartjs(revenue, 'game_name', 'revenue', 'Revenue ($)'),
         'bet_dist_chart': _df_to_chartjs(bet_dist, 'bet_bucket', 'pct_of_volume', '% of Volume'),
-        'volatility_table': vol.to_json(orient='records'),
+        'volatility_table': vol.to_dict('records'),
         'risk_return_chart': {
             'datasets': [{
                 'label': 'Games',
@@ -145,11 +145,11 @@ def generate_player_segments() -> dict[str, Any]:
     churn = churn_funnel()
 
     return {
-        'rfm_summary_table': rfm_summary.to_json(orient='records'),
+        'rfm_summary_table': rfm_summary.to_dict('records'),
         'rfm_segment_chart': _df_to_chartjs(rfm_summary, 'rfm_segment', 'total_revenue', 'Revenue by Segment'),
-        'whale_summary_table': whale_summary.to_json(orient='records'),
+        'whale_summary_table': whale_summary.to_dict('records'),
         'whale_pareto_chart': _df_to_chartjs(whale_summary, 'segment', 'revenue_pct', 'Revenue %'),
-        'ltv_table': ltv.to_json(orient='records'),
+        'ltv_table': ltv.to_dict('records'),
         'ltv_chart': _df_to_chartjs(ltv, 'segment', 'avg_ltv', 'Avg LTV ($)'),
         'churn_funnel': churn,
     }
@@ -174,7 +174,7 @@ def generate_retention() -> dict[str, Any]:
 
     return {
         'cohort_heatmap': cohort_heatmap,
-        'cohort_revenue': cohort_revenue.to_json(orient='records') if not cohort_revenue.empty else '[]',
+        'cohort_revenue': cohort_revenue.to_dict('records') if not cohort_revenue.empty else [],
         'day_retention': day_retention,
         'session_freq_chart': _df_to_chartjs(session_freq, 'frequency_bucket', 'pct', '% of Players'),
     }

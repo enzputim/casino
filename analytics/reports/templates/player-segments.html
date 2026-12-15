@@ -9,9 +9,9 @@
     (function() {
         console.log('KPI IIFE START');
         try {
-            const rfmSummary = {{ rfm_summary_table | safe }};
-            const whaleSummary = {{ whale_summary_table | safe }};
-            const ltvTable = {{ ltv_table | safe }};
+            const rfmSummary = {{ rfm_summary_table | tojson }};
+            const whaleSummary = {{ whale_summary_table | tojson }};
+            const ltvTable = {{ ltv_table | tojson }};
 
             // Total players from RFM
             const totalPlayers = rfmSummary.reduce((sum, s) => sum + s.player_count, 0);
@@ -208,9 +208,9 @@
     });
 
     // Populate Tables (after KPIs and charts)
-    const rfmSummary = {{ rfm_summary_table | safe }};
-    const whaleSummary = {{ whale_summary_table | safe }};
-    const ltvTable = {{ ltv_table | safe }};
+    const rfmSummary = {{ rfm_summary_table | tojson }};
+    const whaleSummary = {{ whale_summary_table | tojson }};
+    const ltvTable = {{ ltv_table | tojson }};
 
     // RFM Table
     const rfmTbody = document.querySelector('#rfmTable tbody');
