@@ -4,8 +4,8 @@ Each page is a self-contained story:
 
 * Executive Dashboard     - the headline economics and weekly momentum
 * Unit Economics          - how wager volume turns into a 4% margin
-* Player Segments         - value tiers, RFM, Pareto and LTV
-* Retention & Cohorts     - weekly cohorts, return rates and LTV buildup
+* Player Value            - value tiers and wager-volume concentration
+* Risk & Volatility       - observed daily and session P&L risk
 * Monte Carlo Validation  - independent NumPy check of the configured RTP
 * Methodology             - simulation engine, pipeline, formulas and caveats
 
@@ -20,34 +20,20 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from analytics.metrics import (
     calculate_bet_size_distribution,
-    calculate_day_retention,
     calculate_hold_percentage,
     calculate_house_edge_by_game,
-    calculate_pareto_curve,
+    calculate_player_value_tiers,
     calculate_revenue_by_game,
-    calculate_session_frequency,
+    calculate_risk_profile,
     calculate_weekly_revenue,
     get_dataset_summary,
     get_executive_kpis,
 )
 from analytics.monte_carlo import run_validation
-from analytics.segmentation import calculate_ltv_by_segment as seg_ltv
-from analytics.segmentation import (
-    churn_funnel,
-    cohort_ltv_by_week,
-    cohort_retention_matrix,
-    cohort_summary,
-    rfm_segment_summary,
-    rfm_segmentation,
-    whale_minnow_segmentation,
-    whale_minnow_summary,
-)
-from analytics.storage import get_session_repo
 from CONSTANTS import get_return_ratio
 from scripts.seed_data import ARCHETYPES, COHORT_WINDOW_DAYS, GAMES, WINDOW_DAYS
 
@@ -55,20 +41,6 @@ TEMPLATE_DIR = Path(__file__).parent / "templates"
 OUTPUT_DIR = Path(__file__).parent.parent.parent / "docs"
 
 SIMULATION_SEED = 42
-
-CHART_COLORS = [
-    'rgba(60, 180, 120, 0.9)',
-    'rgba(59, 130, 246, 0.9)',
-    'rgba(168, 85, 247, 0.9)',
-    'rgba(245, 158, 11, 0.9)',
-    'rgba(239, 68, 68, 0.9)',
-    'rgba(20, 184, 166, 0.9)',
-    'rgba(236, 72, 153, 0.9)',
-    'rgba(132, 204, 22, 0.9)',
-    'rgba(251, 146, 60, 0.9)',
-    'rgba(96, 165, 250, 0.9)',
-    'rgba(192, 132, 252, 0.9)',
-]
 
 
 # ---------------------------------------------------------------------------
@@ -115,16 +87,6 @@ def _format_date(value: str | None) -> str:
         return datetime.fromisoformat(str(value)).strftime('%b %d, %Y')
     except ValueError:
         return str(value)[:10]
-
-
-def _cohort_label(value: str) -> str:
-    """Turn a cohort period string into 'Week of Mon DD'."""
-    start = str(value).split('/')[0].split(' ')[0]
-    try:
-        dt = datetime.strptime(start, '%Y-%m-%d')
-        return f"Week of {dt.strftime('%b %d')}"
-    except ValueError:
-        return f"Week of {value}"
 
 
 # ---------------------------------------------------------------------------
@@ -313,259 +275,14 @@ def generate_unit_economics() -> dict[str, Any]:
     }
 
 
-def _order_segments(df: pd.DataFrame, column: str = 'segment') -> pd.DataFrame:
-    order = ['Whale', 'High Value', 'Regular', 'Minnow']
-    if df.empty or column not in df.columns:
-        return df
-    return (
-        df.set_index(column)
-        .reindex(order)
-        .dropna(how='all')
-        .reset_index()
-    )
+def generate_player_value() -> dict[str, Any]:
+    """Data for the player value page (concentration, not behaviour)."""
+    return calculate_player_value_tiers()
 
 
-def generate_player_segments() -> dict[str, Any]:
-    """Data for the player segments page."""
-    rfm_segmentation()
-    rfm_summary = rfm_segment_summary()
-    whale_minnow_segmentation()
-    whale_summary = _order_segments(whale_minnow_summary())
-    ltv = _order_segments(seg_ltv())
-    pareto = calculate_pareto_curve()
-    churn = churn_funnel()
-
-    whale_rows = whale_summary.to_dict('records') if not whale_summary.empty else []
-    ltv_rows = ltv.to_dict('records') if not ltv.empty else []
-    rfm_rows = rfm_summary.to_dict('records') if not rfm_summary.empty else []
-
-    whale_chart = {
-        'labels': [r['segment'] for r in whale_rows],
-        'datasets': [
-            {
-                'label': '% of Players',
-                'data': [r['player_pct'] for r in whale_rows],
-                'backgroundColor': 'rgba(100, 116, 139, 0.75)',
-                'borderRadius': 5,
-            },
-            {
-                'label': '% of House Revenue',
-                'data': [r['revenue_pct'] for r in whale_rows],
-                'backgroundColor': 'rgba(60, 180, 120, 0.85)',
-                'borderRadius': 5,
-            },
-        ],
-    }
-
-    ltv_chart = {
-        'labels': [r['segment'] for r in ltv_rows],
-        'datasets': [{
-            'label': 'Estimated LTV per Player ($)',
-            'data': [r['avg_ltv'] for r in ltv_rows],
-            'backgroundColor': ['rgba(245, 158, 11, 0.85)', 'rgba(60, 180, 120, 0.85)', 'rgba(59, 130, 246, 0.85)', 'rgba(100, 116, 139, 0.75)'][:len(ltv_rows)],
-            'borderRadius': 5,
-        }],
-    }
-
-    rfm_chart = {
-        'labels': [r['rfm_segment'] for r in rfm_rows],
-        'datasets': [{
-            'label': 'House Revenue ($)',
-            'data': [r['total_revenue'] for r in rfm_rows],
-            'backgroundColor': 'rgba(139, 92, 246, 0.8)',
-            'borderRadius': 5,
-        }],
-    }
-
-    pareto_chart = {
-        'labels': [0.0] + list(pareto.get('player_pct', [])),
-        'datasets': [{
-            'label': 'Cumulative % of Positive House Revenue',
-            'data': [0.0] + list(pareto.get('cumulative_revenue_pct', [])),
-            'borderColor': 'rgba(245, 158, 11, 0.95)',
-            'backgroundColor': 'rgba(245, 158, 11, 0.12)',
-            'borderWidth': 2,
-            'pointRadius': 0,
-            'fill': True,
-            'tension': 0.25,
-        }],
-    }
-
-    churn_chart = {
-        'labels': ['Minimal', 'Low', 'Medium', 'High', 'Critical'],
-        'datasets': [{
-            'label': 'Players',
-            'data': [churn.get('minimal', 0), churn.get('low', 0), churn.get('medium', 0), churn.get('high', 0), churn.get('critical', 0)],
-            'backgroundColor': [
-                'rgba(34, 197, 94, 0.8)',
-                'rgba(74, 222, 128, 0.8)',
-                'rgba(234, 179, 8, 0.8)',
-                'rgba(249, 115, 22, 0.8)',
-                'rgba(239, 68, 68, 0.8)',
-            ],
-            'borderRadius': 4,
-        }],
-    }
-
-    whale_row: dict[str, Any] = next((r for r in whale_rows if r.get('segment') == 'Whale'), {})
-    whale_ltv_row: dict[str, Any] = next((r for r in ltv_rows if r.get('segment') == 'Whale'), {})
-    at_risk_count = int(churn.get('high', 0)) + int(churn.get('critical', 0))
-
-    return {
-        'rfm_summary_table': rfm_rows,
-        'rfm_segment_chart': rfm_chart,
-        'whale_summary_table': whale_rows,
-        'whale_chart': whale_chart,
-        'pareto_curve_chart': pareto_chart,
-        'pareto': pareto,
-        'ltv_table': ltv_rows,
-        'ltv_chart': ltv_chart,
-        'churn_funnel': churn,
-        'churn_chart': churn_chart,
-        'whale_kpis': {
-            'count': whale_row.get('player_count', 0),
-            'player_pct': whale_row.get('player_pct', 0),
-            'revenue_pct': whale_row.get('revenue_pct', 0),
-            'avg_ltv': whale_ltv_row.get('avg_ltv', 0),
-            'at_risk_count': at_risk_count,
-            'critical_count': int(churn.get('critical', 0)),
-        },
-    }
-
-
-def _latest_session_period() -> pd.Period | None:
-    """Latest session week across the dataset, used to mask future cohort cells."""
-    repo = get_session_repo()
-    sessions = repo.get_sessions_df()
-    repo.close()
-    if sessions.empty or 'started_at' not in sessions.columns:
-        return None
-    stamps = pd.to_datetime(sessions['started_at'], errors='coerce').dropna()
-    if stamps.empty:
-        return None
-    if getattr(stamps.dt, 'tz', None) is not None:
-        stamps = stamps.dt.tz_localize(None)
-    return stamps.max().to_period('W')
-
-
-def _cohort_period(cohort_week: str) -> pd.Period | None:
-    start = str(cohort_week).split('/')[0].split(' ')[0]
-    try:
-        return pd.Period(pd.Timestamp(start), freq='W')
-    except (ValueError, TypeError):
-        return None
-
-
-def generate_retention() -> dict[str, Any]:
-    """Data for the retention & cohorts page."""
-    cohort_matrix = cohort_retention_matrix()
-    summary_df = cohort_summary()
-    day_retention = calculate_day_retention()
-    session_freq = calculate_session_frequency()
-    ltv_df = cohort_ltv_by_week()
-
-    summary_rows = summary_df.to_dict('records') if not summary_df.empty else []
-    summary_map = {str(r['cohort_week']): r for r in summary_rows}
-    latest_period = _latest_session_period()
-
-    def observed_limit(cohort_week: str) -> int:
-        period = _cohort_period(cohort_week)
-        if period is None or latest_period is None:
-            return 0
-        return max(0, int((latest_period - period).n))
-
-    # --- Cohort retention heatmap (mark future weeks as unobserved) --------
-    week_cols = [c for c in cohort_matrix.columns if c.startswith('Week')] if not cohort_matrix.empty else []
-    week_cols = sorted(week_cols, key=lambda c: int(c.split()[1]))
-    heatmap_rows: list[dict[str, Any]] = []
-    if not cohort_matrix.empty:
-        for _, row in cohort_matrix.iterrows():
-            cw = str(row['cohort_week'])
-            limit = observed_limit(cw)
-            cells: list[dict[str, Any]] = []
-            for col in week_cols:
-                week_num = int(col.split()[1])
-                if week_num <= limit:
-                    val = row.get(col, 0)
-                    val_num = 0.0 if pd.isna(val) else float(val)
-                    cells.append({'week': col, 'value': round(val_num, 1), 'observed': True})
-                else:
-                    cells.append({'week': col, 'value': None, 'observed': False})
-            heatmap_rows.append({
-                'cohort_label': summary_map.get(cw, {}).get('cohort_label', _cohort_label(cw)),
-                'players': int(summary_map.get(cw, {}).get('players', 0) or 0),
-                'cells': cells,
-            })
-
-    cohort_heatmap = {'weeks': week_cols, 'rows': heatmap_rows}
-
-    # --- Cohort LTV chart and Week N_cum table ----------------------------
-    ltv_week_cols = [c for c in ltv_df.columns if c.startswith('Week')] if not ltv_df.empty else []
-    ltv_week_cols = sorted(ltv_week_cols, key=lambda c: int(c.split()[1]))
-    ltv_datasets: list[dict[str, Any]] = []
-    ltv_table_rows: list[dict[str, Any]] = []
-    if not ltv_df.empty:
-        for idx, (_, row) in enumerate(ltv_df.iterrows()):
-            cw = str(row['cohort_week'])
-            limit = observed_limit(cw)
-            color = CHART_COLORS[idx % len(CHART_COLORS)]
-            chart_data: list[float | None] = []
-            table_cells: list[dict[str, Any]] = []
-            for col in ltv_week_cols:
-                week_num = int(col.split()[1])
-                raw = row.get(col, 0)
-                val = 0.0 if pd.isna(raw) else float(raw)
-                if week_num <= limit:
-                    chart_data.append(round(val, 2))
-                    table_cells.append({'header': f'{col}_cum', 'value': round(val, 2)})
-                else:
-                    chart_data.append(None)
-                    table_cells.append({'header': f'{col}_cum', 'value': None})
-            label = summary_map.get(cw, {}).get('cohort_label', str(row.get('cohort_label', _cohort_label(cw))))
-            ltv_datasets.append({
-                'label': label,
-                'data': chart_data,
-                'borderColor': color,
-                'backgroundColor': color,
-                'fill': False,
-                'tension': 0.3,
-                'pointRadius': 2,
-                'borderWidth': 2,
-                'spanGaps': False,
-            })
-            ltv_table_rows.append({
-                'cohort_label': label,
-                'players': int(summary_map.get(cw, {}).get('players', 0) or 0),
-                'weeks': table_cells,
-            })
-
-    cohort_ltv_chart = {'labels': ltv_week_cols, 'datasets': ltv_datasets}
-    ltv_week_headers = [f'{col}_cum' for col in ltv_week_cols]
-
-    # --- Session frequency distribution ------------------------------------
-    if not session_freq.empty:
-        session_freq_chart = {
-            'labels': [str(v) for v in session_freq['frequency_bucket'].tolist()],
-            'datasets': [{
-                'label': '% of Players',
-                'data': session_freq['pct'].tolist(),
-                'counts': session_freq['player_count'].tolist(),
-                'backgroundColor': 'rgba(59, 130, 246, 0.8)',
-                'borderRadius': 5,
-            }],
-        }
-    else:
-        session_freq_chart = {'labels': [], 'datasets': []}
-
-    return {
-        'cohort_heatmap': cohort_heatmap,
-        'cohort_ltv_chart': cohort_ltv_chart,
-        'cohort_ltv_table': ltv_table_rows,
-        'ltv_week_headers': ltv_week_headers,
-        'cohorts_tracked': len(summary_rows),
-        'day_retention': day_retention,
-        'session_freq_chart': session_freq_chart,
-    }
+def generate_risk() -> dict[str, Any]:
+    """Data for the risk & volatility page (observed P&L outcomes)."""
+    return calculate_risk_profile()
 
 
 def generate_monte_carlo() -> dict[str, Any]:
@@ -647,8 +364,8 @@ def generate_methodology() -> dict[str, Any]:
 PAGE_GENERATORS = {
     'index': generate_executive_dashboard,
     'unit-economics': generate_unit_economics,
-    'player-segments': generate_player_segments,
-    'retention': generate_retention,
+    'player-value': generate_player_value,
+    'risk': generate_risk,
     'monte-carlo': generate_monte_carlo,
     'methodology': generate_methodology,
 }

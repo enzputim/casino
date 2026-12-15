@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Player Value - PyStake BI{% endblock %}
+{% block page_kicker %}Who creates the volume{% endblock %}
+{% block page_title %}Player Value{% endblock %}
+{% block page_subtitle %}Value tiers and concentration measured from what players actually staked. No behavioural predictions — just wager volume, its distribution, and the margin that volume implies at the configured RTP.{% endblock %}
+
+{% block content %}
+<!-- Intro -->
+<section class="card p-6 mb-6">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <div class="xl:col-span-2">
+            <span class="section-kicker">Ranked by dollars staked</span>
+            <h2 class="text-xl font-bold text-white mt-1.5">Wager volume is the stable measure of a player's size</h2>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                Players are ranked by <strong class="text-slate-200">lifetime wager volume</strong> and cut at the p95, p80 and p20 quantiles:
+                top 5% = Whale, next 15% = High Value, middle 60% = Regular, bottom 20% = Minnow. Ranking on wager volume rather than profit avoids
+                labeling a low-volume player a Minnow just because the house happened to lose money to them in a short sample.
+            </p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Expected margin</p>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Expected house margin = lifetime wager × {{ target_margin_pct }}% target margin. It is an expectation implied by the configured RTP,
+                not cash already collected. Observed margin is shown alongside so the gap is visible.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- KPI Row -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Top 5% Share of Wager Volume</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">{{ kpis.top_5_wager_share }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Whale-tier share of every dollar staked in the dataset.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Top 20% Share of Wager Volume</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ kpis.top_20_wager_share }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Whale plus High Value share of total wager volume.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Players for 50% of Volume</p>
+        <p class="text-3xl font-extrabold text-emerald-400 mt-2">{{ kpis.players_for_half_pct }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of players, largest first, needed to reach half of all wagers.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Median Lifetime Wager</p>
+        <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ kpis.median_lifetime_wager | formatCurrency(2) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">The middle player's total stakes across {{ kpis.total_players }} players.</p>
+    </div>
+</section>
+
+<!-- Charts -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Tier contribution: players vs wager volume</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Grey bars are each tier's share of players, blue bars its share of wager volume. Because expected margin is a flat
+            {{ target_margin_pct }}% of volume for every tier, its tier shares are identical to the volume shares, so only volume is charted.
+        </p>
+        <div class="chart-container tall">
+            <canvas id="tierChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Wager concentration curve</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Players are sorted from largest to smallest wager. The blue curve is cumulative wager volume; the dashed grey line is what perfect
+            equality would look like. The further the curve bows, the more volume depends on a small group.
+        </p>
+        <div class="chart-container tall">
+            <canvas id="lorenzChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<!-- Tier table -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">Value tier detail</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Wager totals are observed. Expected margin applies the {{ target_margin_pct }}% target to each tier's volume. Observed margin is the realized
+        wagers-minus-payouts result and can be negative for a tier when its players won more than expected in this sample.
+    </p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tier</th>
+                    <th class="num">Players</th>
+                    <th class="num">Player %</th>
+                    <th class="num">Wager Volume</th>
+                    <th class="num">Volume %</th>
+                    <th class="num">Avg Wager / Player</th>
+                    <th class="num">Expected Margin</th>
+                    <th class="num">Observed Margin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in tiers %}
+                <tr>
+                    <td class="font-semibold {% if row.tier == 'Whale' %}text-amber-300{% elif row.tier == 'High Value' %}text-emerald-300{% else %}text-white{% endif %}">{{ row.tier }}</td>
+                    <td class="num">{{ row.player_count | formatNumber }}</td>
+                    <td class="num">{{ row.player_pct }}%</td>
+                    <td class="num">{{ row.total_wager | formatCurrency(0) }}</td>
+                    <td class="num font-bold text-blue-300">{{ row.wager_share_pct }}%</td>
+                    <td class="num">{{ row.avg_wager | formatCurrency(2) }}</td>
+                    <td class="num text-emerald-300">{{ row.expected_margin | formatCurrency(2) }}</td>
+                    <td class="num {% if row.observed_margin < 0 %}text-amber-300{% else %}text-slate-300{% endif %}">{{ row.observed_margin | formatCurrency(2) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Top players -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">Largest players by lifetime wager</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        The ten largest accounts in the simulated population. Player IDs are synthetic. "Avg Wager / Session" is lifetime wager divided by that
+        player's session count.
+    </p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th class="num">Sessions</th>
+                    <th class="num">Lifetime Wager</th>
+                    <th class="num">Avg Wager / Session</th>
+                    <th class="num">Expected Margin</th>
+                    <th class="num">Observed Margin</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in top_players %}
+                <tr>
+                    <td class="font-semibold text-white">{{ row.player_id }}</td>
+                    <td class="num">{{ row.sessions | formatNumber }}</td>
+                    <td class="num">{{ row.total_wager | formatCurrency(0) }}</td>
+                    <td class="num">{{ row.avg_wager_per_session | formatCurrency(2) }}</td>
+                    <td class="num text-emerald-300">{{ row.expected_margin | formatCurrency(2) }}</td>
+                    <td class="num {% if row.observed_margin < 0 %}text-amber-300{% else %}text-slate-300{% endif %}">{{ row.observed_margin | formatCurrency(2) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="callout mt-5">
+        <strong class="text-slate-100">Why this matters:</strong> a small group supplies a large share of wager volume, so a change in their staking
+        moves total volume — and therefore expected margin — far more than a change among the long tail. Observed margin will still differ from
+        expected margin in any finite sample because individual results are random.
+    </div>
+</section>
+{% endblock %}
+
+{% block chart_init %}
+    makeChart('tierChart', {
+        type: 'bar',
+        data: {{ tier_chart | tojson }},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)}`
+                })
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Share (%)', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+
+    makeChart('lorenzChart', {
+        type: 'line',
+        data: {{ lorenz_chart | tojson }},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                tooltip: chartTooltip({
+                    title: (items) => `${items[0]?.parsed.x?.toFixed(1) || 0}% of players (largest first)`,
+                    label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)} of wager volume`
+                })
+            },
+            scales: {
+                x: {
+                    type: 'linear',
+                    min: 0,
+                    max: 100,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Cumulative % of players', color: '#94a3b8' }
+                },
+                y: {
+                    min: 0,
+                    max: 100,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Cumulative % of wager volume', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+{% endblock %}

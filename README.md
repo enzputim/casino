@@ -59,12 +59,12 @@ The playable games double as a data source. Game methods decorated with `@track_
 
 Every page is designed to be readable on its own:
 
-- **Executive Dashboard** — gross gaming revenue (GGR), ARPU, session revenue, weekly wager/revenue momentum and a guided tour.
+- **Executive Dashboard** — gross gaming revenue (GGR), ARPU, session economics, weekly wager/revenue momentum and a guided tour.
 - **Unit Economics** — how wager volume becomes revenue at a 96% return-to-player (4% house edge), realized edge by game with 95% confidence intervals, revenue mix and bet-size concentration.
-- **Player Segments** — Whale / High Value / Regular / Minnow value tiers by lifetime wager volume, RFM scoring, Pareto concentration, churn-risk scores and expected LTV by segment.
-- **Retention & Cohorts** — signup-week cohorts, Day 1/7/30 return rates, the weekly retention heatmap, lifetime session frequency and `Week N_cum` cumulative LTV buildup.
+- **Player Value** — Whale / High Value / Regular / Minnow tiers by lifetime wager volume, the wager-concentration curve and each tier's share of volume and expected house margin.
+- **Risk & Volatility** — the observed distribution of daily house P&L, 5th-percentile VaR, losing-day and losing-session rates, and the largest single payouts.
 - **Monte Carlo Validation** — an independent NumPy check of 100,000 even-money bets per game against the configured 4% target.
-- **Methodology & Simulation** — the simulation engine, player archetypes, data pipeline, every formula with worked examples, cohort/LTV definitions and honest limitations.
+- **Methodology & Simulation** — the simulation engine, player archetypes, data pipeline, every formula with worked examples, value/risk definitions and honest limitations.
 
 All numbers come from simulated balances and a documented deterministic seed (`scripts/seed_data.py`, 600 players, 12 sessions per player, 60 bets per session, seed 42). There is no real money, account system, personal data or external data API.
 

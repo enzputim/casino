@@ -92,6 +92,8 @@
             border-bottom: 1px solid rgba(30, 41, 59, 0.9);
             white-space: nowrap;
         }
+        .data-table th.num { text-align: right; }
+        .data-table th.text-center { text-align: center; }
         .data-table td {
             padding: 0.65rem 0.75rem;
             border-bottom: 1px solid rgba(30, 41, 59, 0.65);
@@ -162,13 +164,13 @@
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <span class="font-medium">Unit Economics</span>
                 </a>
-                <a href="player-segments.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                <a href="player-value.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                    <span class="font-medium">Player Segments</span>
+                    <span class="font-medium">Player Value</span>
                 </a>
-                <a href="retention.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
-                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    <span class="font-medium">Retention &amp; Cohorts</span>
+                <a href="risk.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z"></path></svg>
+                    <span class="font-medium">Risk &amp; Volatility</span>
                 </a>
                 <a href="monte-carlo.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
@@ -200,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 12:14 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 16:54 UTC</span>
                     </div>
                 </div>
             </header>
@@ -217,9 +219,9 @@
                 A playable casino simulator, instrumented like a real iGaming business.
             </h2>
             <p class="text-slate-400 text-sm md:text-base mt-3 leading-relaxed">
-                Players place simulated wagers across 11 games. Every session start, bet, win, loss and session end is written to SQLite as a behavioral event.
-                The metrics on this site turn that raw event log into unit economics, player segments, cohort retention and an expected-value check of the
-                house edge — all rendered as a static site with no backend.
+                Players place simulated wagers across 11 games. Every session start, bet, win, loss and session end is written to SQLite as an event.
+                The metrics on this site turn that raw event log into unit economics, player-value concentration, observed P&amp;L risk and an
+                expected-value check of the house edge — all rendered as a static site with no backend.
             </p>
             <div class="flex flex-wrap gap-2 mt-4">
                 <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">11 pygame games</span>
@@ -247,7 +249,7 @@
                         <span class="text-blue-200 font-semibold">ARPU — average revenue per user</span>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">The rest of this dashboard explains each step, checks the edge with an independent simulation, and segments the players behind the volume. Simulated balances only.</p>
+                <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">The rest of this dashboard explains each step, checks the edge with an independent simulation, and ranks the players behind the volume. Simulated balances only.</p>
             </div>
         </div>
     </div>
@@ -271,9 +273,9 @@
         <p class="text-xs text-slate-500 mt-2 leading-relaxed">Mean house revenue per player session, before any acquisition or operating cost.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Avg Bets per Session</p>
-        <p class="text-3xl font-extrabold text-purple-400 mt-2">59.3</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Mean number of bets placed in a session (count of wagers, not dollars).</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Avg Wager per Session</p>
+        <p class="text-3xl font-extrabold text-purple-400 mt-2">$2.78K</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Mean dollars staked in a session, before any payouts are returned.</p>
     </div>
 </section>
 
@@ -284,7 +286,8 @@
             <h3 class="text-lg font-bold text-white">Weekly wager volume &amp; house revenue</h3>
             <p class="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
                 Green bars are net house revenue (GGR) each week; the blue line is total dollars wagered on the right axis.
-                The demo window runs for 84 days so new weekly cohorts ramp up, mature and keep returning.
+                The demo window runs for 84 days so the weekly series shows both the build-up of wager volume and the
+                week-to-week dispersion that a thin margin produces.
             </p>
         </div>
         <div class="grid grid-cols-3 gap-2 shrink-0">
@@ -334,21 +337,21 @@
                 </div>
             </div>
         </a>
-        <a href="player-segments.html" class="card p-5 hover:border-amber-500/40 transition group">
+        <a href="player-value.html" class="card p-5 hover:border-amber-500/40 transition group">
             <div class="flex items-start gap-4">
                 <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 font-bold">02</div>
                 <div>
-                    <h4 class="font-bold text-white group-hover:text-amber-300 transition">Player Segments — Who funds the house?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Value tiers from Whales to Minnows, RFM behavioral labels, Pareto concentration, churn-risk scoring and the expected lifetime value formula behind each player.</p>
+                    <h4 class="font-bold text-white group-hover:text-amber-300 transition">Player Value — Who supplies the wager volume?</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Value tiers by lifetime wager volume, the concentration curve, each tier's share of volume and expected margin, and the ten largest accounts.</p>
                 </div>
             </div>
         </a>
-        <a href="retention.html" class="card p-5 hover:border-blue-500/40 transition group">
+        <a href="risk.html" class="card p-5 hover:border-blue-500/40 transition group">
             <div class="flex items-start gap-4">
                 <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">03</div>
                 <div>
-                    <h4 class="font-bold text-white group-hover:text-blue-300 transition">Retention &amp; Cohorts — Do players come back?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Weekly cohort heatmaps, Day 1/7/30 return rates, lifetime session-frequency buckets, and cumulative LTV buildup with a plain-English explanation of Week N_cum.</p>
+                    <h4 class="font-bold text-white group-hover:text-blue-300 transition">Risk &amp; Volatility — How bad can a day get?</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The observed distribution of daily house P&amp;L, 5th-percentile VaR, losing-day frequency, session loss statistics and the largest single payouts.</p>
                 </div>
             </div>
         </a>
@@ -366,7 +369,7 @@
                 <div class="w-10 h-10 rounded-xl bg-slate-500/10 border border-slate-600/40 flex items-center justify-center text-slate-300 font-bold">05</div>
                 <div>
                     <h4 class="font-bold text-white group-hover:text-slate-200 transition">Methodology &amp; Simulation — How every number was produced</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The full narrative: simulation engine parameters and archetypes, event pipeline from pygame to SQLite to GitHub Pages, every metric formula with a worked example, segmentation rules, LTV assumptions and honest limitations. Read this page and you can explain the entire dashboard without asking a follow-up question.</p>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The full narrative: simulation engine parameters and archetypes, event pipeline from pygame to SQLite to GitHub Pages, every metric formula with a worked example, the value-tier and risk definitions, and honest limitations. Read this page and you can explain the entire dashboard without asking a follow-up question.</p>
                 </div>
             </div>
         </a>
@@ -375,7 +378,7 @@
 
 
                 <footer class="mt-12 pt-6 border-t border-slate-800/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11px] text-slate-600">
-                    <span>Generated Dec 15, 2026 · 12:14 UTC · PyStake BI — simulated casino analytics showcase. Every figure comes from the seeded SQLite event log unless explicitly marked as a worked example.</span>
+                    <span>PyStake BI — simulated casino analytics showcase. Every figure comes from the seeded SQLite event log unless explicitly marked as a worked example.</span>
                     <a href="methodology.html" class="text-emerald-400/80 hover:text-emerald-300">How this was built →</a>
                 </footer>
             </div>

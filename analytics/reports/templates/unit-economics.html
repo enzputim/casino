@@ -53,31 +53,6 @@
     </div>
 </section>
 
-<!-- Unit economics in one sentence -->
-<section class="card p-6 mb-6">
-    <div class="flex flex-col lg:flex-row items-stretch gap-3">
-        <div class="flex-1 rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[10px] uppercase tracking-wider text-slate-500">Players wager</p>
-            <p class="text-xl font-bold text-slate-100 mt-1">{{ hold.total_bets | formatCurrency(2) }}</p>
-        </div>
-        <div class="flex items-center justify-center text-slate-600 text-xl">−</div>
-        <div class="flex-1 rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[10px] uppercase tracking-wider text-slate-500">Payouts returned</p>
-            <p class="text-xl font-bold text-blue-300 mt-1">{{ hold.total_wins | formatCurrency(2) }}</p>
-        </div>
-        <div class="flex items-center justify-center text-slate-600 text-xl">=</div>
-        <div class="flex-1 rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-4">
-            <p class="text-[10px] uppercase tracking-wider text-emerald-500">House revenue (GGR)</p>
-            <p class="text-xl font-bold text-emerald-300 mt-1">{{ hold.total_losses | formatCurrency(2) }}</p>
-            <p class="text-[11px] text-emerald-200/70 mt-1">{{ hold.hold_pct }}% hold on volume</p>
-        </div>
-    </div>
-    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        Read it left to right: wagers minus what is paid back to winners leaves Gross Gaming Revenue. Divide GGR by wager volume and you get
-        the realized hold percentage — this dashboard's measure of house edge.
-    </p>
-</section>
-
 <!-- Charts Row 1 -->
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     <div class="card p-6">

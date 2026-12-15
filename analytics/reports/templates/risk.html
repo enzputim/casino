@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}Risk & Volatility - PyStake BI{% endblock %}
+{% block page_kicker %}The other side of the edge{% endblock %}
+{% block page_title %}Risk &amp; Volatility{% endblock %}
+{% block page_subtitle %}A positive expected edge does not make every day profitable. This page measures the observed downside in the same event log: daily P&amp;L swings, losing-day frequency, session losses and the largest single payouts.{% endblock %}
+
+{% block content %}
+<!-- Intro -->
+<section class="card p-6 mb-6">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <div class="xl:col-span-2">
+            <span class="section-kicker">Averages hide short-run losses</span>
+            <h2 class="text-xl font-bold text-white mt-1.5">The house edge is an expectation, not a daily guarantee</h2>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                Every bet has a positive expected margin for the house, but individual outcomes are random. On any given day, payouts can exceed wagers.
+                This page does not predict the future; it summarises the P&amp;L distribution actually produced by the simulated bets and sessions, so the
+                size of the swings is visible next to the long-run edge.
+            </p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">Reading the downside</p>
+            <div class="formula mt-3 text-[11px]">
+                daily_GGR = daily wagers − daily payouts<br>
+                VaR 95 = 5th percentile of daily GGR<br>
+                losing day = daily GGR &lt; $0
+            </div>
+            <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                VaR 95 here means: on the worst 5% of observed days, daily GGR was at or below this value. It is a descriptive percentile, not a forecast.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- KPI Row -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Daily GGR Volatility</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">{{ summary.std_daily_ggr | formatCurrency(0) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Standard deviation of daily house P&amp;L across {{ summary.days }} observed days.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">5th-Percentile Day (VaR 95)</p>
+        <p class="text-3xl font-extrabold {% if summary.var_95 < 0 %}text-red-400{% else %}text-emerald-400{% endif %} mt-2">{{ summary.var_95 | formatCurrency(0) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">On the worst 5% of days, daily GGR was at or below this amount.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Losing-Day Rate</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ summary.losing_day_pct }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">{{ summary.losing_days }} of {{ summary.days }} days had payouts above wagers.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Worst Session P&amp;L</p>
+        <p class="text-3xl font-extrabold text-red-400 mt-2">{{ session_risk.worst_session_pnl | formatCurrency(0) }}</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Largest house loss in a single session across {{ session_risk.total_sessions | formatNumber }} sessions.</p>
+    </div>
+</section>
+
+<!-- Histogram + distribution table -->
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
+    <div class="card p-6 xl:col-span-2">
+        <h3 class="text-lg font-bold text-white">Distribution of daily house P&amp;L</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Each bar counts days that landed in that P&amp;L range. Red bins are entirely below zero, amber bins straddle zero, and green bins are
+            entirely profitable. A cluster near the middle with both red and green bars is normal for a thin-margin business.
+        </p>
+        <div class="chart-container tall">
+            <canvas id="riskHistogram"></canvas>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Daily distribution summary</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">All figures are per day, in dollars of house P&amp;L.</p>
+        <div class="table-wrap">
+            <table class="data-table">
+                <tbody>
+                    <tr><td class="text-slate-400">Mean</td><td class="num font-semibold text-white">{{ summary.mean_daily_ggr | formatCurrency(2) }}</td></tr>
+                    <tr><td class="text-slate-400">Median</td><td class="num font-semibold text-white">{{ summary.median_daily_ggr | formatCurrency(2) }}</td></tr>
+                    <tr><td class="text-slate-400">95th percentile</td><td class="num font-semibold text-emerald-300">{{ summary.p95_daily_ggr | formatCurrency(2) }}</td></tr>
+                    <tr><td class="text-slate-400">Worst day</td><td class="num font-semibold text-red-400">{{ summary.worst_day | formatCurrency(2) }}</td></tr>
+                    <tr><td class="text-slate-400">Best day</td><td class="num font-semibold text-emerald-300">{{ summary.best_day | formatCurrency(2) }}</td></tr>
+                    <tr><td class="text-slate-400">Lowest daily hold</td><td class="num font-semibold text-slate-300">{{ summary.worst_hold_pct }}%</td></tr>
+                    <tr><td class="text-slate-400">Highest daily hold</td><td class="num font-semibold text-slate-300">{{ summary.best_hold_pct }}%</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+            Worst day: {{ summary.worst_day_label }}. Best day: {{ summary.best_day_label }}.
+        </p>
+    </div>
+</section>
+
+<!-- Session risk -->
+<section class="card p-6 mb-6">
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 mb-4">
+        <div>
+            <h3 class="text-lg font-bold text-white">Session-level risk</h3>
+            <p class="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
+                A session is one contiguous run of play. These statistics describe the distribution of session P&amp;L, which is the relevant unit for
+                cash-flow and staffing decisions rather than the long-run edge.
+            </p>
+        </div>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20 whitespace-nowrap">Observed session outcomes</span>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Losing sessions</p>
+            <p class="text-xl font-bold text-amber-300 mt-1">{{ session_risk.losing_session_pct }}%</p>
+            <p class="text-[10px] text-slate-500 mt-1">{{ session_risk.losing_sessions | formatNumber }} of {{ session_risk.total_sessions | formatNumber }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">5th-percentile session</p>
+            <p class="text-xl font-bold {% if session_risk.p5_session_pnl < 0 %}text-red-400{% else %}text-emerald-300{% endif %} mt-1">{{ session_risk.p5_session_pnl | formatCurrency(2) }}</p>
+            <p class="text-[10px] text-slate-500 mt-1">Worst 5% at or below</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Std deviation</p>
+            <p class="text-xl font-bold text-slate-200 mt-1">{{ session_risk.std_session_pnl | formatCurrency(2) }}</p>
+            <p class="text-[10px] text-slate-500 mt-1">Spread of session P&amp;L</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">Sessions observed</p>
+            <p class="text-xl font-bold text-blue-300 mt-1">{{ session_risk.total_sessions | formatNumber }}</p>
+            <p class="text-[10px] text-slate-500 mt-1">Contiguous play runs</p>
+        </div>
+    </div>
+</section>
+
+<!-- Largest payouts -->
+<section class="card p-6">
+    <h3 class="text-lg font-bold text-white">Largest winning bet per player</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        The five largest winning bets, limited to one per player so a single high-roller cannot fill the table. Under the even-money model a winning
+        $1 bet returns $2, so the house loss on the bet equals the stake. This is the tail that drives large negative days.
+    </p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Player</th>
+                    <th>Game</th>
+                    <th class="num">Stake</th>
+                    <th class="num">Payout</th>
+                    <th class="num">House Loss</th>
+                    <th class="num">Multiplier</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in top_payouts %}
+                <tr>
+                    <td class="text-slate-400">{{ row.date }}</td>
+                    <td class="font-semibold text-white">{{ row.player_id }}</td>
+                    <td class="text-slate-300">{{ row.game_name }}</td>
+                    <td class="num">{{ row.bet_amount | formatCurrency(2) }}</td>
+                    <td class="num font-bold text-amber-300">{{ row.win_amount | formatCurrency(2) }}</td>
+                    <td class="num text-red-400">−{{ row.house_loss | formatCurrency(2) }}</td>
+                    <td class="num">{{ "%.2f"|format(row.multiplier) }}×</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="callout amber mt-5">
+        <strong class="text-slate-100">Model boundary:</strong> the demo assigns every game the same even-money outcome and equal traffic, so this
+        risk profile is driven by stake sizes and bet counts rather than by differences in game rules. A production risk system would also model
+        game-specific payout distributions, jackpots and correlated exposure. What this page does show is the real dispersion produced by the simulated
+        wagers, and why a daily or session loss is compatible with a positive long-run edge.
+    </div>
+</section>
+{% endblock %}
+
+{% block chart_init %}
+    makeChart('riskHistogram', {
+        type: 'bar',
+        data: {{ histogram | tojson }},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    title: (items) => items[0]?.label || '',
+                    label: (ctx) => `${formatNumber(ctx.parsed.y)} day(s)`
+                })
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0, font: { size: 9 } },
+                    title: { display: true, text: 'Daily house P&L range', color: '#94a3b8' }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', precision: 0 },
+                    title: { display: true, text: 'Number of days', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+{% endblock %}

@@ -74,6 +74,9 @@ def run_validation(num_bets_per_game: int = 100_000, seed: int = 12345) -> dict:
             "target_edge_pct": round(target_edge_pct, 2),
             "target_rtp_pct": round(rtp * 100.0, 2),
             "mean_simulated_edge_pct": mean_simulated,
+            "mean_ci_half_width_pct": round(
+                float(np.mean([r["ci_half_width_pct"] for r in rows])), 2
+            ) if rows else 0.0,
             "seed": seed,
         },
         "target_edge_pct": round(target_edge_pct, 2),

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import itertools
+
 import numpy as np
 import pandas as pd
 
@@ -380,51 +382,357 @@ def calculate_weekly_revenue() -> pd.DataFrame:
 
 
 # ============================================================================
+# PLAYER VALUE CONCENTRATION
+# ============================================================================
+
+def calculate_player_value_tiers() -> dict:
+    """Value tiers and wager-volume concentration.
+
+    Players are ranked by lifetime wager volume, the most stable observed
+    measure of the size of the relationship. Expected house margin is wager
+    volume multiplied by the configured target margin, so it is an
+    expectation, not observed cash.
+    """
+    from CONSTANTS import get_return_ratio
+
+    players = _get_players_df()
+    empty = {
+        'tiers': [],
+        'tier_chart': {'labels': [], 'datasets': []},
+        'lorenz_chart': {'labels': [], 'datasets': []},
+        'top_players': [],
+        'kpis': {
+            'top_5_wager_share': 0.0,
+            'top_20_wager_share': 0.0,
+            'players_for_half_pct': 0.0,
+            'median_lifetime_wager': 0.0,
+            'total_players': 0,
+        },
+        'target_margin_pct': round((1.0 - get_return_ratio()) * 100, 2),
+    }
+    if players.empty:
+        return empty
+
+    players = players.copy()
+    players['lifetime_wager'] = players['total_bets'].fillna(0).astype(float)
+    players['observed_margin'] = players['net_revenue'].fillna(0).astype(float)
+    margin_rate = 1.0 - get_return_ratio()
+    players['expected_margin'] = players['lifetime_wager'] * margin_rate
+
+    p95 = players['lifetime_wager'].quantile(0.95)
+    p80 = players['lifetime_wager'].quantile(0.80)
+    p20 = players['lifetime_wager'].quantile(0.20)
+
+    def tier(wager: float) -> str:
+        if wager >= p95:
+            return 'Whale'
+        if wager >= p80:
+            return 'High Value'
+        if wager >= p20:
+            return 'Regular'
+        return 'Minnow'
+
+    players['tier'] = players['lifetime_wager'].apply(tier)
+
+    summary = players.groupby('tier', observed=False).agg(
+        player_count=('player_id', 'count'),
+        total_wager=('lifetime_wager', 'sum'),
+        avg_wager=('lifetime_wager', 'mean'),
+        median_wager=('lifetime_wager', 'median'),
+        expected_margin=('expected_margin', 'sum'),
+        observed_margin=('observed_margin', 'sum'),
+        avg_sessions=('total_sessions', 'mean'),
+    ).reset_index()
+
+    order = ['Whale', 'High Value', 'Regular', 'Minnow']
+    summary['tier'] = pd.Categorical(summary['tier'], categories=order, ordered=True)
+    summary = summary.sort_values('tier').reset_index(drop=True)
+
+    total_wager = float(summary['total_wager'].sum())
+    total_expected = float(summary['expected_margin'].sum())
+    summary['player_pct'] = (summary['player_count'] / max(summary['player_count'].sum(), 1) * 100).round(1)
+    summary['wager_share_pct'] = (summary['total_wager'] / total_wager * 100).round(1) if total_wager else 0.0
+    summary['margin_share_pct'] = (
+        summary['expected_margin'] / total_expected * 100
+    ).round(1) if total_expected else 0.0
+    summary['avg_wager'] = summary['avg_wager'].round(2)
+    summary['median_wager'] = summary['median_wager'].round(2)
+    summary['total_wager'] = summary['total_wager'].round(2)
+    summary['expected_margin'] = summary['expected_margin'].round(2)
+    summary['observed_margin'] = summary['observed_margin'].round(2)
+    summary['avg_sessions'] = summary['avg_sessions'].round(1)
+
+    tiers = summary.to_dict('records')
+    tier_chart = {
+        'labels': [str(r['tier']) for r in tiers],
+        'datasets': [
+            {
+                'label': '% of Players',
+                'data': [r['player_pct'] for r in tiers],
+                'backgroundColor': 'rgba(100, 116, 139, 0.75)',
+                'borderRadius': 5,
+            },
+            {
+                'label': '% of Wager Volume',
+                'data': [r['wager_share_pct'] for r in tiers],
+                'backgroundColor': 'rgba(59, 130, 246, 0.85)',
+                'borderRadius': 5,
+            },
+        ],
+    }
+
+    # Lorenz curve: cumulative share of wager volume, largest players first.
+    ranked = players['lifetime_wager'].sort_values(ascending=False).reset_index(drop=True)
+    n = len(ranked)
+    if n and total_wager > 0:
+        cumulative = (ranked.cumsum() / total_wager * 100).round(2)
+        player_pct = [round((i + 1) / n * 100, 1) for i in range(n)]
+        top_5_count = max(1, int(np.ceil(n * 0.05)))
+        top_20_count = max(1, int(np.ceil(n * 0.20)))
+        top_5_share = round(float(ranked.head(top_5_count).sum()) / total_wager * 100, 1)
+        top_20_share = round(float(ranked.head(top_20_count).sum()) / total_wager * 100, 1)
+        reached = cumulative[cumulative >= 50.0]
+        players_for_half = int(reached.index[0]) + 1 if not reached.empty else n
+        players_for_half_pct = round(players_for_half / n * 100, 1)
+        lorenz_chart = {
+            'labels': player_pct,
+            'datasets': [
+                {
+                    'label': 'Actual concentration',
+                    'data': cumulative.tolist(),
+                    'borderColor': 'rgba(59, 130, 246, 0.95)',
+                    'backgroundColor': 'rgba(59, 130, 246, 0.12)',
+                    'borderWidth': 2,
+                    'pointRadius': 0,
+                    'fill': True,
+                    'tension': 0.15,
+                },
+                {
+                    'label': 'Perfect equality',
+                    'data': player_pct,
+                    'borderColor': 'rgba(148, 163, 184, 0.55)',
+                    'borderDash': [5, 5],
+                    'borderWidth': 1.5,
+                    'pointRadius': 0,
+                    'fill': False,
+                    'tension': 0,
+                },
+            ],
+        }
+    else:
+        top_5_share = 0.0
+        top_20_share = 0.0
+        players_for_half_pct = 0.0
+        lorenz_chart = {'labels': [], 'datasets': []}
+
+    top = players.nlargest(10, 'lifetime_wager')
+    top_players = [
+        {
+            'player_id': str(row['player_id']),
+            'sessions': int(row['total_sessions'] or 0),
+            'total_wager': round(float(row['lifetime_wager']), 2),
+            'avg_wager_per_session': round(
+                float(row['lifetime_wager']) / max(int(row['total_sessions'] or 0), 1), 2
+            ),
+            'expected_margin': round(float(row['expected_margin']), 2),
+            'observed_margin': round(float(row['observed_margin']), 2),
+        }
+        for _, row in top.iterrows()
+    ]
+
+    return {
+        'tiers': tiers,
+        'tier_chart': tier_chart,
+        'lorenz_chart': lorenz_chart,
+        'top_players': top_players,
+        'kpis': {
+            'top_5_wager_share': top_5_share,
+            'top_20_wager_share': top_20_share,
+            'players_for_half_pct': players_for_half_pct,
+            'median_lifetime_wager': round(float(players['lifetime_wager'].median()), 2),
+            'total_players': n,
+        },
+        'target_margin_pct': round(margin_rate * 100, 2),
+    }
+
+
+# ============================================================================
 # RISK & VOLATILITY
 # ============================================================================
 
-def calculate_volatility_by_game() -> pd.DataFrame:
-    """Session P&L volatility by game (coefficient of variation)."""
+def calculate_daily_ggr() -> pd.DataFrame:
+    """Daily wagers, payouts and house P&L from the event log."""
+    events = _get_events_df()
+    columns = ['day', 'wagers', 'payouts', 'ggr', 'hold_pct']
+    if events.empty:
+        return pd.DataFrame(columns=columns)
+
+    bets = events[events['event_type'] == 'bet'].copy()
+    if bets.empty:
+        return pd.DataFrame(columns=columns)
+
+    bets['day'] = pd.to_datetime(bets['timestamp'], errors='coerce').dt.date
+    bets = bets.dropna(subset=['day'])
+    if bets.empty:
+        return pd.DataFrame(columns=columns)
+
+    daily = bets.groupby('day').agg(
+        wagers=('bet_amount', 'sum'),
+        bets=('bet_amount', 'count'),
+    ).reset_index()
+
+    wins = events[events['event_type'] == 'win'].copy()
+    if not wins.empty:
+        wins['day'] = pd.to_datetime(wins['timestamp'], errors='coerce').dt.date
+        wins = wins.dropna(subset=['day'])
+        win_daily = wins.groupby('day').agg(
+            payouts=('win_amount', 'sum'),
+            wins=('win_amount', 'count'),
+        ).reset_index()
+        daily = daily.merge(win_daily, on='day', how='left')
+    else:
+        daily['payouts'] = 0.0
+        daily['wins'] = 0
+
+    daily[['payouts', 'wins']] = daily[['payouts', 'wins']].fillna(0.0)
+    daily['ggr'] = (daily['wagers'] - daily['payouts']).round(2)
+    daily['hold_pct'] = (
+        daily['ggr'] / daily['wagers'].replace(0, np.nan) * 100
+    ).round(2)
+    daily['day'] = daily['day'].astype(str)
+    return daily.sort_values('day').reset_index(drop=True)
+
+
+def calculate_risk_profile() -> dict:
+    """Observed daily and session-level P&L risk from simulated outcomes."""
+    daily = calculate_daily_ggr()
     events = _get_events_df()
     sessions = _get_sessions_df()
-    if events.empty or sessions.empty:
-        return pd.DataFrame(columns=['game_name', 'session_pnl_std', 'session_pnl_mean', 'volatility_cv'])
 
-    # Get game played per session (simplified: assume one game per session for now)
-    bet_events = events[events['event_type'] == 'bet']
-    if bet_events.empty:
-        return pd.DataFrame()
+    empty = {
+        'summary': {
+            'days': 0,
+            'mean_daily_ggr': 0.0,
+            'median_daily_ggr': 0.0,
+            'std_daily_ggr': 0.0,
+            'var_95': 0.0,
+            'p95_daily_ggr': 0.0,
+            'worst_day': 0.0,
+            'worst_day_label': '—',
+            'best_day': 0.0,
+            'best_day_label': '—',
+            'losing_days': 0,
+            'losing_day_pct': 0.0,
+            'worst_hold_pct': 0.0,
+            'best_hold_pct': 0.0,
+        },
+        'histogram': {'labels': [], 'datasets': []},
+        'session_risk': {
+            'total_sessions': 0,
+            'losing_sessions': 0,
+            'losing_session_pct': 0.0,
+            'p5_session_pnl': 0.0,
+            'worst_session_pnl': 0.0,
+            'std_session_pnl': 0.0,
+        },
+        'top_payouts': [],
+    }
+    if daily.empty:
+        return empty
 
-    # For each session, calculate P&L per game
-    session_game_pnl = bet_events.merge(
-        sessions[['session_id', 'total_bets', 'total_wins']],
-        on='session_id', how='inner',
-        suffixes=('', '_session')
-    )
-    # Use session-level totals (with _session suffix)
-    win_col = 'total_wins_session' if 'total_wins_session' in session_game_pnl.columns else 'total_wins'
-    bet_col = 'total_bets_session' if 'total_bets_session' in session_game_pnl.columns else 'total_bets'
-    session_game_pnl['pnl'] = session_game_pnl[win_col] - session_game_pnl[bet_col] - session_game_pnl['total_bets']
+    ggr = daily['ggr'].astype(float)
+    worst_idx = ggr.idxmin()
+    best_idx = ggr.idxmax()
+    losing_days = int((ggr < 0).sum())
+    hold = daily['hold_pct'].dropna()
 
-    vol = session_game_pnl.groupby('game_name')['pnl'].agg(['mean', 'std', 'count']).reset_index()
-    vol['volatility_cv'] = (vol['std'] / vol['mean'].abs()).replace([np.inf, -np.inf], np.nan).fillna(0)
-    vol = vol.round(2)
-    return vol
+    summary = {
+        'days': len(daily),
+        'mean_daily_ggr': round(float(ggr.mean()), 2),
+        'median_daily_ggr': round(float(ggr.median()), 2),
+        'std_daily_ggr': round(float(ggr.std(ddof=1)), 2) if len(ggr) > 1 else 0.0,
+        'var_95': round(float(ggr.quantile(0.05)), 2),
+        'p95_daily_ggr': round(float(ggr.quantile(0.95)), 2),
+        'worst_day': round(float(ggr.loc[worst_idx]), 2),
+        'worst_day_label': str(daily.loc[worst_idx, 'day']),
+        'best_day': round(float(ggr.loc[best_idx]), 2),
+        'best_day_label': str(daily.loc[best_idx, 'day']),
+        'losing_days': losing_days,
+        'losing_day_pct': round(losing_days / len(daily) * 100, 1),
+        'worst_hold_pct': round(float(hold.min()), 2) if not hold.empty else 0.0,
+        'best_hold_pct': round(float(hold.max()), 2) if not hold.empty else 0.0,
+    }
 
+    # Histogram of daily house P&L, using a symmetric bin range around zero.
+    values = ggr.to_numpy()
+    if len(values) > 1 and float(values.max()) > float(values.min()):
+        edges = np.histogram_bin_edges(values, bins=min(12, max(5, len(values) // 2)))
+        counts, edges = np.histogram(values, bins=edges)
+        labels = []
+        for left, right in itertools.pairwise(edges):
+            labels.append(f"${left / 1000:.1f}K to ${right / 1000:.1f}K")
+        colors = [
+            'rgba(239, 68, 68, 0.75)' if right <= 0
+            else 'rgba(245, 158, 11, 0.75)' if left < 0
+            else 'rgba(60, 180, 120, 0.8)'
+            for left, right in itertools.pairwise(edges)
+        ]
+        histogram = {
+            'labels': labels,
+            'datasets': [{
+                'label': 'Days',
+                'data': counts.tolist(),
+                'backgroundColor': colors,
+                'borderRadius': 4,
+            }],
+        }
+    else:
+        histogram = {'labels': [], 'datasets': []}
 
-def calculate_risk_return_scatter() -> pd.DataFrame:
-    """Risk-return data for scatter plot: volatility vs return by game."""
-    edge = calculate_house_edge_by_game()
-    vol = calculate_volatility_by_game()
+    session_risk: dict[str, float | int] = {
+        'total_sessions': 0,
+        'losing_sessions': 0,
+        'losing_session_pct': 0.0,
+        'p5_session_pnl': 0.0,
+        'worst_session_pnl': 0.0,
+        'std_session_pnl': 0.0,
+    }
+    if not sessions.empty:
+        pnl = (sessions['total_bets'].fillna(0) - sessions['total_wins'].fillna(0)).astype(float)
+        losing = int((pnl < 0).sum())
+        session_risk = {
+            'total_sessions': len(sessions),
+            'losing_sessions': losing,
+            'losing_session_pct': round(losing / len(sessions) * 100, 1),
+            'p5_session_pnl': round(float(pnl.quantile(0.05)), 2),
+            'worst_session_pnl': round(float(pnl.min()), 2),
+            'std_session_pnl': round(float(pnl.std(ddof=1)), 2) if len(pnl) > 1 else 0.0,
+        }
 
-    if edge.empty or vol.empty:
-        return pd.DataFrame()
+    top_payouts = []
+    wins = events[events['event_type'] == 'win'].copy()
+    if not wins.empty:
+        wins['bet_amount'] = wins['bet_amount'].fillna(0).astype(float)
+        wins['win_amount'] = wins['win_amount'].fillna(0).astype(float)
+        for _, row in wins.sort_values('win_amount', ascending=False).drop_duplicates('player_id').head(5).iterrows():
+            bet = float(row['bet_amount'])
+            payout = float(row['win_amount'])
+            top_payouts.append({
+                'player_id': str(row['player_id']),
+                'game_name': str(row['game_name'] or '—'),
+                'bet_amount': round(bet, 2),
+                'win_amount': round(payout, 2),
+                'house_loss': round(payout - bet, 2),
+                'multiplier': round(payout / bet, 2) if bet > 0 else 0.0,
+                'date': str(row['timestamp'])[:10],
+            })
 
-    merged = edge[['game_name', 'house_edge_pct', 'total_bets']].merge(
-        vol[['game_name', 'volatility_cv']], on='game_name', how='left'
-    )
-    merged['volatility_cv'] = merged['volatility_cv'].fillna(0)
-    return merged
+    return {
+        'summary': summary,
+        'histogram': histogram,
+        'session_risk': session_risk,
+        'top_payouts': top_payouts,
+    }
 
 
 # ============================================================================

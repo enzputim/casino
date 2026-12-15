@@ -48,9 +48,9 @@
         <p class="text-xs text-slate-500 mt-2 leading-relaxed">Games whose 95% confidence interval around the simulated edge contains the {{ target_edge_pct }}% target.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Target House Edge</p>
-        <p class="text-3xl font-extrabold text-amber-400 mt-2">{{ target_edge_pct }}%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">1 − {{ target_rtp_pct }}% target RTP = {{ target_edge_pct }}% theoretical edge.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Mean 95% CI Half-Width</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">±{{ validation_summary.mean_ci_half_width_pct }} pp</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Average confidence-interval width around each game's simulated edge.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Mean Simulated Edge</p>
