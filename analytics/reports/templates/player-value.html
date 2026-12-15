@@ -77,44 +77,25 @@
     </div>
 </section>
 
-<!-- Tier table -->
+<!-- Ahead-of-house by tier -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Value tiers: same margin rate, very different scale</h3>
+    <h3 class="text-lg font-bold text-white">Bigger players are almost never ahead of the house</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        The chart above shows each tier's share of players vs share of volume. This table adds what the chart cannot: how big each tier bets
-        compared with the average player, and the hold % each tier actually realized against the {{ target_margin_pct }}% expected.
+        Share of each tier's players who finished with winnings overall. Every bet expects the player to lose {{ target_margin_pct }}% of
+        their stake — with few bets, luck often overrides that; with thousands of bets, the edge asserts itself.
+        {% if tiers | length == 4 %}Only {{ (100 - tiers[0].players_ahead_pct) | round(0) | int }} of every 100 whales finished ahead, vs about 1 in 4 players in every other tier.{% endif %}
     </p>
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Tier</th>
-                    <th class="num">Players</th>
-                    <th class="num">Avg Wager vs Avg Player</th>
-                    <th class="num">Realized Hold %</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for row in tiers %}
-                <tr>
-                    <td class="font-semibold {% if row.tier == 'Whale' %}text-amber-300{% elif row.tier == 'High Value' %}text-emerald-300{% else %}text-white{% endif %}">{{ row.tier }}</td>
-                    <td class="num">{{ row.player_count | formatNumber }}</td>
-                    <td class="num">{{ row.avg_vs_average_player }}×</td>
-                    <td class="num font-bold {% if row.realized_hold_pct < 0 %}text-amber-300{% else %}text-emerald-300{% endif %}">{{ "%+.2f"|format(row.realized_hold_pct) }}%</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="chart-container tall">
+        <canvas id="aheadChart"></canvas>
     </div>
     {% if tiers | length == 4 %}
     <div class="callout mt-5">
-        <strong class="text-slate-100">Why realized hold barely moves across tiers:</strong>
+        <strong class="text-slate-100">Why whales dominate volume:</strong>
         <span class="text-slate-300">
-            Whales wager {{ tiers[0].avg_vs_average_player }}× the average player and supply {{ tiers[0].wager_share_pct }}% of volume from just
-            {{ tiers[0].player_pct }}% of players — yet their realized hold ({{ "%+.2f"|format(tiers[0].realized_hold_pct) }}%) is the lowest of any tier.
-            Minnows are the mirror image: smallest bets, highest realized hold ({{ "%+.2f"|format(tiers[3].realized_hold_pct) }}%) on only
-            {{ tiers[3].wager_share_pct }}% of volume, where sample deviations are largest. The edge is charged per dollar wagered, so a tier's
-            revenue share is essentially its volume share — tier changes the scale, not the margin rate.
+            They bet bigger and play more often — the average whale wagers {{ tiers[0].avg_vs_average_player }}× the average player over
+            {{ tiers[0].avg_sessions }} sessions, vs {{ tiers[3].avg_vs_average_player }}× over {{ tiers[3].avg_sessions }} sessions for a minnow.
+            One whale wagers about as much as {{ "%.0f"|format(tiers[0].avg_wager / tiers[3].avg_wager) }} minnows combined. And because the edge
+            is charged per dollar, realized hold ends up near {{ target_margin_pct }}% in every tier — tier changes the scale, not the margin rate.
         </span>
     </div>
     {% endif %}
@@ -123,6 +104,31 @@
 {% endblock %}
 
 {% block chart_init %}
+    makeChart('aheadChart', {
+        type: 'bar',
+        data: {{ ahead_chart | tojson }},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)}`
+                })
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                y: {
+                    beginAtZero: true,
+                    max: 30,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Players who finished ahead of the house (%)', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+
     makeChart('tierChart', {
         type: 'bar',
         data: {{ tier_chart | tojson }},

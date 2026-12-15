@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 21:39 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 21:55 UTC</span>
                     </div>
                 </div>
             </header>
@@ -280,65 +280,25 @@
     </div>
 </section>
 
-<!-- Tier table -->
+<!-- Ahead-of-house by tier -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Value tiers: same margin rate, very different scale</h3>
+    <h3 class="text-lg font-bold text-white">Bigger players are almost never ahead of the house</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        The chart above shows each tier's share of players vs share of volume. This table adds what the chart cannot: how big each tier bets
-        compared with the average player, and the hold % each tier actually realized against the 4.0% expected.
+        Share of each tier's players who finished with winnings overall. Every bet expects the player to lose 4.0% of
+        their stake — with few bets, luck often overrides that; with thousands of bets, the edge asserts itself.
+        Only 97 of every 100 whales finished ahead, vs about 1 in 4 players in every other tier.
     </p>
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Tier</th>
-                    <th class="num">Players</th>
-                    <th class="num">Avg Wager vs Avg Player</th>
-                    <th class="num">Realized Hold %</th>
-                </tr>
-            </thead>
-            <tbody>
-                
-                <tr>
-                    <td class="font-semibold text-amber-300">Whale</td>
-                    <td class="num">30</td>
-                    <td class="num">9.44×</td>
-                    <td class="num font-bold text-emerald-300">+3.61%</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-emerald-300">High Value</td>
-                    <td class="num">90</td>
-                    <td class="num">2.08×</td>
-                    <td class="num font-bold text-emerald-300">+3.97%</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">Regular</td>
-                    <td class="num">360</td>
-                    <td class="num">0.35×</td>
-                    <td class="num font-bold text-emerald-300">+3.98%</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">Minnow</td>
-                    <td class="num">120</td>
-                    <td class="num">0.03×</td>
-                    <td class="num font-bold text-emerald-300">+4.61%</td>
-                </tr>
-                
-            </tbody>
-        </table>
+    <div class="chart-container tall">
+        <canvas id="aheadChart"></canvas>
     </div>
     
     <div class="callout mt-5">
-        <strong class="text-slate-100">Why realized hold barely moves across tiers:</strong>
+        <strong class="text-slate-100">Why whales dominate volume:</strong>
         <span class="text-slate-300">
-            Whales wager 9.44× the average player and supply 47.2% of volume from just
-            5.0% of players — yet their realized hold (+3.61%) is the lowest of any tier.
-            Minnows are the mirror image: smallest bets, highest realized hold (+4.61%) on only
-            0.6% of volume, where sample deviations are largest. The edge is charged per dollar wagered, so a tier's
-            revenue share is essentially its volume share — tier changes the scale, not the margin rate.
+            They bet bigger and play more often — the average whale wagers 9.44× the average player over
+            18.8 sessions, vs 0.03× over 3.2 sessions for a minnow.
+            One whale wagers about as much as 298 minnows combined. And because the edge
+            is charged per dollar, realized hold ends up near 4.0% in every tier — tier changes the scale, not the margin rate.
         </span>
     </div>
     
@@ -409,6 +369,31 @@
     </script>
     <script>
         
+    makeChart('aheadChart', {
+        type: 'bar',
+        data: {"datasets": [{"backgroundColor": ["rgba(245, 158, 11, 0.85)", "rgba(59, 130, 246, 0.85)", "rgba(59, 130, 246, 0.85)", "rgba(59, 130, 246, 0.85)"], "borderRadius": 5, "data": [3.3, 21.1, 26.1, 25.8], "label": "% of players who finished ahead of the house"}], "labels": ["Whale", "High Value", "Regular", "Minnow"]},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)}`
+                })
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                y: {
+                    beginAtZero: true,
+                    max: 30,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Players who finished ahead of the house (%)', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+
     makeChart('tierChart', {
         type: 'bar',
         data: {"datasets": [{"backgroundColor": "rgba(100, 116, 139, 0.75)", "borderRadius": 5, "data": [5.0, 15.0, 60.0, 20.0], "label": "% of Players"}, {"backgroundColor": "rgba(59, 130, 246, 0.85)", "borderRadius": 5, "data": [47.2, 31.2, 21.0, 0.6], "label": "% of Wager Volume"}], "labels": ["Whale", "High Value", "Regular", "Minnow"]},

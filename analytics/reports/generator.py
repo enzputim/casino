@@ -226,19 +226,6 @@ def generate_unit_economics() -> dict[str, Any]:
     else:
         house_edge_chart = {'labels': [], 'datasets': []}
 
-    if rows_by_edge:
-        revenue_chart = {
-            'labels': [r['game_name'] for r in rows_by_edge],
-            'datasets': [{
-                'label': 'House Revenue ($)',
-                'data': [round(float(r['total_losses']), 2) for r in rows_by_edge],
-                'backgroundColor': 'rgba(60, 180, 120, 0.8)',
-                'borderRadius': 5,
-            }],
-        }
-    else:
-        revenue_chart = {'labels': [], 'datasets': []}
-
     if not bet_dist.empty:
         bet_dist_chart = {
             'labels': [str(v) for v in bet_dist['bet_bucket'].tolist()],
@@ -263,7 +250,6 @@ def generate_unit_economics() -> dict[str, Any]:
     return {
         'hold': hold,
         'house_edge_chart': house_edge_chart,
-        'revenue_chart': revenue_chart,
         'bet_dist_chart': bet_dist_chart,
         'games_within_ci': games_within_ci,
         'games_above_target': games_above_target,
@@ -275,7 +261,21 @@ def generate_unit_economics() -> dict[str, Any]:
 
 def generate_player_value() -> dict[str, Any]:
     """Data for the player value page (concentration, not behaviour)."""
-    return calculate_player_value_tiers()
+    data = calculate_player_value_tiers()
+    tiers = data.get('tiers', [])
+    data['ahead_chart'] = {
+        'labels': [str(r['tier']) for r in tiers],
+        'datasets': [{
+            'label': '% of players who finished ahead of the house',
+            'data': [r['players_ahead_pct'] for r in tiers],
+            'backgroundColor': [
+                'rgba(245, 158, 11, 0.85)' if str(r['tier']) == 'Whale'
+                else 'rgba(59, 130, 246, 0.85)' for r in tiers
+            ],
+            'borderRadius': 5,
+        }],
+    }
+    return data
 
 
 def generate_risk() -> dict[str, Any]:

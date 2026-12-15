@@ -38,7 +38,7 @@
 </section>
 
 <!-- Charts Row 1 -->
-<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<section class="mb-6">
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">House edge by game: realized vs target</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
@@ -51,16 +51,6 @@
         </div>
     </div>
 
-    <div class="card p-6">
-        <h3 class="text-lg font-bold text-white">House revenue by game ($)</h3>
-        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Same game order as the edge chart (highest realized edge first). Wager volume per game is near-equal, so revenue in dollars
-            mirrors the edge deviations: the games that ran furthest above target kept the most money, and vice versa.
-        </p>
-        <div class="chart-container tall">
-            <canvas id="revenueChart"></canvas>
-        </div>
-    </div>
 </section>
 
 <!-- Charts Row 2 -->
@@ -115,31 +105,6 @@
                     grid: { color: 'rgba(255,255,255,0.05)' },
                     ticks: { color: '#94a3b8', callback: (v) => v + '%' },
                     title: { display: true, text: 'House edge (%)', color: '#94a3b8' }
-                }
-            }
-        }
-    });
-
-    // Revenue by game ($), same order as house edge chart
-    const revenueData = {{ revenue_chart | tojson }};
-    makeChart('revenueChart', {
-        type: 'bar',
-        data: revenueData,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: chartTooltip({
-                    label: (ctx) => `${formatCurrency(ctx.parsed.y)} house revenue`
-                })
-            },
-            scales: {
-                x: { grid: { display: false }, ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0, font: { size: 10 } } },
-                y: {
-                    grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) },
-                    title: { display: true, text: 'House revenue ($)', color: '#94a3b8' }
                 }
             }
         }

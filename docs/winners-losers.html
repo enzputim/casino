@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 21:39 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 21:55 UTC</span>
                     </div>
                 </div>
             </header>
@@ -258,7 +258,6 @@
         “Result” is from the player's point of view: money won from the house (green) or lost to it (red), also shown as a share of everything
         they wagered. “Expected” is always a loss of 4.0% of their total wagers. “Chance” answers: given their exact bets,
         how often would luck alone produce a result at least this far ahead or behind?
-        The first two rows step outside the categories: the most lucky and most unlucky results (by chance) among all 600 players combined.
     </p>
     <div class="table-wrap">
         <table class="data-table">
@@ -273,35 +272,7 @@
             </thead>
             <tbody>
                 
-                <tr class="bg-amber-500/5">
-                    <td class="font-semibold text-white">Overall</td>
-                    <td>
-                        <span class="font-semibold text-white">player_0350</span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Most lucky</span>
-                    </td>
-                    <td class="num">
-                        <span class="font-bold text-emerald-300">+$4K</span>
-                        <span class="block text-[11px] text-slate-500">+5.8% of wagered</span>
-                    </td>
-                    <td class="num text-slate-400">-$3K</td>
-                    <td class="num font-bold text-amber-300">1 in 305</td>
-                </tr>
-                
-                <tr class="bg-amber-500/5">
-                    <td class="font-semibold text-white">Overall</td>
-                    <td>
-                        <span class="font-semibold text-white">player_0480</span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full bg-red-500/10 text-red-300 border border-red-500/20">Most unlucky</span>
-                    </td>
-                    <td class="num">
-                        <span class="font-bold text-red-300">-$1K</span>
-                        <span class="block text-[11px] text-slate-500">-23.3% of wagered</span>
-                    </td>
-                    <td class="num text-slate-400">-$251</td>
-                    <td class="num font-bold text-amber-300">1 in 473</td>
-                </tr>
-                
-                <tr >
+                <tr>
                     <td class="font-semibold text-amber-300">Whale</td>
                     <td>
                         <span class="font-semibold text-white">player_0316</span>
@@ -315,7 +286,7 @@
                     <td class="num font-bold text-amber-300">1 in 45</td>
                 </tr>
                 
-                <tr >
+                <tr>
                     <td class="font-semibold text-amber-300">Whale</td>
                     <td>
                         <span class="font-semibold text-white">player_0272</span>
@@ -329,7 +300,7 @@
                     <td class="num font-bold text-amber-300">1 in 6</td>
                 </tr>
                 
-                <tr >
+                <tr>
                     <td class="font-semibold text-emerald-300">High Value</td>
                     <td>
                         <span class="font-semibold text-white">player_0350</span>
@@ -343,7 +314,7 @@
                     <td class="num font-bold text-amber-300">1 in 305</td>
                 </tr>
                 
-                <tr >
+                <tr>
                     <td class="font-semibold text-emerald-300">High Value</td>
                     <td>
                         <span class="font-semibold text-white">player_0221</span>
@@ -357,7 +328,7 @@
                     <td class="num font-bold text-amber-300">1 in 34</td>
                 </tr>
                 
-                <tr >
+                <tr>
                     <td class="font-semibold text-white">Regular</td>
                     <td>
                         <span class="font-semibold text-white">player_0268</span>
@@ -371,7 +342,7 @@
                     <td class="num font-bold text-amber-300">1 in 281</td>
                 </tr>
                 
-                <tr >
+                <tr>
                     <td class="font-semibold text-white">Regular</td>
                     <td>
                         <span class="font-semibold text-white">player_0325</span>
@@ -385,7 +356,7 @@
                     <td class="num font-bold text-amber-300">1 in 68</td>
                 </tr>
                 
-                <tr >
+                <tr>
                     <td class="font-semibold text-white">Minnow</td>
                     <td>
                         <span class="font-semibold text-white">player_0466</span>
@@ -399,7 +370,7 @@
                     <td class="num font-bold text-amber-300">1 in 95</td>
                 </tr>
                 
-                <tr >
+                <tr>
                     <td class="font-semibold text-white">Minnow</td>
                     <td>
                         <span class="font-semibold text-white">player_0387</span>
@@ -472,6 +443,57 @@
         </span>
     </div>
 </section>
+
+<!-- Overall extremes -->
+<section class="mb-6">
+    <h3 class="text-lg font-bold text-white">Most lucky, most unlucky, and most average</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Across all categories combined, judged by chance rather than dollars: the results luck alone would produce least often, and the
+        player who landed closest to what was expected of them.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-6">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Most lucky overall</p>
+            <p class="text-xl font-extrabold text-white mt-2">player_0350</p>
+            <p class="text-sm mt-1"><span class="font-bold text-emerald-300">+$4K</span> <span class="text-slate-500">(+5.8% of wagered)</span></p>
+            <div class="mt-4 space-y-1.5 text-sm">
+                <p class="flex justify-between"><span class="text-slate-500">Category</span><span class="text-slate-200">High Value</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Total wagered</span><span class="text-slate-200">$72K</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Bets</span><span class="text-slate-200">862</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Sessions</span><span class="text-slate-200">14</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Expected result</span><span class="text-slate-200">-$3K</span></p>
+            </div>
+            <p class="mt-4 text-sm font-bold text-amber-300">Chance by luck alone: 1 in 305</p>
+        </div>
+        <div class="card p-6">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-red-400">Most unlucky overall</p>
+            <p class="text-xl font-extrabold text-white mt-2">player_0480</p>
+            <p class="text-sm mt-1"><span class="font-bold text-red-300">-$1K</span> <span class="text-slate-500">(-23.3% of wagered)</span></p>
+            <div class="mt-4 space-y-1.5 text-sm">
+                <p class="flex justify-between"><span class="text-slate-500">Category</span><span class="text-slate-200">Regular</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Total wagered</span><span class="text-slate-200">$6K</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Bets</span><span class="text-slate-200">247</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Sessions</span><span class="text-slate-200">4</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Expected result</span><span class="text-slate-200">-$251</span></p>
+            </div>
+            <p class="mt-4 text-sm font-bold text-amber-300">Chance by luck alone: 1 in 473</p>
+        </div>
+        <div class="card p-6">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-400">Most average overall</p>
+            <p class="text-xl font-extrabold text-white mt-2">player_0081</p>
+            <p class="text-sm mt-1"><span class="font-bold text-slate-200">-$5K</span> <span class="text-slate-500">(-4.0% of wagered)</span></p>
+            <div class="mt-4 space-y-1.5 text-sm">
+                <p class="flex justify-between"><span class="text-slate-500">Category</span><span class="text-slate-200">Whale</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Total wagered</span><span class="text-slate-200">$129K</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Bets</span><span class="text-slate-200">1K</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Sessions</span><span class="text-slate-200">18</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Expected result</span><span class="text-slate-200">-$5K</span></p>
+            </div>
+            <p class="mt-4 text-sm font-bold text-blue-300">Distance from expected: $2.28</p>
+        </div>
+    </div>
+</section>
+
 
 
                 <footer class="mt-12 pt-6 border-t border-slate-800/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11px] text-slate-600">

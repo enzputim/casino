@@ -55,7 +55,6 @@
         “Result” is from the player's point of view: money won from the house (green) or lost to it (red), also shown as a share of everything
         they wagered. “Expected” is always a loss of {{ target_edge_pct }}% of their total wagers. “Chance” answers: given their exact bets,
         how often would luck alone produce a result at least this far ahead or behind?
-        The first two rows step outside the categories: the most lucky and most unlucky results (by chance) among all {{ kpis.total_players }} players combined.
     </p>
     <div class="table-wrap">
         <table class="data-table">
@@ -70,11 +69,11 @@
             </thead>
             <tbody>
                 {% for row in featured %}
-                <tr {% if row.tier == 'Overall' %}class="bg-amber-500/5"{% endif %}>
+                <tr>
                     <td class="font-semibold {% if row.tier == 'Whale' %}text-amber-300{% elif row.tier == 'High Value' %}text-emerald-300{% else %}text-white{% endif %}">{{ row.tier }}</td>
                     <td>
                         <span class="font-semibold text-white">{{ row.player_id }}</span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full {% if row.outcome in ['Winner', 'Most lucky'] %}bg-emerald-500/10 text-emerald-300 border border-emerald-500/20{% else %}bg-red-500/10 text-red-300 border border-red-500/20{% endif %}">{{ row.outcome }}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full {% if row.outcome == 'Winner' %}bg-emerald-500/10 text-emerald-300 border border-emerald-500/20{% else %}bg-red-500/10 text-red-300 border border-red-500/20{% endif %}">{{ row.outcome }}</span>
                     </td>
                     <td class="num">
                         <span class="font-bold {% if row.player_profit >= 0 %}text-emerald-300{% else %}text-red-300{% endif %}">{% if row.player_profit >= 0 %}+{% endif %}{{ row.player_profit | formatCurrency(0) }}</span>
@@ -143,6 +142,57 @@
         </span>
     </div>
 </section>
+
+<!-- Overall extremes -->
+<section class="mb-6">
+    <h3 class="text-lg font-bold text-white">Most lucky, most unlucky, and most average</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Across all categories combined, judged by chance rather than dollars: the results luck alone would produce least often, and the
+        player who landed closest to what was expected of them.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-6">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Most lucky overall</p>
+            <p class="text-xl font-extrabold text-white mt-2">{{ most_unusual_winner.player_id }}</p>
+            <p class="text-sm mt-1"><span class="font-bold text-emerald-300">+{{ most_unusual_winner.player_profit | formatCurrency(0) }}</span> <span class="text-slate-500">({{ "%+.1f"|format(most_unusual_winner.net_pct_of_wager) }}% of wagered)</span></p>
+            <div class="mt-4 space-y-1.5 text-sm">
+                <p class="flex justify-between"><span class="text-slate-500">Category</span><span class="text-slate-200">{{ most_unusual_winner.tier }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Total wagered</span><span class="text-slate-200">{{ most_unusual_winner.wager | formatCurrency(0) }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Bets</span><span class="text-slate-200">{{ most_unusual_winner.bets | formatNumber }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Sessions</span><span class="text-slate-200">{{ most_unusual_winner.sessions | formatNumber }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Expected result</span><span class="text-slate-200">{{ most_unusual_winner.expected_profit | formatCurrency(0) }}</span></p>
+            </div>
+            <p class="mt-4 text-sm font-bold text-amber-300">Chance by luck alone: 1 in {{ most_unusual_winner.chance_one_in_x | formatNumber }}</p>
+        </div>
+        <div class="card p-6">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-red-400">Most unlucky overall</p>
+            <p class="text-xl font-extrabold text-white mt-2">{{ most_unusual_loser.player_id }}</p>
+            <p class="text-sm mt-1"><span class="font-bold text-red-300">{{ most_unusual_loser.player_profit | formatCurrency(0) }}</span> <span class="text-slate-500">({{ "%+.1f"|format(most_unusual_loser.net_pct_of_wager) }}% of wagered)</span></p>
+            <div class="mt-4 space-y-1.5 text-sm">
+                <p class="flex justify-between"><span class="text-slate-500">Category</span><span class="text-slate-200">{{ most_unusual_loser.tier }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Total wagered</span><span class="text-slate-200">{{ most_unusual_loser.wager | formatCurrency(0) }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Bets</span><span class="text-slate-200">{{ most_unusual_loser.bets | formatNumber }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Sessions</span><span class="text-slate-200">{{ most_unusual_loser.sessions | formatNumber }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Expected result</span><span class="text-slate-200">{{ most_unusual_loser.expected_profit | formatCurrency(0) }}</span></p>
+            </div>
+            <p class="mt-4 text-sm font-bold text-amber-300">Chance by luck alone: 1 in {{ most_unusual_loser.chance_one_in_x | formatNumber }}</p>
+        </div>
+        <div class="card p-6">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-400">Most average overall</p>
+            <p class="text-xl font-extrabold text-white mt-2">{{ most_average.player_id }}</p>
+            <p class="text-sm mt-1"><span class="font-bold text-slate-200">{{ most_average.player_profit | formatCurrency(0) }}</span> <span class="text-slate-500">({{ "%+.1f"|format(most_average.net_pct_of_wager) }}% of wagered)</span></p>
+            <div class="mt-4 space-y-1.5 text-sm">
+                <p class="flex justify-between"><span class="text-slate-500">Category</span><span class="text-slate-200">{{ most_average.tier }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Total wagered</span><span class="text-slate-200">{{ most_average.wager | formatCurrency(0) }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Bets</span><span class="text-slate-200">{{ most_average.bets | formatNumber }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Sessions</span><span class="text-slate-200">{{ most_average.sessions | formatNumber }}</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Expected result</span><span class="text-slate-200">{{ most_average.expected_profit | formatCurrency(0) }}</span></p>
+            </div>
+            <p class="mt-4 text-sm font-bold text-blue-300">Distance from expected: {{ most_average.distance_from_expected | formatCurrency(2) }}</p>
+        </div>
+    </div>
+</section>
+
 {% endblock %}
 
 {% block chart_init %}

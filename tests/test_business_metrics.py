@@ -125,21 +125,22 @@ class TestExtremePlayers:
         # where a tier's best player can still be net-negative overall).
         if result['kpis']['total_players'] != 600:
             return
-        # 2 overall extremes (by chance score) + winner/loser per tier.
-        assert len(featured) == 10
-        assert featured[0]['tier'] == 'Overall' and featured[0]['outcome'] == 'Most lucky'
-        assert featured[1]['tier'] == 'Overall' and featured[1]['outcome'] == 'Most unlucky'
-        assert featured[0]['player_id'] == 'player_0350'
-        assert featured[1]['player_id'] == 'player_0480'
+        # Winner/loser per tier in the table; overall extremes are separate.
+        assert len(featured) == 8
         by_tier = {(r['tier'], r['outcome']) for r in featured}
         for tier in ['Whale', 'High Value', 'Regular', 'Minnow']:
             assert (tier, 'Winner') in by_tier
             assert (tier, 'Loser') in by_tier
         for row in featured:
-            if row['outcome'] in ('Winner', 'Most lucky'):
+            if row['outcome'] == 'Winner':
                 assert row['z'] > 0
             else:
                 assert row['z'] < 0
+        assert result['most_unusual_winner']['player_id'] == 'player_0350'
+        assert result['most_unusual_loser']['player_id'] == 'player_0480'
+        assert result['most_average']['player_id'] == 'player_0081'
+        assert abs(result['most_average']['z']) < 0.01
+        assert result['most_average']['distance_from_expected'] < 5
 
     def test_whale_spot_values(self):
         """Seed-42 spot checks (600-player demo database only; CI's smoke
@@ -182,6 +183,7 @@ class TestExtremePlayers:
             for row in result['tiers']:
                 assert 'realized_hold_pct' in row
                 assert 'avg_vs_average_player' in row
+                assert 'players_ahead_pct' in row
 
 
 class TestSegmentation:

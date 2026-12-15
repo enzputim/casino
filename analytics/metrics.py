@@ -478,6 +478,14 @@ def calculate_player_value_tiers() -> dict:
     summary['avg_vs_average_player'] = (
         summary['avg_wager'] / overall_avg_wager
     ).round(2) if overall_avg_wager else 0.0
+    # Share of each tier's players who finished ahead of the house
+    # (observed margin < 0 from the house's point of view).
+    ahead_by_tier = (
+        players.groupby('tier', observed=False)['observed_margin']
+        .apply(lambda s: float((s < 0).mean() * 100))
+        .round(1)
+    )
+    summary['players_ahead_pct'] = summary['tier'].astype(str).map(ahead_by_tier.to_dict()).fillna(0.0)
     summary['avg_wager'] = summary['avg_wager'].round(2)
     summary['median_wager'] = summary['median_wager'].round(2)
     summary['total_wager'] = summary['total_wager'].round(2)
@@ -581,6 +589,7 @@ def _empty_extreme_row() -> dict:
         'wager': 0.0,
         'player_profit': 0.0,
         'expected_profit': 0.0,
+        'distance_from_expected': 0.0,
         'typical_swing': 0.0,
         'net_pct_of_wager': 0.0,
         'win_rate_pct': 0.0,
@@ -614,6 +623,7 @@ def calculate_extreme_players() -> dict:
         'featured': [],
         'most_unusual_winner': _empty_extreme_row(),
         'most_unusual_loser': _empty_extreme_row(),
+        'most_average': _empty_extreme_row(),
         'biggest_loser_dollar': _empty_extreme_row(),
         'kpis': {
             'total_players': 0,
@@ -709,6 +719,9 @@ def calculate_extreme_players() -> dict:
             'wager': round(float(record['wager']), 2),
             'player_profit': round(float(record['player_profit']), 2),
             'expected_profit': round(float(record['expected_profit']), 2),
+            'distance_from_expected': round(
+                abs(float(record['player_profit']) - float(record['expected_profit'])), 2
+            ),
             'typical_swing': round(float(record['typical_swing']), 2),
             'net_pct_of_wager': round(float(record['net_pct_of_wager']), 1),
             'win_rate_pct': round(float(record['win_rate_pct']), 1),
@@ -719,12 +732,6 @@ def calculate_extreme_players() -> dict:
         }
 
     featured: list[dict] = []
-    # Overall extremes first: most/least likely results by chance among ALL
-    # players (by score), ahead of the per-tier biggest dollar outcomes.
-    featured.append(to_row(df.loc[df['z'].idxmax()], 'Most lucky'))
-    featured.append(to_row(df.loc[df['z'].idxmin()], 'Most unlucky'))
-    featured[-2]['tier'] = 'Overall'
-    featured[-1]['tier'] = 'Overall'
     for tier_name in TIER_ORDER:
         sub = df[df['tier'] == tier_name]
         if sub.empty:
@@ -734,6 +741,8 @@ def calculate_extreme_players() -> dict:
 
     most_unusual_winner = to_row(df.loc[df['z'].idxmax()], 'Winner')
     most_unusual_loser = to_row(df.loc[df['z'].idxmin()], 'Loser')
+    # Closest to expectation overall: smallest |score| across all players.
+    most_average = to_row(df.loc[df['z'].abs().idxmin()], 'Most average')
     biggest_loser_dollar = to_row(df.loc[df['player_profit'].idxmin()], 'Loser')
 
     # Population histogram of net results as a plain percentage of total
@@ -765,6 +774,7 @@ def calculate_extreme_players() -> dict:
         'featured': featured,
         'most_unusual_winner': most_unusual_winner,
         'most_unusual_loser': most_unusual_loser,
+        'most_average': most_average,
         'biggest_loser_dollar': biggest_loser_dollar,
         'kpis': {
             'total_players': int(n_players),

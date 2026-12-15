@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 21:39 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 21:55 UTC</span>
                     </div>
                 </div>
             </header>
@@ -241,7 +241,7 @@
 </section>
 
 <!-- Charts Row 1 -->
-<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<section class="mb-6">
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">House edge by game: realized vs target</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
@@ -254,16 +254,6 @@
         </div>
     </div>
 
-    <div class="card p-6">
-        <h3 class="text-lg font-bold text-white">House revenue by game ($)</h3>
-        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Same game order as the edge chart (highest realized edge first). Wager volume per game is near-equal, so revenue in dollars
-            mirrors the edge deviations: the games that ran furthest above target kept the most money, and vice versa.
-        </p>
-        <div class="chart-container tall">
-            <canvas id="revenueChart"></canvas>
-        </div>
-    </div>
 </section>
 
 <!-- Charts Row 2 -->
@@ -380,31 +370,6 @@
                     grid: { color: 'rgba(255,255,255,0.05)' },
                     ticks: { color: '#94a3b8', callback: (v) => v + '%' },
                     title: { display: true, text: 'House edge (%)', color: '#94a3b8' }
-                }
-            }
-        }
-    });
-
-    // Revenue by game ($), same order as house edge chart
-    const revenueData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.8)", "borderRadius": 5, "data": [60377.12, 52555.53, 52245.75, 50490.75, 45226.93, 39473.28, 36649.71, 33331.44, 32232.68, 31718.05, 26129.26], "label": "House Revenue ($)"}], "labels": ["CoinFlip", "Mines", "Blackjack", "Dice", "Plinko", "Pump", "Keno", "DragonTower", "Limbo", "HiLo", "Roulette"]};
-    makeChart('revenueChart', {
-        type: 'bar',
-        data: revenueData,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: chartTooltip({
-                    label: (ctx) => `${formatCurrency(ctx.parsed.y)} house revenue`
-                })
-            },
-            scales: {
-                x: { grid: { display: false }, ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0, font: { size: 10 } } },
-                y: {
-                    grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) },
-                    title: { display: true, text: 'House revenue ($)', color: '#94a3b8' }
                 }
             }
         }
