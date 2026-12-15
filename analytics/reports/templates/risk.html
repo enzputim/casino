@@ -55,6 +55,7 @@
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
         Each dot is one of the {{ summary.days }} days, placed by its profit/loss (red = losing day, green = profitable).
         Most days cluster near the typical profitable result; losing days form a short tail on the left, and the best day sits far right alone.
+        Dots are stacked vertically only so crowded days don't hide each other — horizontal position is the profit/loss, vertical position has no meaning of its own.
     </p>
     <div class="chart-container tall">
         <canvas id="stripChart"></canvas>
@@ -122,7 +123,7 @@
                     ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) },
                     title: { display: true, text: 'Daily house profit/loss ($)', color: '#94a3b8' }
                 },
-                y: { display: false, min: -0.7, max: 0.7 }
+                y: { display: false, min: -{{ strip_max_level + 1 }}, max: {{ strip_max_level + 1 }} }
             }
         }
     });

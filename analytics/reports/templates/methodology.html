@@ -3,7 +3,7 @@
 {% block title %}Methodology & Simulation - PyStake BI{% endblock %}
 {% block page_kicker %}How it works, start to finish{% endblock %}
 {% block page_title %}Methodology &amp; Simulation{% endblock %}
-{% block page_subtitle %}Everything you need to explain this dashboard without a follow-up question: the simulation engine, the event pipeline, every formula with a worked example, how player value and risk are measured, and honest limitations.{% endblock %}
+{% block page_subtitle %}Everything you need to explain this dashboard without a follow-up question: the simulation engine, the event pipeline, every formula with a worked example, how player value, individual luck and risk are measured, and honest limitations.{% endblock %}
 
 {% block content %}
 <!-- Intro / TOC -->
@@ -16,7 +16,7 @@
             PyStake is a fullscreen casino simulator built in Python with <code>pygame-ce</code> and <code>pymunk</code>. It contains 11 playable games:
             Blackjack, CoinFlip, Dice, DragonTower, HiLo, Keno, Limbo, Mines, Plinko, Pump and Roulette. Balances are simulated only — there is no real money,
             no account system and no personal data. The business goal is to treat the game loop as a data source: emit events from every session,
-            store them in SQLite, calculate unit economics, player-value concentration and P&amp;L risk with pandas, then render a static GitHub Pages
+            store them in SQLite, calculate unit economics, player-value concentration, biggest winners/losers and their chances, and P&amp;L risk with pandas, then render a static GitHub Pages
             dashboard with Jinja2 and Chart.js.
         </p>
         <p class="text-sm text-slate-400 mt-2 max-w-4xl leading-relaxed">
@@ -24,7 +24,7 @@
             Loss and SessionEnd events to <code>analytics.db</code>. For this public dashboard, <code>scripts/seed_data.py</code> generates a documented synthetic
             player population and inserts the exact same schema, so CI can rebuild the site without running pygame. <strong class="text-slate-200">Every chart and table
             on this site comes from that seeded SQLite database</strong>, except the explicit worked examples below. Every player, bet and result
-            is read from that database as-is; the pages only add percentages and theoretical comparisons on top.
+            is read from that database as-is; the pages add percentages, dollar totals and theoretical comparisons on top.
         </p>
         <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 mt-5">
             <a href="#snapshot" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">1. Dataset snapshot</a>
@@ -263,16 +263,6 @@
             <p class="text-xs text-slate-400 mt-2 leading-relaxed">Worked example: $400 GGR ÷ 100 players = $4.00 ARPU. If all 100 players placed a wager, ARPPU is also $4.00. The code tracks both because real products can have registered players who never pay; in this demo every simulated player places bets.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <h4 class="font-bold text-white text-sm">Session metrics</h4>
-            <div class="formula mt-2 text-[11px]">
-                avg_duration_min = mean(duration_seconds) ÷ 60
-                avg_bets_per_session = mean(count of bet events per session)
-                avg_wager_per_session = mean(total_bets by session)
-                avg_session_revenue = mean(total_bets − total_wins by session)
-            </div>
-            <p class="text-xs text-slate-400 mt-2 leading-relaxed">A session is one contiguous play session bounded by SessionStart and SessionEnd. “Avg bets per session” is a count; “avg session revenue” is dollars of house margin.</p>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <h4 class="font-bold text-white text-sm">Bet size distribution</h4>
             <div class="formula mt-2 text-[11px]">
                 buckets: $0–1 · $1–5 · $5–10 · $10–25 · $25–50 · $50–100 · $100–500 · $500–1K · $1K+
@@ -309,21 +299,21 @@
         </div>
 
         <div>
-            <h4 class="font-bold text-white text-sm">Expected margin, and the observed gap</h4>
+            <h4 class="font-bold text-white text-sm">Realized hold, and finishing ahead</h4>
             <div class="formula mt-2 text-[11px]">
                 expected_margin = lifetime_wager × (1 − RTP)<br>
-                target_margin = 1 − 0.96 = {{ dataset.target_edge_pct }}%<br>
-                observed_margin = lifetime_wager − lifetime_payouts
+                observed_margin = lifetime_wager − lifetime_payouts<br>
+                realized_hold_% = observed_margin ÷ lifetime_wager × 100<br>
+                players_ahead_% = share of tier with observed_margin &lt; 0
             </div>
             <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-                Expected margin applies the configured {{ dataset.target_edge_pct }}% target to a tier's volume. Observed margin is the realized
-                wagers-minus-payouts result and can be negative for a tier when its players won more than expected in this sample.
+                Player Value compares tiers by realized hold % (share of wagers the house actually kept, vs the {{ dataset.target_edge_pct }}% target)
+                and by the share of players who finished ahead of the house, rather than by dollar margins — so tiers of very different sizes can be
+                compared directly. Expected margin is the intermediate expectation implied by the configured RTP, not cash already collected.
             </p>
             <p class="text-sm text-slate-400 mt-3 leading-relaxed">
                 Worked example: a player stakes $10,000 lifetime. Expected margin is <code>$10,000 × 4% = $400</code>. If that player happened to finish
-                ahead of the house, observed margin is negative even though the expected margin remains positive.
-                The Player Value table reports <code>realized_hold_% = observed_margin ÷ lifetime_wager × 100</code> per tier — the share of
-                wagers the house actually kept — instead of dollar margins, so tiers of very different sizes can be compared directly.
+                ahead of the house, observed margin is negative (realized hold below zero for that player) even though the expected margin remains positive.
             </p>
         </div>
 
@@ -377,8 +367,10 @@
             </p>
             <p class="text-sm text-slate-400 mt-3 leading-relaxed">
                 The Risk page reports the observed spread of these outcomes in plain percentages: the share of losing days and losing sessions,
-                and the worst-to-best daily hold range. It does not model jackpots, correlated exposure or
-                game-specific payout distributions.
+                the worst-to-best daily hold range, daily profit/loss over time (where losing days can be seen to stay isolated — the longest
+                losing streak is measured directly from the daily series), and every day as a single dot strip. In that strip, dots are stacked
+                vertically only so crowded results do not hide one another; horizontal position is the day's profit/loss and vertical position
+                carries no meaning. It does not model jackpots, correlated exposure or game-specific payout distributions.
             </p>
         </div>
         <div class="callout amber lg:col-span-2">
@@ -393,12 +385,14 @@
 <!-- 7. Winners & losers -->
 <section id="winnerslosers" class="card p-6 mb-6 scroll-mt-24">
     <span class="section-kicker">7 · Big winners &amp; losers</span>
-    <h3 class="text-xl font-bold text-white mt-1">Real extreme players, and how likely their results were</h3>
+    <h3 class="text-xl font-bold text-white mt-1">Extreme players, and how likely their results were</h3>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-4">
         <div>
             <p class="text-sm text-slate-400 leading-relaxed">
                 The Winners &amp; Losers page groups players by lifetime wager (the same tiers as Player Value) and picks — per tier — the player with the largest actual profit and the player with the
-                largest actual loss. Player profit is from the player's point of view (<code>total_wins − total_bets</code>; the players table's
+                largest actual loss. Profile boxes at the bottom of that page instead rank all players together by score: the most lucky
+                (highest score), most unlucky (lowest score) and most average (score closest to zero — closest to the expected result).
+                Player profit is from the player's point of view (<code>total_wins − total_bets</code>; the players table's
                 <code>net_revenue</code> is the same number with the house's sign).
             </p>
             <div class="formula mt-3 text-[11px]">
@@ -410,8 +404,7 @@
             <p class="text-sm text-slate-400 mt-3 leading-relaxed">
                 Conditioning on each player's actual stake sizes is what makes the chance fair: a player who placed a few hundred large bets has
                 much wider swings than one who placed many small bets, even at the same total wagered. The score is measured in standard deviations; the page converts it to plain language — “1 in X players like this would finish at least this far
-                ahead/behind by luck alone”. The normal approximation behind it was sanity-checked by replaying featured players' exact stake
-                sequences under the 48% rule; the replay frequencies match the formula closely.
+                ahead/behind by luck alone”.
             </p>
         </div>
         <div>
