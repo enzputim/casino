@@ -172,9 +172,9 @@
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z"></path></svg>
                     <span class="font-medium">Risk &amp; Volatility</span>
                 </a>
-                <a href="monte-carlo.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
-                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                    <span class="font-medium">Monte Carlo Validation</span>
+                <a href="winners-losers.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.05 10.1c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                    <span class="font-medium">Big Winners &amp; Losers</span>
                 </a>
                 <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -198,11 +198,11 @@
                     <div>
                         <span class="section-kicker">The other side of the edge</span>
                         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mt-1">Risk &amp; Volatility</h2>
-                        <p class="text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">A positive expected edge does not make every day profitable. This page measures the observed downside in the same event log: daily P&amp;L swings, losing-day frequency, session losses and the largest single payouts.</p>
+                        <p class="text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">A positive expected edge does not make every day profitable. In plain terms: how often the house loses money in a day or a session, and how wide the swings are around the expected 4.0%.</p>
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 16:54 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 19:26 UTC</span>
                     </div>
                 </div>
             </header>
@@ -216,200 +216,65 @@
             <span class="section-kicker">Averages hide short-run losses</span>
             <h2 class="text-xl font-bold text-white mt-1.5">The house edge is an expectation, not a daily guarantee</h2>
             <p class="text-sm text-slate-400 mt-2 leading-relaxed">
-                Every bet has a positive expected margin for the house, but individual outcomes are random. On any given day, payouts can exceed wagers.
-                This page does not predict the future; it summarises the P&amp;L distribution actually produced by the simulated bets and sessions, so the
-                size of the swings is visible next to the long-run edge.
+                Every bet is expected to keep 4.0% for the house, but individual outcomes are random — so on some days and in
+                some sessions, payouts simply beat wagers. This page counts how often that happened in the simulated history. For the
+                player-by-player version of the same swings, see
+                <a href="winners-losers.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">Big Winners &amp; Losers</a>.
             </p>
         </div>
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">Reading the downside</p>
-            <div class="formula mt-3 text-[11px]">
-                daily_GGR = daily wagers − daily payouts<br>
-                VaR 95 = 5th percentile of daily GGR<br>
-                losing day = daily GGR &lt; $0
-            </div>
-            <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
-                VaR 95 here means: on the worst 5% of observed days, daily GGR was at or below this value. It is a descriptive percentile, not a forecast.
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">How to read this page</p>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                A <strong class="text-slate-200">losing day</strong> is a day where payouts exceeded wagers. A
+                <strong class="text-slate-200">losing session</strong> is the same thing within one visit. Daily profit/loss is shown in
+                dollars because the chart axis needs a scale — the percentages alongside it are the part to compare against the
+                4.0% expectation.
             </p>
         </div>
     </div>
 </section>
 
 <!-- KPI Row -->
-<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Daily GGR Volatility</p>
-        <p class="text-3xl font-extrabold text-amber-400 mt-2">$5K</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Standard deviation of daily house P&amp;L across 84 observed days.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Losing Days</p>
+        <p class="text-3xl font-extrabold text-red-400 mt-2">10.7%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">9 of 84 days had payouts above wagers — about 1 day in 9.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">5th-Percentile Day (VaR 95)</p>
-        <p class="text-3xl font-extrabold text-red-400 mt-2">-$1K</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">On the worst 5% of days, daily GGR was at or below this amount.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Losing Sessions</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">39.0%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">2K of 4K sessions paid out more than they took in.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Losing-Day Rate</p>
-        <p class="text-3xl font-extrabold text-blue-400 mt-2">10.7%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">9 of 84 days had payouts above wagers.</p>
-    </div>
-    <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Worst Session P&amp;L</p>
-        <p class="text-3xl font-extrabold text-red-400 mt-2">-$4K</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Largest house loss in a single session across 4K sessions.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Daily Hold Range</p>
+        <p class="text-2xl font-extrabold text-blue-400 mt-2">-11.3% to +10.9%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Worst to best daily hold — share of wagers kept. The expected value every day is +4.0%.</p>
     </div>
 </section>
 
-<!-- Histogram + distribution table -->
-<section class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
-    <div class="card p-6 xl:col-span-2">
-        <h3 class="text-lg font-bold text-white">Distribution of daily house P&amp;L</h3>
-        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Each bar counts days that landed in that P&amp;L range. Red bins are entirely below zero, amber bins straddle zero, and green bins are
-            entirely profitable. A cluster near the middle with both red and green bars is normal for a thin-margin business.
-        </p>
-        <div class="chart-container tall">
-            <canvas id="riskHistogram"></canvas>
-        </div>
-    </div>
-
-    <div class="card p-6">
-        <h3 class="text-lg font-bold text-white">Daily distribution summary</h3>
-        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">All figures are per day, in dollars of house P&amp;L.</p>
-        <div class="table-wrap">
-            <table class="data-table">
-                <tbody>
-                    <tr><td class="text-slate-400">Mean</td><td class="num font-semibold text-white">$5.48K</td></tr>
-                    <tr><td class="text-slate-400">Median</td><td class="num font-semibold text-white">$4.79K</td></tr>
-                    <tr><td class="text-slate-400">95th percentile</td><td class="num font-semibold text-emerald-300">$14.09K</td></tr>
-                    <tr><td class="text-slate-400">Worst day</td><td class="num font-semibold text-red-400">-$2.89K</td></tr>
-                    <tr><td class="text-slate-400">Best day</td><td class="num font-semibold text-emerald-300">$17.98K</td></tr>
-                    <tr><td class="text-slate-400">Lowest daily hold</td><td class="num font-semibold text-slate-300">-11.31%</td></tr>
-                    <tr><td class="text-slate-400">Highest daily hold</td><td class="num font-semibold text-slate-300">10.95%</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-            Worst day: 2026-10-02. Best day: 2026-10-31.
-        </p>
-    </div>
-</section>
-
-<!-- Session risk -->
+<!-- Histogram -->
 <section class="card p-6 mb-6">
-    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 mb-4">
-        <div>
-            <h3 class="text-lg font-bold text-white">Session-level risk</h3>
-            <p class="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
-                A session is one contiguous run of play. These statistics describe the distribution of session P&amp;L, which is the relevant unit for
-                cash-flow and staffing decisions rather than the long-run edge.
-            </p>
-        </div>
-        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20 whitespace-nowrap">Observed session outcomes</span>
+    <h3 class="text-lg font-bold text-white">Distribution of daily house profit/loss</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Each bar counts days that landed in that profit/loss range. Red bars are entirely losing days, amber bars straddle zero, green bars are
+        entirely profitable. Both sides of zero are normal for a thin-margin business: the average day is profitable, but the spread is wide.
+    </p>
+    <div class="chart-container tall">
+        <canvas id="riskHistogram"></canvas>
     </div>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[10px] uppercase tracking-wider text-slate-500">Losing sessions</p>
-            <p class="text-xl font-bold text-amber-300 mt-1">39.0%</p>
-            <p class="text-[10px] text-slate-500 mt-1">2K of 4K</p>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[10px] uppercase tracking-wider text-slate-500">5th-percentile session</p>
-            <p class="text-xl font-bold text-red-400 mt-1">-$554.02</p>
-            <p class="text-[10px] text-slate-500 mt-1">Worst 5% at or below</p>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[10px] uppercase tracking-wider text-slate-500">Std deviation</p>
-            <p class="text-xl font-bold text-slate-200 mt-1">$601.49</p>
-            <p class="text-[10px] text-slate-500 mt-1">Spread of session P&amp;L</p>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[10px] uppercase tracking-wider text-slate-500">Sessions observed</p>
-            <p class="text-xl font-bold text-blue-300 mt-1">4K</p>
-            <p class="text-[10px] text-slate-500 mt-1">Contiguous play runs</p>
-        </div>
-    </div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        Worst day: 2026-10-02 (-11.3% hold). Best day: 2026-10-31
+        (+10.9% hold). Average day: +$5K at the simulation's dollar scale.
+    </p>
 </section>
 
-<!-- Largest payouts -->
+<!-- Takeaway -->
 <section class="card p-6">
-    <h3 class="text-lg font-bold text-white">Largest winning bet per player</h3>
-    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        The five largest winning bets, limited to one per player so a single high-roller cannot fill the table. Under the even-money model a winning
-        $1 bet returns $2, so the house loss on the bet equals the stake. This is the tail that drives large negative days.
-    </p>
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Player</th>
-                    <th>Game</th>
-                    <th class="num">Stake</th>
-                    <th class="num">Payout</th>
-                    <th class="num">House Loss</th>
-                    <th class="num">Multiplier</th>
-                </tr>
-            </thead>
-            <tbody>
-                
-                <tr>
-                    <td class="text-slate-400">2026-11-17</td>
-                    <td class="font-semibold text-white">player_0256</td>
-                    <td class="text-slate-300">Blackjack</td>
-                    <td class="num">$396.40</td>
-                    <td class="num font-bold text-amber-300">$792.80</td>
-                    <td class="num text-red-400">−$396.40</td>
-                    <td class="num">2.00×</td>
-                </tr>
-                
-                <tr>
-                    <td class="text-slate-400">2026-11-19</td>
-                    <td class="font-semibold text-white">player_0199</td>
-                    <td class="text-slate-300">Mines</td>
-                    <td class="num">$390.29</td>
-                    <td class="num font-bold text-amber-300">$780.58</td>
-                    <td class="num text-red-400">−$390.29</td>
-                    <td class="num">2.00×</td>
-                </tr>
-                
-                <tr>
-                    <td class="text-slate-400">2026-11-20</td>
-                    <td class="font-semibold text-white">player_0431</td>
-                    <td class="text-slate-300">DragonTower</td>
-                    <td class="num">$384.90</td>
-                    <td class="num font-bold text-amber-300">$769.80</td>
-                    <td class="num text-red-400">−$384.90</td>
-                    <td class="num">2.00×</td>
-                </tr>
-                
-                <tr>
-                    <td class="text-slate-400">2026-11-23</td>
-                    <td class="font-semibold text-white">player_0456</td>
-                    <td class="text-slate-300">Plinko</td>
-                    <td class="num">$384.06</td>
-                    <td class="num font-bold text-amber-300">$768.12</td>
-                    <td class="num text-red-400">−$384.06</td>
-                    <td class="num">2.00×</td>
-                </tr>
-                
-                <tr>
-                    <td class="text-slate-400">2026-11-10</td>
-                    <td class="font-semibold text-white">player_0272</td>
-                    <td class="text-slate-300">Keno</td>
-                    <td class="num">$370.25</td>
-                    <td class="num font-bold text-amber-300">$740.50</td>
-                    <td class="num text-red-400">−$370.25</td>
-                    <td class="num">2.00×</td>
-                </tr>
-                
-            </tbody>
-        </table>
-    </div>
-    <div class="callout amber mt-5">
-        <strong class="text-slate-100">Model boundary:</strong> the demo assigns every game the same even-money outcome and equal traffic, so this
-        risk profile is driven by stake sizes and bet counts rather than by differences in game rules. A production risk system would also model
-        game-specific payout distributions, jackpots and correlated exposure. What this page does show is the real dispersion produced by the simulated
-        wagers, and why a daily or session loss is compatible with a positive long-run edge.
+    <div class="callout">
+        <strong class="text-slate-100">The takeaway:</strong> short-run losses like these are not a sign the edge is broken — they are what a thin
+        edge over random outcomes looks like up close. A production risk system would additionally model game-specific payout shapes, jackpots
+        and correlated exposure; this demo's even-money model produces dispersion driven by stake sizes and bet counts.
     </div>
 </section>
 
@@ -494,7 +359,7 @@
                 x: {
                     grid: { display: false },
                     ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0, font: { size: 9 } },
-                    title: { display: true, text: 'Daily house P&L range', color: '#94a3b8' }
+                    title: { display: true, text: 'Daily house profit/loss range', color: '#94a3b8' }
                 },
                 y: {
                     beginAtZero: true,

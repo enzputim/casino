@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+from statistics import NormalDist
 
 import numpy as np
 import pandas as pd
@@ -385,6 +386,43 @@ def calculate_weekly_revenue() -> pd.DataFrame:
 # PLAYER VALUE CONCENTRATION
 # ============================================================================
 
+TIER_ORDER = ['Whale', 'High Value', 'Regular', 'Minnow']
+
+
+def _value_tier(wager: float, p95: float, p80: float, p20: float) -> str:
+    """Assign a value tier from lifetime wager quantiles (shared by all pages)."""
+    if wager >= p95:
+        return 'Whale'
+    if wager >= p80:
+        return 'High Value'
+    if wager >= p20:
+        return 'Regular'
+    return 'Minnow'
+
+
+def _tier_cutoffs(wagers: pd.Series) -> tuple[float, float, float]:
+    return (
+        float(wagers.quantile(0.95)),
+        float(wagers.quantile(0.80)),
+        float(wagers.quantile(0.20)),
+    )
+
+
+def _top_whale_winner_id(players: pd.DataFrame) -> str:
+    """Player id of the whale who won most from the house (observed_margin < 0)."""
+    whales = players[(players['tier'] == 'Whale') & (players['observed_margin'] < 0)]
+    if whales.empty:
+        return '—'
+    return str(whales.loc[whales['observed_margin'].idxmin(), 'player_id'])
+
+
+def _top_whale_winner_profit(players: pd.DataFrame) -> float:
+    whales = players[(players['tier'] == 'Whale') & (players['observed_margin'] < 0)]
+    if whales.empty:
+        return 0.0
+    return round(float(-whales['observed_margin'].min()), 2)
+
+
 def calculate_player_value_tiers() -> dict:
     """Value tiers and wager-volume concentration.
 
@@ -400,12 +438,17 @@ def calculate_player_value_tiers() -> dict:
         'tiers': [],
         'tier_chart': {'labels': [], 'datasets': []},
         'lorenz_chart': {'labels': [], 'datasets': []},
-        'top_players': [],
+
         'kpis': {
             'top_5_wager_share': 0.0,
             'top_20_wager_share': 0.0,
             'players_for_half_pct': 0.0,
-            'median_lifetime_wager': 0.0,
+            'players_finished_ahead_pct': 0.0,
+            'players_ahead_count': 0,
+            'whale_count': 0,
+            'whales_ahead_count': 0,
+            'top_whale_winner_id': '—',
+            'top_whale_winner_profit': 0.0,
             'total_players': 0,
         },
         'target_margin_pct': round((1.0 - get_return_ratio()) * 100, 2),
@@ -419,20 +462,10 @@ def calculate_player_value_tiers() -> dict:
     margin_rate = 1.0 - get_return_ratio()
     players['expected_margin'] = players['lifetime_wager'] * margin_rate
 
-    p95 = players['lifetime_wager'].quantile(0.95)
-    p80 = players['lifetime_wager'].quantile(0.80)
-    p20 = players['lifetime_wager'].quantile(0.20)
-
-    def tier(wager: float) -> str:
-        if wager >= p95:
-            return 'Whale'
-        if wager >= p80:
-            return 'High Value'
-        if wager >= p20:
-            return 'Regular'
-        return 'Minnow'
-
-    players['tier'] = players['lifetime_wager'].apply(tier)
+    p95, p80, p20 = _tier_cutoffs(players['lifetime_wager'])
+    players['tier'] = players['lifetime_wager'].apply(
+        lambda w: _value_tier(float(w), p95, p80, p20)
+    )
 
     summary = players.groupby('tier', observed=False).agg(
         player_count=('player_id', 'count'),
@@ -455,6 +488,15 @@ def calculate_player_value_tiers() -> dict:
     summary['margin_share_pct'] = (
         summary['expected_margin'] / total_expected * 100
     ).round(1) if total_expected else 0.0
+    # Scale-free comparisons: realized hold % (vs the configured target) and
+    # average wager as a multiple of the average player's wager.
+    summary['realized_hold_pct'] = (
+        summary['observed_margin'] / summary['total_wager'].replace(0, np.nan) * 100
+    ).round(2).fillna(0.0)
+    overall_avg_wager = total_wager / max(int(summary['player_count'].sum()), 1)
+    summary['avg_vs_average_player'] = (
+        summary['avg_wager'] / overall_avg_wager
+    ).round(2) if overall_avg_wager else 0.0
     summary['avg_wager'] = summary['avg_wager'].round(2)
     summary['median_wager'] = summary['median_wager'].round(2)
     summary['total_wager'] = summary['total_wager'].round(2)
@@ -525,34 +567,224 @@ def calculate_player_value_tiers() -> dict:
         players_for_half_pct = 0.0
         lorenz_chart = {'labels': [], 'datasets': []}
 
-    top = players.nlargest(10, 'lifetime_wager')
-    top_players = [
-        {
-            'player_id': str(row['player_id']),
-            'sessions': int(row['total_sessions'] or 0),
-            'total_wager': round(float(row['lifetime_wager']), 2),
-            'avg_wager_per_session': round(
-                float(row['lifetime_wager']) / max(int(row['total_sessions'] or 0), 1), 2
-            ),
-            'expected_margin': round(float(row['expected_margin']), 2),
-            'observed_margin': round(float(row['observed_margin']), 2),
-        }
-        for _, row in top.iterrows()
-    ]
-
     return {
         'tiers': tiers,
         'tier_chart': tier_chart,
         'lorenz_chart': lorenz_chart,
-        'top_players': top_players,
         'kpis': {
             'top_5_wager_share': top_5_share,
             'top_20_wager_share': top_20_share,
             'players_for_half_pct': players_for_half_pct,
-            'median_lifetime_wager': round(float(players['lifetime_wager'].median()), 2),
+            'players_finished_ahead_pct': round(
+                float((players['observed_margin'] < 0).mean() * 100), 1
+            ) if n else 0.0,
+            'players_ahead_count': int((players['observed_margin'] < 0).sum()),
+            'whale_count': int((players['tier'] == 'Whale').sum()),
+            'whales_ahead_count': int(
+                ((players['tier'] == 'Whale') & (players['observed_margin'] < 0)).sum()
+            ),
+            'top_whale_winner_id': _top_whale_winner_id(players),
+            'top_whale_winner_profit': _top_whale_winner_profit(players),
             'total_players': n,
         },
         'target_margin_pct': round(margin_rate * 100, 2),
+    }
+
+
+# ============================================================================
+# BIGGEST WINNERS & LOSERS (real players + theoretical chance)
+# ============================================================================
+
+def _empty_extreme_row() -> dict:
+    return {
+        'player_id': '—',
+        'tier': '—',
+        'outcome': '—',
+        'sessions': 0,
+        'bets': 0,
+        'days_active': 0,
+        'wager': 0.0,
+        'player_profit': 0.0,
+        'expected_profit': 0.0,
+        'typical_swing': 0.0,
+        'net_pct_of_wager': 0.0,
+        'win_rate_pct': 0.0,
+        'z': 0.0,
+        'p_one_sided': 1.0,
+        'chance_one_in_x': 1,
+        'chance_someone_pct': 0.0,
+    }
+
+
+def calculate_extreme_players() -> dict:
+    """Biggest real winners/losers per tier, plus how likely each result was.
+
+    Everything comes from the existing event log — no players are invented
+    and no outcomes are re-simulated. ``player_profit`` is from the player's
+    point of view (total paid out minus total wagered, i.e. the negation of
+    the house's ``net_revenue`` in the players table).
+
+    For each player, conditioning on their actual stake sizes:
+    expected profit = -(1 - RTP) x total wagered, and the typical swing
+    (standard deviation) = sqrt(4 * p * (1 - p) * sum of stake^2) with
+    p = RTP / 2 for the even-money model used to seed the data. The score
+    z = (actual - expected) / typical swing says how many typical swings
+    away from expectation they finished; ``chance_one_in_x`` converts the
+    one-sided normal probability into "1 in X players like this would
+    finish at least this far ahead/behind by luck alone".
+    """
+    from CONSTANTS import get_return_ratio
+
+    empty = {
+        'featured': [],
+        'most_unusual_winner': _empty_extreme_row(),
+        'most_unusual_loser': _empty_extreme_row(),
+        'biggest_loser_dollar': _empty_extreme_row(),
+        'kpis': {
+            'total_players': 0,
+            'players_ahead': 0,
+            'pct_finished_ahead': 0.0,
+            'max_abs_z': 0.0,
+            'expected_max_abs_z': 0.0,
+            'pct_abs_gt_2': 0.0,
+            'count_abs_gt_3': 0,
+        },
+        'histogram': {'labels': [], 'counts': [], 'expected_counts': []},
+        'win_prob_pct': round(get_return_ratio() / 2.0 * 100, 1),
+        'target_edge_pct': round((1.0 - get_return_ratio()) * 100, 2),
+    }
+
+    players = _get_players_df()
+    events = _get_events_df()
+    if players.empty or events.empty:
+        return empty
+
+    bets = events[events['event_type'] == 'bet'].copy()
+    if bets.empty:
+        return empty
+    bets['timestamp'] = pd.to_datetime(bets['timestamp'], errors='coerce')
+    bets['stake_sq'] = bets['bet_amount'].fillna(0).astype(float) ** 2
+
+    stake_agg = bets.groupby('player_id').agg(
+        bet_count=('bet_amount', 'count'),
+        sum_stake_sq=('stake_sq', 'sum'),
+        first_bet=('timestamp', 'min'),
+        last_bet=('timestamp', 'max'),
+    ).reset_index()
+    win_counts = (
+        events[events['event_type'] == 'win'].groupby('player_id').size()
+        .rename('win_count').reset_index()
+    )
+
+    df = players.merge(stake_agg, on='player_id', how='left').merge(
+        win_counts, on='player_id', how='left'
+    )
+    df['bet_count'] = df['bet_count'].fillna(0).astype(int)
+    df['win_count'] = df['win_count'].fillna(0).astype(int)
+    df['sum_stake_sq'] = df['sum_stake_sq'].fillna(0).astype(float)
+    df = df[df['bet_count'] > 0].copy()
+    if df.empty:
+        return empty
+
+    rtp = get_return_ratio()
+    win_prob = rtp / 2.0
+    margin_rate = 1.0 - rtp
+    variance_factor = 4.0 * win_prob * (1.0 - win_prob)
+
+    df['wager'] = df['total_bets'].fillna(0).astype(float)
+    df['player_profit'] = df['total_wins'].fillna(0).astype(float) - df['wager']
+    df['expected_profit'] = -margin_rate * df['wager']
+    df['typical_swing'] = np.sqrt(variance_factor * df['sum_stake_sq'])
+    df['z'] = np.where(
+        df['typical_swing'] > 0,
+        (df['player_profit'] - df['expected_profit']) / df['typical_swing'].replace(0, np.nan),
+        0.0,
+    )
+    normal = NormalDist()
+    df['p_one_sided'] = [
+        (1.0 - normal.cdf(float(z))) if z >= 0 else normal.cdf(float(z))
+        for z in df['z']
+    ]
+    df['chance_one_in_x'] = [
+        round(1.0 / p) if p > 0 else 9999 for p in df['p_one_sided']
+    ]
+    df['net_pct_of_wager'] = np.where(
+        df['wager'] > 0, df['player_profit'] / df['wager'].replace(0, np.nan) * 100, 0.0
+    )
+    df['win_rate_pct'] = np.where(
+        df['bet_count'] > 0, df['win_count'] / df['bet_count'].replace(0, np.nan) * 100, 0.0
+    )
+    df['days_active'] = (df['last_bet'] - df['first_bet']).dt.days.fillna(0).astype(int)
+
+    p95, p80, p20 = _tier_cutoffs(df['wager'])
+    df['tier'] = df['wager'].apply(lambda w: _value_tier(float(w), p95, p80, p20))
+
+    n_players = len(df)
+
+    def to_row(record: pd.Series, outcome: str) -> dict:
+        p_value = float(record['p_one_sided'])
+        return {
+            'player_id': str(record['player_id']),
+            'tier': str(record['tier']),
+            'outcome': outcome,
+            'sessions': int(record['total_sessions'] or 0),
+            'bets': int(record['bet_count']),
+            'days_active': int(record['days_active']),
+            'wager': round(float(record['wager']), 2),
+            'player_profit': round(float(record['player_profit']), 2),
+            'expected_profit': round(float(record['expected_profit']), 2),
+            'typical_swing': round(float(record['typical_swing']), 2),
+            'net_pct_of_wager': round(float(record['net_pct_of_wager']), 1),
+            'win_rate_pct': round(float(record['win_rate_pct']), 1),
+            'z': round(float(record['z']), 2),
+            'p_one_sided': round(p_value, 4),
+            'chance_one_in_x': int(record['chance_one_in_x']),
+            'chance_someone_pct': round((1.0 - (1.0 - p_value) ** n_players) * 100) if n_players else 0.0,
+        }
+
+    featured: list[dict] = []
+    for tier_name in TIER_ORDER:
+        sub = df[df['tier'] == tier_name]
+        if sub.empty:
+            continue
+        featured.append(to_row(sub.loc[sub['player_profit'].idxmax()], 'Winner'))
+        featured.append(to_row(sub.loc[sub['player_profit'].idxmin()], 'Loser'))
+
+    most_unusual_winner = to_row(df.loc[df['z'].idxmax()], 'Winner')
+    most_unusual_loser = to_row(df.loc[df['z'].idxmin()], 'Loser')
+    biggest_loser_dollar = to_row(df.loc[df['player_profit'].idxmin()], 'Loser')
+
+    # Population histogram of scores vs the theoretical normal expectation.
+    edges = np.arange(-3.5, 4.0, 0.5)
+    clipped = df['z'].clip(-3.5, 3.5).to_numpy()
+    counts, _ = np.histogram(clipped, bins=edges)
+    labels: list[str] = []
+    expected_counts: list[float] = []
+    for left, right in itertools.pairwise(edges):
+        labels.append(f'{left:+.1f} to {right:+.1f}')
+        expected_counts.append(round(n_players * (normal.cdf(float(right)) - normal.cdf(float(left))), 1))
+
+    return {
+        'featured': featured,
+        'most_unusual_winner': most_unusual_winner,
+        'most_unusual_loser': most_unusual_loser,
+        'biggest_loser_dollar': biggest_loser_dollar,
+        'kpis': {
+            'total_players': int(n_players),
+            'players_ahead': int((df['player_profit'] > 0).sum()),
+            'pct_finished_ahead': round(float((df['player_profit'] > 0).mean() * 100), 1),
+            'max_abs_z': round(float(df['z'].abs().max()), 2),
+            'expected_max_abs_z': round(float(normal.inv_cdf(1.0 - 1.0 / (n_players + 1))), 2) if n_players else 0.0,
+            'pct_abs_gt_2': round(float((df['z'].abs() > 2).mean() * 100), 1),
+            'count_abs_gt_3': int((df['z'].abs() > 3).sum()),
+        },
+        'histogram': {
+            'labels': labels,
+            'counts': counts.tolist(),
+            'expected_counts': expected_counts,
+        },
+        'win_prob_pct': round(win_prob * 100, 1),
+        'target_edge_pct': round(margin_rate * 100, 2),
     }
 
 

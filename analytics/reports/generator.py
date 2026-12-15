@@ -5,8 +5,8 @@ Each page is a self-contained story:
 * Executive Dashboard     - the headline economics and weekly momentum
 * Unit Economics          - how wager volume turns into a 4% margin
 * Player Value            - value tiers and wager-volume concentration
+* Big Winners & Losers    - biggest real outcomes per tier + theoretical chance
 * Risk & Volatility       - observed daily and session P&L risk
-* Monte Carlo Validation  - independent NumPy check of the configured RTP
 * Methodology             - simulation engine, pipeline, formulas and caveats
 
 Reports are plain HTML + Chart.js with zero build step, written to ``docs/``.
@@ -24,16 +24,15 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from analytics.metrics import (
     calculate_bet_size_distribution,
+    calculate_extreme_players,
     calculate_hold_percentage,
     calculate_house_edge_by_game,
     calculate_player_value_tiers,
-    calculate_revenue_by_game,
     calculate_risk_profile,
     calculate_weekly_revenue,
     get_dataset_summary,
     get_executive_kpis,
 )
-from analytics.monte_carlo import run_validation
 from CONSTANTS import get_return_ratio
 from scripts.seed_data import ARCHETYPES, COHORT_WINDOW_DAYS, GAMES, WINDOW_DAYS
 
@@ -99,16 +98,6 @@ def generate_executive_dashboard() -> dict[str, Any]:
     weekly = calculate_weekly_revenue()
 
     if not weekly.empty:
-        best_idx = weekly['revenue'].idxmax()
-        last_rev = float(weekly.iloc[-1]['revenue'])
-        momentum = {
-            'best_week_label': str(weekly.loc[best_idx, 'week_label']),
-            'best_week_revenue': round(float(weekly.loc[best_idx, 'revenue']), 2),
-            'latest_week_label': str(weekly.iloc[-1]['week_label']),
-            'latest_week_revenue': round(last_rev, 2),
-            'avg_weekly_revenue': round(float(weekly['revenue'].mean()), 2),
-            'weeks_tracked': len(weekly),
-        }
         weekly_chart = {
             'labels': weekly['week_label'].tolist(),
             'datasets': [
@@ -138,20 +127,23 @@ def generate_executive_dashboard() -> dict[str, Any]:
             ],
         }
     else:
-        momentum = {
-            'best_week_label': '—',
-            'best_week_revenue': 0.0,
-            'latest_week_label': '—',
-            'latest_week_revenue': 0.0,
-            'avg_weekly_revenue': 0.0,
-            'weeks_tracked': 0,
-        }
         weekly_chart = {'labels': [], 'datasets': []}
+
+    # Scale-free previews (percentages/shares) for the homepage KPI cards.
+    tiers = calculate_player_value_tiers()
+    risk = calculate_risk_profile()
+    extremes = calculate_extreme_players()
+    preview = {
+        'top_5_wager_share': tiers['kpis']['top_5_wager_share'],
+        'players_for_half_pct': tiers['kpis']['players_for_half_pct'],
+        'losing_day_pct': risk['summary']['losing_day_pct'],
+        'pct_finished_ahead': extremes['kpis']['pct_finished_ahead'],
+    }
 
     return {
         'kpis': kpis,
         'weekly_trend_chart': weekly_chart,
-        'momentum': momentum,
+        'preview': preview,
     }
 
 
@@ -163,7 +155,6 @@ def generate_unit_economics() -> dict[str, Any]:
 
     hold = calculate_hold_percentage()
     house_edge = calculate_house_edge_by_game().copy()
-    revenue = calculate_revenue_by_game()
     bet_dist = calculate_bet_size_distribution()
 
     rows: list[dict[str, Any]] = []
@@ -186,12 +177,8 @@ def generate_unit_economics() -> dict[str, Any]:
             rows.append(record)
 
     games_within_ci = sum(1 for r in rows if r['within_ci'])
+    games_above_target = sum(1 for r in rows if float(r['house_edge_pct']) > target_edge)
     game_count = len(rows)
-    overall_avg_bet = 0.0
-    if house_edge is not None and not house_edge.empty:
-        total_count = int(house_edge['bet_count'].sum())
-        if total_count:
-            overall_avg_bet = round(float(house_edge['total_bets'].sum()) / total_count, 2)
 
     if rows:
         bar_colors = [
@@ -227,19 +214,6 @@ def generate_unit_economics() -> dict[str, Any]:
     else:
         house_edge_chart = {'labels': [], 'datasets': []}
 
-    if not revenue.empty:
-        revenue_mix_chart = {
-            'labels': revenue['game_name'].tolist(),
-            'datasets': [{
-                'label': 'House Revenue ($)',
-                'data': revenue['revenue'].tolist(),
-                'backgroundColor': 'rgba(60, 180, 120, 0.8)',
-                'borderRadius': 5,
-            }],
-        }
-    else:
-        revenue_mix_chart = {'labels': [], 'datasets': []}
-
     if not bet_dist.empty:
         bet_dist_chart = {
             'labels': [str(v) for v in bet_dist['bet_bucket'].tolist()],
@@ -263,12 +237,10 @@ def generate_unit_economics() -> dict[str, Any]:
 
     return {
         'hold': hold,
-        'house_edge_table': rows,
         'house_edge_chart': house_edge_chart,
-        'revenue_mix_chart': revenue_mix_chart,
         'bet_dist_chart': bet_dist_chart,
-        'overall_avg_bet': overall_avg_bet,
         'games_within_ci': games_within_ci,
+        'games_above_target': games_above_target,
         'game_count': game_count,
         'target_edge_pct': target_edge,
         'target_rtp_pct': target_rtp,
@@ -285,56 +257,62 @@ def generate_risk() -> dict[str, Any]:
     return calculate_risk_profile()
 
 
-def generate_monte_carlo() -> dict[str, Any]:
-    """Data for Monte Carlo validation page (computed independently with numpy)."""
-    validation = run_validation(num_bets_per_game=100_000, seed=12345)
-    results = validation['results']
+def generate_winners_losers() -> dict[str, Any]:
+    """Data for the big winners & losers page (real players + theoretical chance)."""
+    extremes = calculate_extreme_players()
+    featured = extremes['featured']
 
-    if results:
-        bar_colors = [
-            'rgba(60, 180, 120, 0.85)' if r['within_ci'] else 'rgba(245, 158, 11, 0.85)'
-            for r in results
-        ]
-        validation_chart = {
-            'labels': [r['game_name'] for r in results],
+    if featured:
+        swing_chart = {
+            'labels': [
+                f"{r['player_id']} ({r['tier']} {r['outcome'].lower()})" for r in featured
+            ],
+            'datasets': [{
+                'label': 'Typical swings from expected result',
+                'data': [r['z'] for r in featured],
+                'backgroundColor': [
+                    'rgba(60, 180, 120, 0.85)' if r['outcome'] == 'Winner'
+                    else 'rgba(239, 68, 68, 0.8)' for r in featured
+                ],
+                'borderRadius': 5,
+            }],
+        }
+    else:
+        swing_chart = {'labels': [], 'datasets': []}
+
+    histogram = extremes['histogram']
+    if histogram['labels']:
+        histogram_chart = {
+            'labels': histogram['labels'],
             'datasets': [
                 {
                     'type': 'bar',
-                    'label': 'Simulated Edge %',
-                    'data': [r['simulated_edge_pct'] for r in results],
-                    'backgroundColor': bar_colors,
-                    'borderRadius': 5,
-                    'ciLow': [r['ci_low_pct'] for r in results],
-                    'ciHigh': [r['ci_high_pct'] for r in results],
-                    'withinCi': [r['within_ci'] for r in results],
+                    'label': 'Players (actual)',
+                    'data': histogram['counts'],
+                    'backgroundColor': 'rgba(59, 130, 246, 0.8)',
+                    'borderRadius': 4,
                     'order': 2,
                 },
                 {
                     'type': 'line',
-                    'label': 'Theoretical Target %',
-                    'data': [r['theoretical_edge_pct'] for r in results],
+                    'label': 'Expected if pure chance',
+                    'data': histogram['expected_counts'],
                     'borderColor': 'rgba(245, 158, 11, 0.95)',
                     'backgroundColor': 'rgba(245, 158, 11, 0.0)',
                     'borderWidth': 2,
-                    'borderDash': [6, 4],
                     'pointRadius': 0,
                     'fill': False,
-                    'tension': 0,
+                    'tension': 0.3,
                     'order': 1,
                 },
             ],
         }
     else:
-        validation_chart = {'labels': [], 'datasets': []}
+        histogram_chart = {'labels': [], 'datasets': []}
 
-    return {
-        'validation_results': results,
-        'validation_summary': validation['summary'],
-        'validation_chart': validation_chart,
-        'num_bets_per_game': validation['num_bets_per_game'],
-        'target_edge_pct': validation['target_edge_pct'],
-        'target_rtp_pct': validation['target_rtp_pct'],
-    }
+    extremes['swing_chart'] = swing_chart
+    extremes['histogram_chart'] = histogram_chart
+    return extremes
 
 
 def generate_methodology() -> dict[str, Any]:
@@ -365,8 +343,8 @@ PAGE_GENERATORS = {
     'index': generate_executive_dashboard,
     'unit-economics': generate_unit_economics,
     'player-value': generate_player_value,
+    'winners-losers': generate_winners_losers,
     'risk': generate_risk,
-    'monte-carlo': generate_monte_carlo,
     'methodology': generate_methodology,
 }
 

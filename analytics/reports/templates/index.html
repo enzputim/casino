@@ -17,8 +17,8 @@
             </h2>
             <p class="text-slate-400 text-sm md:text-base mt-3 leading-relaxed">
                 Players place simulated wagers across 11 games. Every session start, bet, win, loss and session end is written to SQLite as an event.
-                The metrics on this site turn that raw event log into unit economics, player-value concentration, observed P&amp;L risk and an
-                expected-value check of the house edge — all rendered as a static site with no backend.
+                The metrics on this site turn that raw event log into unit economics, player-value concentration, the luckiest and unluckiest real
+                players, and observed P&amp;L risk — all rendered as a static site with no backend.
             </p>
             <div class="flex flex-wrap gap-2 mt-4">
                 <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">11 pygame games</span>
@@ -46,7 +46,7 @@
                         <span class="text-blue-200 font-semibold">ARPU — average revenue per user</span>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">The rest of this dashboard explains each step, checks the edge with an independent simulation, and ranks the players behind the volume. Simulated balances only.</p>
+                <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">The rest of this dashboard explains each step, ranks the players behind the volume, and asks how lucky the luckiest players really were. Simulated balances only.</p>
             </div>
         </div>
     </div>
@@ -55,24 +55,24 @@
 <!-- KPI Cards -->
 <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Gross Gaming Revenue</p>
-        <p class="text-3xl font-extrabold text-emerald-400 mt-2">{{ kpis.unit_economics.total_losses | formatCurrency(2) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Total wagers minus payouts returned to players (the house's net take).</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Realized Hold %</p>
+        <p class="text-3xl font-extrabold text-emerald-400 mt-2">{{ kpis.unit_economics.hold_pct }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of every dollar wagered the house kept, vs the {{ dataset.target_edge_pct }}% target.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">ARPU</p>
-        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ kpis.arpu.arpu | formatCurrency(2) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Average revenue per user: GGR divided by every player in the simulated population.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Top 5% Share of Volume</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">{{ preview.top_5_wager_share }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of all dollars wagered placed by the largest 5% of players.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Avg Session Revenue</p>
-        <p class="text-3xl font-extrabold text-amber-400 mt-2">{{ kpis.session_metrics.avg_session_revenue | formatCurrency(2) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Mean house revenue per player session, before any acquisition or operating cost.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Players for 50% of Volume</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ preview.players_for_half_pct }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Only this share of players, largest first, accounts for half of all wagers.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Avg Wager per Session</p>
-        <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ kpis.session_metrics.avg_wager_per_session | formatCurrency(2) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Mean dollars staked in a session, before any payouts are returned.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Losing Days</p>
+        <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ preview.losing_day_pct }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of days payouts beat wagers — despite the positive edge on every bet.</p>
     </div>
 </section>
 
@@ -86,23 +86,6 @@
                 The demo window runs for {{ dataset.window_days }} days so the weekly series shows both the build-up of wager volume and the
                 week-to-week dispersion that a thin margin produces.
             </p>
-        </div>
-        <div class="grid grid-cols-3 gap-2 shrink-0">
-            <div class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2.5">
-                <p class="text-[10px] uppercase tracking-wider text-slate-500">Best week</p>
-                <p class="text-sm font-bold text-white mt-0.5">{{ momentum.best_week_label }}</p>
-                <p class="text-xs text-emerald-400">{{ momentum.best_week_revenue | formatCurrency(2) }}</p>
-            </div>
-            <div class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2.5">
-                <p class="text-[10px] uppercase tracking-wider text-slate-500">Latest week*</p>
-                <p class="text-sm font-bold text-white mt-0.5">{{ momentum.latest_week_label }}</p>
-                <p class="text-xs text-blue-400">{{ momentum.latest_week_revenue | formatCurrency(2) }}</p>
-            </div>
-            <div class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2.5">
-                <p class="text-[10px] uppercase tracking-wider text-slate-500">Weekly average</p>
-                <p class="text-sm font-bold text-emerald-400 mt-0.5">{{ momentum.avg_weekly_revenue | formatCurrency(2) }}</p>
-                <p class="text-[10px] text-slate-500">{{ momentum.weeks_tracked }} weeks tracked</p>
-            </div>
         </div>
     </div>
     <div class="chart-container tall">
@@ -139,25 +122,25 @@
                 <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 font-bold">02</div>
                 <div>
                     <h4 class="font-bold text-white group-hover:text-amber-300 transition">Player Value — Who supplies the wager volume?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Value tiers by lifetime wager volume, the concentration curve, each tier's share of volume and expected margin, and the ten largest accounts.</p>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Value tiers by lifetime wager volume, the concentration curve, each tier's share of volume and realized hold %.</p>
+                </div>
+            </div>
+        </a>
+        <a href="winners-losers.html" class="card p-5 hover:border-red-500/40 transition group">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 font-bold">03</div>
+                <div>
+                    <h4 class="font-bold text-white group-hover:text-red-300 transition">Big Winners &amp; Losers — How lucky were the luckiest?</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The biggest real winners and losers in each player category, what they were expected to lose, and the chance of finishing there by luck alone given their bets.</p>
                 </div>
             </div>
         </a>
         <a href="risk.html" class="card p-5 hover:border-blue-500/40 transition group">
             <div class="flex items-start gap-4">
-                <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">03</div>
+                <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">04</div>
                 <div>
                     <h4 class="font-bold text-white group-hover:text-blue-300 transition">Risk &amp; Volatility — How bad can a day get?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The observed distribution of daily house P&amp;L, 5th-percentile VaR, losing-day frequency, session loss statistics and the largest single payouts.</p>
-                </div>
-            </div>
-        </a>
-        <a href="monte-carlo.html" class="card p-5 hover:border-purple-500/40 transition group">
-            <div class="flex items-start gap-4">
-                <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 font-bold">04</div>
-                <div>
-                    <h4 class="font-bold text-white group-hover:text-purple-300 transition">Monte Carlo Validation — Is the math actually fair?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">An independent NumPy simulation of 100,000 bets per game tests whether realized edges land within 95% confidence intervals around the configured 4% target.</p>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">How often the house loses money in a day or a session, and how wide the daily swings are around the 4% expected edge.</p>
                 </div>
             </div>
         </a>

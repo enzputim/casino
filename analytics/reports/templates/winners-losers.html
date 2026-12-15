@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Big Winners & Losers - PyStake BI{% endblock %}
+{% block page_kicker %}How lucky is lucky?{% endblock %}
+{% block page_title %}Big Winners &amp; Losers{% endblock %}
+{% block page_subtitle %}The biggest real winners and losers in each player category — what they actually won or lost, what they were expected to lose, and the chance of ending there by luck alone given the bets they placed.{% endblock %}
+
+{% block content %}
+<!-- Intro -->
+<section class="card p-6 mb-6">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <div class="xl:col-span-2">
+            <span class="section-kicker">Real players, real results</span>
+            <h2 class="text-xl font-bold text-white mt-1.5">Every name below already happened in the simulation</h2>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                Nothing here is invented or re-simulated: these are actual players from the event log, grouped into the same categories as the
+                Player Value page (by total amount wagered, not by outcome). For each category we show the player who won the most from the
+                house and the player who lost the most to it. Then the maths adds the missing context: every bet is expected to lose
+                {{ target_edge_pct }}% of its stake, so we can work out how many “typical swings” away from that expectation each result sits —
+                and the chance, purely by luck, of a player placing those same bets and finishing at least that far ahead or behind.
+            </p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">The maths in plain words</p>
+            <div class="formula mt-3 text-[11px]">
+                expected result = lose {{ target_edge_pct }}% of total wagered<br>
+                typical swing = √(sum of every stake²)<br>
+                how unusual = (actual − expected) ÷ typical swing<br>
+                chance = 1 in X players like this finish at least this far ahead/behind
+            </div>
+            <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                More bets and bigger bets both mean bigger swings — that is why the chance depends on the size and number of bets, not just the final amount.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- KPI Row -->
+<section class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Finished Ahead of the House</p>
+        <p class="text-3xl font-extrabold text-emerald-400 mt-2">{{ kpis.pct_finished_ahead }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">{{ kpis.players_ahead }} of {{ kpis.total_players }} players won money overall — even though every bet they placed was expected to lose {{ target_edge_pct }}%.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Most Extreme Player Overall</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ kpis.max_abs_z }} <span class="text-base text-slate-500">typical swings</span></p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">With {{ kpis.total_players }} players, pure chance alone would typically push the most extreme player to about {{ kpis.expected_max_abs_z }} — so nobody here is freakish.</p>
+    </div>
+</section>
+
+<!-- Featured table -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">Biggest winner and loser in each category</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        “Result” is from the player's point of view: money won from the house (green) or lost to it (red), also shown as a share of everything
+        they wagered. “Expected” is always a loss of {{ target_edge_pct }}% of their total wagers. “Chance” answers: given their exact bets,
+        how often would luck alone produce a result at least this far ahead/behind?
+    </p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Player</th>
+                    <th class="num">Result</th>
+                    <th class="num">Expected Result</th>
+                    <th class="num">Bets · Sessions · Days</th>
+                    <th class="num">How Unusual</th>
+                    <th class="num">Chance by Luck Alone</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in featured %}
+                <tr>
+                    <td class="font-semibold {% if row.tier == 'Whale' %}text-amber-300{% elif row.tier == 'High Value' %}text-emerald-300{% else %}text-white{% endif %}">{{ row.tier }}</td>
+                    <td>
+                        <span class="font-semibold text-white">{{ row.player_id }}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full {% if row.outcome == 'Winner' %}bg-emerald-500/10 text-emerald-300 border border-emerald-500/20{% else %}bg-red-500/10 text-red-300 border border-red-500/20{% endif %}">{{ row.outcome }}</span>
+                    </td>
+                    <td class="num">
+                        <span class="font-bold {% if row.player_profit >= 0 %}text-emerald-300{% else %}text-red-300{% endif %}">{% if row.player_profit >= 0 %}+{% endif %}{{ row.player_profit | formatCurrency(0) }}</span>
+                        <span class="block text-[11px] text-slate-500">{{ "%+.1f"|format(row.net_pct_of_wager) }}% of wagered</span>
+                    </td>
+                    <td class="num text-slate-400">{{ row.expected_profit | formatCurrency(0) }}</td>
+                    <td class="num text-slate-300">{{ row.bets | formatNumber }} · {{ row.sessions | formatNumber }} · {{ row.days_active | formatNumber }}d</td>
+                    <td class="num font-bold {% if row.z >= 0 %}text-emerald-300{% else %}text-red-300{% endif %}">{{ "%+.2f"|format(row.z) }}<span class="text-slate-500 font-normal"> swings</span></td>
+                    <td class="num font-bold text-amber-300">1 in {{ row.chance_one_in_x | formatNumber }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        Days = days between the player's first and last bet. “How unusual” is measured in typical swings (the standard deviation of that player's
+        results given their stake sizes) away from the expected result — the Methodology page shows the formula. These labels describe luck in
+        this sample, not skill: nobody's betting pattern changes any bet's odds.
+    </p>
+</section>
+
+<!-- Charts -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">How unusual is each featured result?</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Bars show the eight featured players in typical swings from expectation. Green (right) finished ahead of expectation; red (left)
+            finished behind. The whole population sits inside about ±{{ kpis.expected_max_abs_z }} — see the histogram opposite.
+        </p>
+        <div class="chart-container tall">
+            <canvas id="swingChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">All {{ kpis.total_players }} players vs pure chance</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Blue bars count players by how many typical swings they finished from expectation (0 = exactly as expected). The amber line is how
+            many players pure chance alone would put in each band. {{ kpis.pct_abs_gt_2 }}% landed beyond ±2 (theory says about 4.6%) and
+            none landed beyond ±3 — the population looks exactly like fair luck, just with extreme individuals at the edges.
+        </p>
+        <div class="chart-container tall">
+            <canvas id="histogramChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<!-- Spotlights -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="callout amber">
+        <strong class="text-slate-100">The biggest dollar loser is ordinary; a small loser is rare.</strong>
+        <span class="text-slate-300">
+            {{ biggest_loser_dollar.player_id }} lost {{ (-biggest_loser_dollar.player_profit) | formatCurrency(0) }} — the largest dollar loss in the
+            population — yet that is only about <strong class="text-slate-100">1 in {{ biggest_loser_dollar.chance_one_in_x | formatNumber }}</strong> for a
+            player wagering that much over that many bets. Meanwhile {{ most_unusual_loser.player_id }} lost just
+            {{ (-most_unusual_loser.player_profit) | formatCurrency(0) }} over {{ most_unusual_loser.bets | formatNumber }} bets, a
+            <strong class="text-slate-100">1 in {{ most_unusual_loser.chance_one_in_x | formatNumber }}</strong> outcome. Dollar size misleads; the size
+            and number of bets are what make a result surprising.
+        </span>
+    </div>
+    <div class="callout">
+        <strong class="text-slate-100">Someone had to be the luckiest.</strong>
+        <span class="text-slate-300">
+            {{ most_unusual_winner.player_id }}'s result is a 1-in-{{ most_unusual_winner.chance_one_in_x | formatNumber }} shot for a player picked in
+            advance — but with {{ kpis.total_players }} players, there is about a {{ most_unusual_winner.chance_someone_pct }}% chance at least one of them
+            reaches that level by luck alone. Featured extremes are expected in a crowd of this size; they are not evidence of skill, and not
+            evidence the games are rigged.
+        </span>
+    </div>
+</section>
+{% endblock %}
+
+{% block chart_init %}
+    makeChart('swingChart', {
+        type: 'bar',
+        data: {{ swing_chart | tojson }},
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${ctx.parsed.x >= 0 ? '+' : ''}${Number(ctx.parsed.x).toFixed(2)} typical swings from expected result`
+                })
+            },
+            scales: {
+                x: {
+                    min: -3.5,
+                    max: 3.5,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8' },
+                    title: { display: true, text: 'Typical swings from expected result (0 = exactly as expected)', color: '#94a3b8' }
+                },
+                y: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+            }
+        }
+    });
+
+    makeChart('histogramChart', {
+        type: 'bar',
+        data: {{ histogram_chart | tojson }},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${ctx.dataset.label}: ${formatNumber(ctx.parsed.y)} players`
+                })
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0, font: { size: 9 } },
+                    title: { display: true, text: 'Typical swings from expected result', color: '#94a3b8' }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', precision: 0 },
+                    title: { display: true, text: 'Number of players', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+{% endblock %}

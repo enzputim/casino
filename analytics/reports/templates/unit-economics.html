@@ -8,72 +8,46 @@
 {% block content %}
 <!-- Intro -->
 <section class="card p-6 mb-6">
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-        <div class="xl:col-span-2">
-            <span class="section-kicker">The rule baked into the games</span>
-            <h2 class="text-xl font-bold text-white mt-1.5">Every game targets a 96% return to player (RTP)</h2>
-            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
-                PyStake's games scale their payouts through <code>CONSTANTS.get_return_ratio()</code> and <code>payout_scale()</code>.
-                With <code>RETURN = 96.0</code>, the long-run expected return to players is 96%, which leaves the house a
-                <strong class="text-emerald-300">4.0% theoretical house edge</strong>. The dashboard doesn't assume that edge: it measures the realized
-                edge directly from the SQLite event log as <code>(wagers − payouts) ÷ wagers</code>.
-            </p>
-        </div>
-        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">Why per-game bars move</p>
-            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                Each game's realized edge is a sample statistic based on the bets observed. Even if the true expected edge is exactly 4%, a game with
-                ~23,000 bets can easily land 1–2 percentage points above or below 4% by chance alone. The table below shows the 95% confidence interval for every game.
-            </p>
-        </div>
-    </div>
+    <span class="section-kicker">The rule baked into the games</span>
+    <h2 class="text-xl font-bold text-white mt-1.5">Every game targets a 96% return to player (RTP)</h2>
+    <p class="text-sm text-slate-400 mt-2 leading-relaxed max-w-4xl">
+        PyStake's games scale their payouts through <code>CONSTANTS.get_return_ratio()</code> and <code>payout_scale()</code>.
+        With <code>RETURN = 96.0</code>, the long-run expected return to players is 96%, which leaves the house a
+        <strong class="text-emerald-300">4.0% theoretical house edge</strong>. This page doesn't assume that edge: it measures the realized
+        edge directly from the SQLite event log as <code>(wagers − payouts) ÷ wagers</code>, game by game.
+    </p>
 </section>
 
 <!-- KPI Row -->
-<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Overall Realized Hold %</p>
         <p class="text-3xl font-extrabold text-emerald-400 mt-2">{{ hold.hold_pct }}%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">(Total wagers − total payouts) ÷ total wagers across all games.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of all wagers the house kept across every game, against the {{ target_edge_pct }}% target.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Total Wager Volume</p>
-        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ hold.total_bets | formatCurrency(2) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Sum of every simulated bet amount in the event log.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Games Within Target Range</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ games_within_ci }} <span class="text-lg text-slate-500">/ {{ game_count }}</span></p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Games whose 95% confidence interval contains the {{ target_edge_pct }}% target edge (green bars below).</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Avg Bet Size</p>
-        <p class="text-3xl font-extrabold text-amber-400 mt-2">{{ overall_avg_bet | formatCurrency(2) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Total wager volume divided by the number of bets placed.</p>
-    </div>
-    <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Target RTP</p>
-        <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ target_rtp_pct }}%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Configured in <code>CONSTANTS.RETURN</code>; target house edge is {{ target_edge_pct }}%.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Games Above Target</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">{{ games_above_target }} <span class="text-lg text-slate-500">/ {{ game_count }}</span></p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Games that ran slightly house-friendly in this sample; the rest ran player-friendly. Both directions are expected noise.</p>
     </div>
 </section>
 
 <!-- Charts Row 1 -->
-<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+<section class="mb-6">
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">House edge by game: realized vs target</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
             Bars show each game's realized edge from the event log; the dashed line is the {{ target_edge_pct }}% configured target.
             <span class="text-emerald-300">{{ games_within_ci }} of {{ game_count }}</span> games have a 95% confidence interval that contains the {{ target_edge_pct }}% target (green = contains, amber = outside).
+            Even with a true 4% edge everywhere, a game with ~23,000 bets can land 1–2 percentage points away by chance alone.
         </p>
         <div class="chart-container tall">
             <canvas id="houseEdgeChart"></canvas>
-        </div>
-    </div>
-
-    <div class="card p-6">
-        <h3 class="text-lg font-bold text-white">Where house revenue comes from</h3>
-        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Net house revenue by game (wagers minus payouts). In the seeded demo every game receives equal traffic, so differences are random
-            sampling noise rather than a game being structurally more profitable.
-        </p>
-        <div class="chart-container tall">
-            <canvas id="revenueMixChart"></canvas>
         </div>
     </div>
 </section>
@@ -101,67 +75,11 @@
             <div class="space-y-3 text-sm text-slate-400 leading-relaxed">
                 <p><strong class="text-slate-200">Win rate is not house edge.</strong> A game can win 48% of even-money bets and still have a 4% edge because winners are paid 2× their stake: expected return per $1 bet is 0.48 × $2 = $0.96, so the house keeps $0.04.</p>
                 <p><strong class="text-slate-200">Confidence interval.</strong> For the even-money model used by the seed simulator, the standard error of the realized edge is <code>2 × √(p(1−p) ÷ n)</code>, where <code>p</code> is the observed win rate and <code>n</code> is the number of bets. A 95% interval is roughly the estimate ± 1.96 standard errors.</p>
-                <p><strong class="text-slate-200">Why tables show a gap.</strong> The gap column is realized edge minus the 4.0% target. A negative gap is just a game that ran slightly player-friendly in this sample; it does not mean the configured RTP changed.</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- House Edge Table -->
-<section class="card p-6">
-    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3 mb-4">
-        <div>
-            <h3 class="text-lg font-bold text-white">House edge detail — realized vs {{ target_edge_pct }}% target</h3>
-            <p class="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
-                Sorted by wager volume. The 95% confidence interval uses the observed win rate and bet count under the even-money 2× payout model
-                used to generate the demo event log.
-            </p>
-        </div>
-        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 whitespace-nowrap">Target edge {{ target_edge_pct }}%</span>
-    </div>
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Game</th>
-                    <th class="num">Bets</th>
-                    <th class="num">Wager Volume</th>
-                    <th class="num">Avg Bet</th>
-                    <th class="num">Win Rate</th>
-                    <th class="num">Realized Edge</th>
-                    <th class="num">95% CI</th>
-                    <th class="num">Gap vs Target</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for row in house_edge_table %}
-                <tr>
-                    <td class="font-semibold text-white">{{ row.game_name }}</td>
-                    <td class="num">{{ row.bet_count | formatNumber }}</td>
-                    <td class="num">{{ row.total_bets | formatCurrency(0) }}</td>
-                    <td class="num">{{ row.avg_bet | formatCurrency(2) }}</td>
-                    <td class="num">{{ "%.2f"|format(row.win_rate_pct) }}%</td>
-                    <td class="num font-bold {% if row.house_edge_pct >= 0 %}text-emerald-300{% else %}text-amber-300{% endif %}">{{ "%+.2f"|format(row.house_edge_pct) }}%</td>
-                    <td class="num text-slate-400">{{ "%.2f"|format(row.ci_low_pct) }}% to {{ "%.2f"|format(row.ci_high_pct) }}%</td>
-                    <td class="num {% if row.edge_gap_pct >= 0 %}text-emerald-300{% else %}text-amber-300{% endif %}">{{ "%+.2f"|format(row.edge_gap_pct) }} pp</td>
-                    <td>
-                        {% if row.within_ci %}
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">CI contains target</span>
-                        {% else %}
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">Target outside CI</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        “pp” means percentage points. Realized edge is computed from actual bet and win amounts in SQLite; a negative value means players won more than expected in that game's finite sample.
-        “CI contains target” means the 95% confidence interval around the realized edge includes the configured {{ target_edge_pct }}% theoretical edge — the sample is statistically consistent with the target.
-    </p>
-</section>
 {% endblock %}
 
 {% block chart_init %}
@@ -187,31 +105,6 @@
                     ticks: { color: '#94a3b8', callback: (v) => v + '%' },
                     title: { display: true, text: 'House edge (%)', color: '#94a3b8' }
                 }
-            }
-        }
-    });
-
-    // Revenue mix: horizontal bar
-    const revenueMixData = {{ revenue_mix_chart | tojson }};
-    makeChart('revenueMixChart', {
-        type: 'bar',
-        data: revenueMixData,
-        options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: chartTooltip({
-                    label: (ctx) => `${formatCurrency(ctx.parsed.x)} house revenue`
-                })
-            },
-            scales: {
-                x: {
-                    grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) }
-                },
-                y: { grid: { display: false }, ticks: { color: '#94a3b8' } }
             }
         }
     });

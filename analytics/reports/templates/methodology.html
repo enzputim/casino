@@ -23,8 +23,8 @@
             Two paths share the same event schema. In the playable app, <code>@track_business_events</code> wraps game methods and writes SessionStart, Bet, Win,
             Loss and SessionEnd events to <code>analytics.db</code>. For this public dashboard, <code>scripts/seed_data.py</code> generates a documented synthetic
             player population and inserts the exact same schema, so CI can rebuild the site without running pygame. <strong class="text-slate-200">Every chart and table
-            on this site comes from that seeded SQLite database</strong>, except the explicit worked examples below and the Monte Carlo page, which recomputes its own
-            independent NumPy simulation at report-generation time.
+            on this site comes from that seeded SQLite database</strong>, except the explicit worked examples below. Every player, bet and result
+            is read from that database as-is; the pages only add percentages and theoretical comparisons on top.
         </p>
         <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 mt-5">
             <a href="#snapshot" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">1. Dataset snapshot</a>
@@ -33,10 +33,10 @@
             <a href="#formulas" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">4. Metric formulas</a>
             <a href="#playervalue" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">5. Player value</a>
             <a href="#risk" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">6. Risk &amp; volatility</a>
-            <a href="#montecarlo" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">7. Monte Carlo</a>
+            <a href="#winnerslosers" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">7. Winners &amp; losers</a>
             <a href="#limitations" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">8. Assumptions &amp; caveats</a>
             <a href="#reproduce" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">9. Reproduce locally</a>
-            <a href="monte-carlo.html" class="rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-xs text-emerald-300 hover:border-emerald-400">Open validation page →</a>
+            <a href="winners-losers.html" class="rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-xs text-emerald-300 hover:border-emerald-400">Open winners &amp; losers →</a>
         </div>
     </div>
 </section>
@@ -181,12 +181,12 @@
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-purple-500/15 border border-purple-500/25 text-purple-300 font-bold text-sm flex items-center justify-center mb-2.5">3</div>
             <h4 class="font-bold text-white text-sm">Metrics &amp; models</h4>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/metrics.py</code> computes the dashboard metrics as pandas DataFrames/dicts: unit economics, value tiers, concentration, daily P&amp;L risk and session risk. <code>analytics/monte_carlo.py</code> runs independent NumPy validation.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/metrics.py</code> computes the dashboard metrics as pandas DataFrames/dicts: unit economics, value tiers, concentration, biggest winners/losers with their theoretical chances, daily P&amp;L risk and session risk.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-300 font-bold text-sm flex items-center justify-center mb-2.5">4</div>
             <h4 class="font-bold text-white text-sm">Static rendering</h4>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/reports/generator.py</code> builds one data dict per page and renders six Jinja2 templates. Chart data is passed as real JSON arrays to Chart.js via CDN; no backend is required.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/reports/generator.py</code> builds one data dict per page and renders the Jinja2 templates. Chart data is passed as real JSON arrays to Chart.js via CDN; no backend is required.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-slate-500/20 border border-slate-600/40 text-slate-200 font-bold text-sm flex items-center justify-center mb-2.5">5</div>
@@ -199,7 +199,7 @@
                                                       │
                                                       ▼
                                              pandas analytics layer
-                                  metrics.py · segmentation.py · monte_carlo.py
+                                  metrics.py · segmentation.py
                                                       │
                                                       ▼
                                    Jinja2 templates + Chart.js (CDN)
@@ -322,6 +322,8 @@
             <p class="text-sm text-slate-400 mt-3 leading-relaxed">
                 Worked example: a player stakes $10,000 lifetime. Expected margin is <code>$10,000 × 4% = $400</code>. If that player happened to finish
                 ahead of the house, observed margin is negative even though the expected margin remains positive.
+                The Player Value table reports <code>realized_hold_% = observed_margin ÷ lifetime_wager × 100</code> per tier — the share of
+                wagers the house actually kept — instead of dollar margins, so tiers of very different sizes can be compared directly.
             </p>
         </div>
 
@@ -358,12 +360,11 @@
                 daily_GGR = Σ bet_amount(day) − Σ win_amount(day)<br>
                 daily_hold_% = daily_GGR ÷ daily wagers × 100<br>
                 session_P&amp;L = session total_bets − session total_wins<br>
-                VaR_95 = 5th percentile of daily_GGR
             </div>
             <ul class="mt-3 space-y-2 text-sm text-slate-400 list-disc list-inside leading-relaxed">
                 <li><strong class="text-slate-200">Losing day:</strong> a day where payouts exceed wagers, so daily GGR is below zero.</li>
                 <li><strong class="text-slate-200">Losing session:</strong> a session where total payouts exceed total wagers.</li>
-                <li><strong class="text-slate-200">VaR 95:</strong> the value at or below which the worst 5% of observed days fall. It is a descriptive percentile of this dataset, not a forward-looking guarantee.</li>
+                <li><strong class="text-slate-200">Daily hold range:</strong> the worst and best <code>daily_hold_%</code> observed. Comparing it with the {{ dataset.target_edge_pct }}% expectation shows how wide one day can swing around the long-run edge.</li>
             </ul>
         </div>
         <div>
@@ -375,8 +376,8 @@
                 ordinary sampling variation.
             </p>
             <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-                The Risk page reports the observed spread of these outcomes: the standard deviation of daily GGR, the 5th-percentile day, the share of
-                losing days and sessions, the worst session, and the largest single payouts. It does not model jackpots, correlated exposure or
+                The Risk page reports the observed spread of these outcomes in plain percentages: the share of losing days and losing sessions,
+                and the worst-to-best daily hold range. It does not model jackpots, correlated exposure or
                 game-specific payout distributions.
             </p>
         </div>
@@ -389,42 +390,50 @@
     </div>
 </section>
 
-<!-- 7. Monte Carlo -->
-<section id="montecarlo" class="card p-6 mb-6 scroll-mt-24">
-    <span class="section-kicker">7 · Independent Monte Carlo validation</span>
-    <h3 class="text-xl font-bold text-white mt-1">Checking the configured RTP from scratch, outside the SQLite pipeline</h3>
+<!-- 7. Winners & losers -->
+<section id="winnerslosers" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">7 · Big winners &amp; losers</span>
+    <h3 class="text-xl font-bold text-white mt-1">Real extreme players, and how likely their results were</h3>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-4">
         <div>
             <p class="text-sm text-slate-400 leading-relaxed">
-                <code>analytics/monte_carlo.py</code> simulates each of the 11 games independently with NumPy. Every game is modeled as an even-money wager:
-                stake $1, win probability <code>p = RTP ÷ 2 = 0.48</code>, payout $2 on a win. For each game it draws 100,000 independent outcomes with seed
-                12345 and computes:
+                The Winners &amp; Losers page does not invent or re-simulate anyone. It reads the existing players, assigns the same
+                wager-volume tiers as Player Value, and picks — per tier — the player with the largest actual profit and the player with the
+                largest actual loss. Player profit is from the player's point of view (<code>total_wins − total_bets</code>; the players table's
+                <code>net_revenue</code> is the same number with the house's sign).
             </p>
             <div class="formula mt-3 text-[11px]">
-                realized_edge_% = (total_staked − total_paid) ÷ total_staked × 100
-                SE(edge_%) = 2 × √(p × (1 − p) ÷ n) × 100
-                95% CI = realized_edge_% ± 1.96 × SE(edge_%)
+                expected_profit = −{{ dataset.target_edge_pct }}% × total_wagered<br>
+                typical_swing = √( 4 × p × (1−p) × Σ stake² ),  p = RTP ÷ 2 = 0.48<br>
+                score = (actual_profit − expected_profit) ÷ typical_swing<br>
+                chance = one-sided probability of finishing at least this far ahead/behind
             </div>
             <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-                The validation reports how many games produce a 95% confidence interval around the simulated edge that contains the 4.0% target. With
-                n = 100,000 bets, the CI half-width is about ±0.62 percentage points, so honest random draws should usually fall around 3.4%–4.6%.
-                Because each game is an independent 95% test, roughly 1 in 20 is expected to miss by chance; one or two amber bars across 11 games is normal
-                sampling noise.
+                Conditioning on each player's actual stake sizes is what makes the chance fair: a player who placed a few hundred large bets has
+                much wider swings than one who placed many small bets, even at the same total wagered. The score is measured in typical swings
+                (standard deviations); the page converts it to plain language — “1 in X players like this would finish at least this far
+                ahead/behind by luck alone”. The normal approximation behind it was sanity-checked by replaying featured players' exact stake
+                sequences under the 48% rule; the replay frequencies match the formula closely.
             </p>
         </div>
         <div>
             <div class="callout">
-                <strong class="text-slate-100">What it proves:</strong> that an unbiased random process with the configured 96% RTP expected value converges to a
-                4% realized edge within predicted sampling noise.
+                <strong class="text-slate-100">Why the biggest dollar result is often the least surprising:</strong> dollar size scales with
+                total wagered, while surprise scales with the score above. The population's largest dollar loser can be a 1-in-6 event, while a
+                much smaller loss over far fewer bets can be 1-in-hundreds.
             </div>
             <div class="callout amber mt-3">
-                <strong class="text-slate-100">What it does not prove:</strong> it does not replay each game's exact rule-by-rule payout table. The demo seed and
-                the Monte Carlo check use an even-money 2× abstraction for all 11 games; the playable pygame games each have their own payout math scaled through
-                <code>CONSTANTS.get_return_ratio()</code> / <code>payout_scale()</code>. The validation is a test of the RTP engine's expected value, not a
-                regulatory certification of every game implementation.
+                <strong class="text-slate-100">Crowd correction:</strong> “1 in X” describes a player identified in advance. With hundreds of
+                players, the most extreme score in the whole population is expected to reach roughly ±2.9 typical swings, and the
+                chance that at least one player reaches any given featured player's level is computed as
+                <code>1 − (1 − p)^n</code> over all players. Extremes in a crowd are expected under fair odds — that is the point of the page.
+                Separately, <code>analytics/monte_carlo.py</code> remains in the repository as a standalone NumPy RTP check, but it has no
+                dashboard page: the Unit Economics chart already shows realized vs target edge per game.
             </div>
             <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-                See the <a href="monte-carlo.html" class="text-emerald-400 hover:text-emerald-300">Monte Carlo Validation page</a> for the full result table, chart and confidence intervals.
+                Caveat: stakes are treated as fixed for the chance calculation, even though the seed capped bets at the remaining balance and
+                stopped sessions when a balance ran out. For the featured players (hundreds to over a thousand bets) this approximation is
+                immaterial; it would matter for a player with a handful of bets.
             </p>
         </div>
     </div>
@@ -445,7 +454,7 @@
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">Finite samples are noisy</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Realized house edges, daily P&amp;L and small-tier averages vary with sample size. Confidence intervals are shown for per-game house edges and Monte Carlo results; a single day, session or small-tier average should be read as directional, not exact.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Realized house edges, daily P&amp;L, individual player results and small-tier averages vary with sample size. Confidence intervals are shown for per-game house edges, and every featured player's chance is stated explicitly; a single day, session or player should be read as directional, not exact.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">No behavioural modelling</p>
@@ -453,7 +462,7 @@
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">Risk is descriptive, not predictive</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">VaR and losing-day rates are percentiles of the simulated history. They are not forecasts, stress tests or regulatory capital calculations, and they omit jackpot liability and correlated game exposure.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Losing-day and losing-session rates are frequencies in the simulated history. They are not forecasts, stress tests or regulatory capital calculations, and they omit jackpot liability and correlated game exposure.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">Static snapshot, CDN assets, shifting dates</p>
@@ -481,7 +490,7 @@ python -m venv .venv
 # 3. Regenerate the static dashboard into docs/
 .venv/bin/python -m scripts.generate_reports --output docs
 
-# 4. Run the independent Monte Carlo RTP validation
+# 4. (Optional) Run the standalone Monte Carlo RTP check kept in the repo
 .venv/bin/python -m scripts.run_simulation --hands 100000
 
 # 5. Quality gates (also run in CI)

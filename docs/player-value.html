@@ -172,9 +172,9 @@
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z"></path></svg>
                     <span class="font-medium">Risk &amp; Volatility</span>
                 </a>
-                <a href="monte-carlo.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
-                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                    <span class="font-medium">Monte Carlo Validation</span>
+                <a href="winners-losers.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.05 10.1c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                    <span class="font-medium">Big Winners &amp; Losers</span>
                 </a>
                 <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
                     <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 16:54 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 15, 2026 · 19:26 UTC</span>
                     </div>
                 </div>
             </header>
@@ -222,10 +222,10 @@
             </p>
         </div>
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Expected margin</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Expected vs realized hold</p>
             <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                Expected house margin = lifetime wager × 4.0% target margin. It is an expectation implied by the configured RTP,
-                not cash already collected. Observed margin is shown alongside so the gap is visible.
+                Every tier is expected to hold 4.0% of its wager volume. The tier table shows each tier's
+                realized hold % — what the house actually kept per dollar wagered — so tiers can be compared directly.
             </p>
         </div>
     </div>
@@ -249,9 +249,9 @@
         <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of players, largest first, needed to reach half of all wagers.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Median Lifetime Wager</p>
-        <p class="text-3xl font-extrabold text-purple-400 mt-2">$6.09K</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">The middle player's total stakes across 600 players.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Players Who Beat the House</p>
+        <p class="text-3xl font-extrabold text-purple-400 mt-2">24.2%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">145 of 600 players finished net ahead — despite a 4.0% expected loss on every bet.</p>
     </div>
 </section>
 
@@ -284,8 +284,8 @@
 <section class="card p-6 mb-6">
     <h3 class="text-lg font-bold text-white">Value tier detail</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Wager totals are observed. Expected margin applies the 4.0% target to each tier's volume. Observed margin is the realized
-        wagers-minus-payouts result and can be negative for a tier when its players won more than expected in this sample.
+        The chart above shows each tier's share of players vs share of volume. This table adds what the chart cannot: how big each tier bets
+        compared with the average player, and the hold % each tier actually realized against the 4.0% expected.
     </p>
     <div class="table-wrap">
         <table class="data-table">
@@ -293,12 +293,8 @@
                 <tr>
                     <th>Tier</th>
                     <th class="num">Players</th>
-                    <th class="num">Player %</th>
-                    <th class="num">Wager Volume</th>
-                    <th class="num">Volume %</th>
-                    <th class="num">Avg Wager / Player</th>
-                    <th class="num">Expected Margin</th>
-                    <th class="num">Observed Margin</th>
+                    <th class="num">Avg Wager vs Avg Player</th>
+                    <th class="num">Realized Hold %</th>
                 </tr>
             </thead>
             <tbody>
@@ -306,170 +302,52 @@
                 <tr>
                     <td class="font-semibold text-amber-300">Whale</td>
                     <td class="num">30</td>
-                    <td class="num">5.0%</td>
-                    <td class="num">$6M</td>
-                    <td class="num font-bold text-blue-300">47.2%</td>
-                    <td class="num">$190.38K</td>
-                    <td class="num text-emerald-300">$228.45K</td>
-                    <td class="num text-slate-300">$206.12K</td>
+                    <td class="num">9.44×</td>
+                    <td class="num font-bold text-emerald-300">+3.61%</td>
                 </tr>
                 
                 <tr>
                     <td class="font-semibold text-emerald-300">High Value</td>
                     <td class="num">90</td>
-                    <td class="num">15.0%</td>
-                    <td class="num">$4M</td>
-                    <td class="num font-bold text-blue-300">31.2%</td>
-                    <td class="num">$41.92K</td>
-                    <td class="num text-emerald-300">$150.90K</td>
-                    <td class="num text-slate-300">$149.76K</td>
+                    <td class="num">2.08×</td>
+                    <td class="num font-bold text-emerald-300">+3.97%</td>
                 </tr>
                 
                 <tr>
                     <td class="font-semibold text-white">Regular</td>
                     <td class="num">360</td>
-                    <td class="num">60.0%</td>
-                    <td class="num">$3M</td>
-                    <td class="num font-bold text-blue-300">21.0%</td>
-                    <td class="num">$7.05K</td>
-                    <td class="num text-emerald-300">$101.46K</td>
-                    <td class="num text-slate-300">$101.03K</td>
+                    <td class="num">0.35×</td>
+                    <td class="num font-bold text-emerald-300">+3.98%</td>
                 </tr>
                 
                 <tr>
                     <td class="font-semibold text-white">Minnow</td>
                     <td class="num">120</td>
-                    <td class="num">20.0%</td>
-                    <td class="num">$77K</td>
-                    <td class="num font-bold text-blue-300">0.6%</td>
-                    <td class="num">$638.51</td>
-                    <td class="num text-emerald-300">$3.06K</td>
-                    <td class="num text-slate-300">$3.53K</td>
+                    <td class="num">0.03×</td>
+                    <td class="num font-bold text-emerald-300">+4.61%</td>
                 </tr>
                 
             </tbody>
         </table>
     </div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        Target hold is 4.0%. A tier above it kept more per dollar wagered than expected in this sample; below it, less. Tier averages over hundreds of players are close to target — individual luck is on the next page.
+    </p>
 </section>
 
-<!-- Top players -->
+<!-- Whale winner teaser -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Largest players by lifetime wager</h3>
+    <h3 class="text-lg font-bold text-white">Did any whale beat the house?</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        The ten largest accounts in the simulated population. Player IDs are synthetic. "Avg Wager / Session" is lifetime wager divided by that
-        player's session count.
+        As a group, no: whales were profitable for the house. Individually, 1 of 30 whale-tier
+        players finished ahead
+        (player_0316, +$5K overall).
+        The <a href="winners-losers.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">Big Winners &amp; Losers page</a> shows
+        that player in full, the biggest winner and loser in every tier, and how likely each result was by pure chance.
     </p>
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Player</th>
-                    <th class="num">Sessions</th>
-                    <th class="num">Lifetime Wager</th>
-                    <th class="num">Avg Wager / Session</th>
-                    <th class="num">Expected Margin</th>
-                    <th class="num">Observed Margin</th>
-                </tr>
-            </thead>
-            <tbody>
-                
-                <tr>
-                    <td class="font-semibold text-white">player_0116</td>
-                    <td class="num">29</td>
-                    <td class="num">$345K</td>
-                    <td class="num">$11.91K</td>
-                    <td class="num text-emerald-300">$13.81K</td>
-                    <td class="num text-slate-300">$18.85K</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">player_0272</td>
-                    <td class="num">20</td>
-                    <td class="num">$296K</td>
-                    <td class="num">$14.81K</td>
-                    <td class="num text-emerald-300">$11.85K</td>
-                    <td class="num text-slate-300">$20.01K</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">player_0200</td>
-                    <td class="num">21</td>
-                    <td class="num">$294K</td>
-                    <td class="num">$13.98K</td>
-                    <td class="num text-emerald-300">$11.74K</td>
-                    <td class="num text-slate-300">$5.66K</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">player_0195</td>
-                    <td class="num">21</td>
-                    <td class="num">$284K</td>
-                    <td class="num">$13.54K</td>
-                    <td class="num text-emerald-300">$11.38K</td>
-                    <td class="num text-slate-300">$3.54K</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">player_0421</td>
-                    <td class="num">21</td>
-                    <td class="num">$284K</td>
-                    <td class="num">$13.53K</td>
-                    <td class="num text-emerald-300">$11.37K</td>
-                    <td class="num text-slate-300">$19.46K</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">player_0598</td>
-                    <td class="num">23</td>
-                    <td class="num">$284K</td>
-                    <td class="num">$12.34K</td>
-                    <td class="num text-emerald-300">$11.35K</td>
-                    <td class="num text-slate-300">$16.60K</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">player_0119</td>
-                    <td class="num">21</td>
-                    <td class="num">$272K</td>
-                    <td class="num">$12.98K</td>
-                    <td class="num text-emerald-300">$10.90K</td>
-                    <td class="num text-slate-300">$13.60K</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">player_0242</td>
-                    <td class="num">22</td>
-                    <td class="num">$258K</td>
-                    <td class="num">$11.74K</td>
-                    <td class="num text-emerald-300">$10.33K</td>
-                    <td class="num text-slate-300">$4.55K</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">player_0583</td>
-                    <td class="num">19</td>
-                    <td class="num">$242K</td>
-                    <td class="num">$12.71K</td>
-                    <td class="num text-emerald-300">$9.66K</td>
-                    <td class="num text-slate-300">$10.93K</td>
-                </tr>
-                
-                <tr>
-                    <td class="font-semibold text-white">player_0575</td>
-                    <td class="num">27</td>
-                    <td class="num">$240K</td>
-                    <td class="num">$8.88K</td>
-                    <td class="num text-emerald-300">$9.59K</td>
-                    <td class="num text-slate-300">$7.89K</td>
-                </tr>
-                
-            </tbody>
-        </table>
-    </div>
-    <div class="callout mt-5">
+    <div class="callout">
         <strong class="text-slate-100">Why this matters:</strong> a small group supplies a large share of wager volume, so a change in their staking
-        moves total volume — and therefore expected margin — far more than a change among the long tail. Observed margin will still differ from
-        expected margin in any finite sample because individual results are random.
+        moves total volume — and therefore expected margin — far more than a change among the long tail.
     </div>
 </section>
 

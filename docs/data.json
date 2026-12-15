@@ -145,16 +145,14 @@
         }
       ]
     },
-    "momentum": {
-      "best_week_label": "Oct 26",
-      "best_week_revenue": 66200.67,
-      "latest_week_label": "Dec 14",
-      "latest_week_revenue": 17646.34,
-      "avg_weekly_revenue": 35417.73,
-      "weeks_tracked": 13
+    "preview": {
+      "top_5_wager_share": 47.2,
+      "players_for_half_pct": 5.8,
+      "losing_day_pct": 10.7,
+      "pct_finished_ahead": 24.2
     },
-    "generated_at": "2026-12-15T16:54:52.611972Z",
-    "generated_display": "Dec 15, 2026 \u00b7 16:54 UTC",
+    "generated_at": "2026-12-15T19:26:58.196251Z",
+    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -183,206 +181,6 @@
       "total_wins": 11636406.18,
       "total_losses": 460430.5
     },
-    "house_edge_table": [
-      {
-        "game_name": "Mines",
-        "total_bets": 1104793.17,
-        "bet_count": 23404,
-        "avg_bet": 47.20531404888053,
-        "total_wins": 1052237.64,
-        "win_count": 11209,
-        "total_losses": 52555.53000000003,
-        "house_edge_pct": 4.76,
-        "hold_pct": 4.76,
-        "win_rate_pct": 47.89,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": 0.76,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 3.48,
-        "ci_high_pct": 6.04,
-        "within_ci": true
-      },
-      {
-        "game_name": "Pump",
-        "total_bets": 1102756.98,
-        "bet_count": 23423,
-        "avg_bet": 47.08009136319003,
-        "total_wins": 1063283.7,
-        "win_count": 11223,
-        "total_losses": 39473.28000000003,
-        "house_edge_pct": 3.58,
-        "hold_pct": 3.58,
-        "win_rate_pct": 47.91,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": -0.42,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 2.3,
-        "ci_high_pct": 4.86,
-        "within_ci": true
-      },
-      {
-        "game_name": "Blackjack",
-        "total_bets": 1102422.05,
-        "bet_count": 23429,
-        "avg_bet": 47.05373895599471,
-        "total_wins": 1050176.3,
-        "win_count": 11207,
-        "total_losses": 52245.75,
-        "house_edge_pct": 4.74,
-        "hold_pct": 4.74,
-        "win_rate_pct": 47.83,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": 0.74,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 3.46,
-        "ci_high_pct": 6.02,
-        "within_ci": true
-      },
-      {
-        "game_name": "CoinFlip",
-        "total_bets": 1101702.8,
-        "bet_count": 23415,
-        "avg_bet": 47.05115524236601,
-        "total_wins": 1041325.68,
-        "win_count": 11180,
-        "total_losses": 60377.119999999995,
-        "house_edge_pct": 5.48,
-        "hold_pct": 5.48,
-        "win_rate_pct": 47.75,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": 1.48,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 4.2,
-        "ci_high_pct": 6.76,
-        "within_ci": false
-      },
-      {
-        "game_name": "Dice",
-        "total_bets": 1099754.35,
-        "bet_count": 23414,
-        "avg_bet": 46.969947467327245,
-        "total_wins": 1049263.6,
-        "win_count": 11191,
-        "total_losses": 50490.75,
-        "house_edge_pct": 4.59,
-        "hold_pct": 4.59,
-        "win_rate_pct": 47.8,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": 0.59,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 3.31,
-        "ci_high_pct": 5.87,
-        "within_ci": true
-      },
-      {
-        "game_name": "Plinko",
-        "total_bets": 1099499.15,
-        "bet_count": 23404,
-        "avg_bet": 46.97911254486412,
-        "total_wins": 1054272.22,
-        "win_count": 11212,
-        "total_losses": 45226.929999999935,
-        "house_edge_pct": 4.11,
-        "hold_pct": 4.11,
-        "win_rate_pct": 47.91,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": 0.11,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 2.83,
-        "ci_high_pct": 5.39,
-        "within_ci": true
-      },
-      {
-        "game_name": "Keno",
-        "total_bets": 1098969.33,
-        "bet_count": 23423,
-        "avg_bet": 46.91838492080434,
-        "total_wins": 1062319.62,
-        "win_count": 11268,
-        "total_losses": 36649.70999999996,
-        "house_edge_pct": 3.33,
-        "hold_pct": 3.33,
-        "win_rate_pct": 48.11,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": -0.67,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 2.05,
-        "ci_high_pct": 4.61,
-        "within_ci": true
-      },
-      {
-        "game_name": "HiLo",
-        "total_bets": 1098699.25,
-        "bet_count": 23414,
-        "avg_bet": 46.92488468437687,
-        "total_wins": 1066981.2,
-        "win_count": 11320,
-        "total_losses": 31718.050000000047,
-        "house_edge_pct": 2.89,
-        "hold_pct": 2.89,
-        "win_rate_pct": 48.35,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": -1.11,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 1.61,
-        "ci_high_pct": 4.17,
-        "within_ci": true
-      },
-      {
-        "game_name": "DragonTower",
-        "total_bets": 1098273.2,
-        "bet_count": 23415,
-        "avg_bet": 46.90468503096306,
-        "total_wins": 1064941.76,
-        "win_count": 11366,
-        "total_losses": 33331.439999999944,
-        "house_edge_pct": 3.03,
-        "hold_pct": 3.03,
-        "win_rate_pct": 48.54,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": -0.97,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 1.75,
-        "ci_high_pct": 4.31,
-        "within_ci": true
-      },
-      {
-        "game_name": "Limbo",
-        "total_bets": 1096209.5,
-        "bet_count": 23415,
-        "avg_bet": 46.816549220585095,
-        "total_wins": 1063976.82,
-        "win_count": 11431,
-        "total_losses": 32232.679999999935,
-        "house_edge_pct": 2.94,
-        "hold_pct": 2.94,
-        "win_rate_pct": 48.82,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": -1.06,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 1.66,
-        "ci_high_pct": 4.22,
-        "within_ci": true
-      },
-      {
-        "game_name": "Roulette",
-        "total_bets": 1093756.9,
-        "bet_count": 23423,
-        "avg_bet": 46.69585023267728,
-        "total_wins": 1067627.64,
-        "win_count": 11347,
-        "total_losses": 26129.26000000001,
-        "house_edge_pct": 2.39,
-        "hold_pct": 2.39,
-        "win_rate_pct": 48.44,
-        "target_edge_pct": 4.0,
-        "edge_gap_pct": -1.61,
-        "ci_half_pct": 1.28,
-        "ci_low_pct": 1.11,
-        "ci_high_pct": 3.67,
-        "within_ci": false
-      }
-    ],
     "house_edge_chart": {
       "labels": [
         "Mines",
@@ -460,41 +258,6 @@
         }
       ]
     },
-    "revenue_mix_chart": {
-      "labels": [
-        "CoinFlip",
-        "Mines",
-        "Blackjack",
-        "Dice",
-        "Plinko",
-        "Pump",
-        "Keno",
-        "DragonTower",
-        "Limbo",
-        "HiLo",
-        "Roulette"
-      ],
-      "datasets": [
-        {
-          "label": "House Revenue ($)",
-          "data": [
-            60377.119999999995,
-            52555.53000000003,
-            52245.75,
-            50490.75,
-            45226.929999999935,
-            39473.28000000003,
-            36649.70999999996,
-            33331.439999999944,
-            32232.679999999935,
-            31718.050000000047,
-            26129.26000000001
-          ],
-          "backgroundColor": "rgba(60, 180, 120, 0.8)",
-          "borderRadius": 5
-        }
-      ]
-    },
     "bet_dist_chart": {
       "labels": [
         "$0-1",
@@ -542,13 +305,13 @@
         }
       ]
     },
-    "overall_avg_bet": 46.96,
     "games_within_ci": 9,
+    "games_above_target": 5,
     "game_count": 11,
     "target_edge_pct": 4.0,
     "target_rtp_pct": 96.0,
-    "generated_at": "2026-12-15T16:54:52.611972Z",
-    "generated_display": "Dec 15, 2026 \u00b7 16:54 UTC",
+    "generated_at": "2026-12-15T19:26:58.196251Z",
+    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -581,7 +344,9 @@
         "avg_sessions": 18.8,
         "player_pct": 5.0,
         "wager_share_pct": 47.2,
-        "margin_share_pct": 47.2
+        "margin_share_pct": 47.2,
+        "realized_hold_pct": 3.61,
+        "avg_vs_average_player": 9.44
       },
       {
         "tier": "High Value",
@@ -594,7 +359,9 @@
         "avg_sessions": 11.9,
         "player_pct": 15.0,
         "wager_share_pct": 31.2,
-        "margin_share_pct": 31.2
+        "margin_share_pct": 31.2,
+        "realized_hold_pct": 3.97,
+        "avg_vs_average_player": 2.08
       },
       {
         "tier": "Regular",
@@ -607,7 +374,9 @@
         "avg_sessions": 6.4,
         "player_pct": 60.0,
         "wager_share_pct": 21.0,
-        "margin_share_pct": 21.0
+        "margin_share_pct": 21.0,
+        "realized_hold_pct": 3.98,
+        "avg_vs_average_player": 0.35
       },
       {
         "tier": "Minnow",
@@ -620,7 +389,9 @@
         "avg_sessions": 3.2,
         "player_pct": 20.0,
         "wager_share_pct": 0.6,
-        "margin_share_pct": 0.6
+        "margin_share_pct": 0.6,
+        "realized_hold_pct": 4.61,
+        "avg_vs_average_player": 0.03
       }
     ],
     "tier_chart": {
@@ -2486,98 +2257,21 @@
         }
       ]
     },
-    "top_players": [
-      {
-        "player_id": "player_0116",
-        "sessions": 29,
-        "total_wager": 345372.88,
-        "avg_wager_per_session": 11909.41,
-        "expected_margin": 13814.92,
-        "observed_margin": 18853.76
-      },
-      {
-        "player_id": "player_0272",
-        "sessions": 20,
-        "total_wager": 296276.17,
-        "avg_wager_per_session": 14813.81,
-        "expected_margin": 11851.05,
-        "observed_margin": 20010.15
-      },
-      {
-        "player_id": "player_0200",
-        "sessions": 21,
-        "total_wager": 293535.11,
-        "avg_wager_per_session": 13977.86,
-        "expected_margin": 11741.4,
-        "observed_margin": 5661.81
-      },
-      {
-        "player_id": "player_0195",
-        "sessions": 21,
-        "total_wager": 284429.07,
-        "avg_wager_per_session": 13544.24,
-        "expected_margin": 11377.16,
-        "observed_margin": 3538.37
-      },
-      {
-        "player_id": "player_0421",
-        "sessions": 21,
-        "total_wager": 284207.48,
-        "avg_wager_per_session": 13533.69,
-        "expected_margin": 11368.3,
-        "observed_margin": 19458.28
-      },
-      {
-        "player_id": "player_0598",
-        "sessions": 23,
-        "total_wager": 283869.97,
-        "avg_wager_per_session": 12342.17,
-        "expected_margin": 11354.8,
-        "observed_margin": 16604.77
-      },
-      {
-        "player_id": "player_0119",
-        "sessions": 21,
-        "total_wager": 272476.19,
-        "avg_wager_per_session": 12975.06,
-        "expected_margin": 10899.05,
-        "observed_margin": 13599.81
-      },
-      {
-        "player_id": "player_0242",
-        "sessions": 22,
-        "total_wager": 258192.37,
-        "avg_wager_per_session": 11736.02,
-        "expected_margin": 10327.69,
-        "observed_margin": 4554.81
-      },
-      {
-        "player_id": "player_0583",
-        "sessions": 19,
-        "total_wager": 241563.08,
-        "avg_wager_per_session": 12713.85,
-        "expected_margin": 9662.52,
-        "observed_margin": 10932.62
-      },
-      {
-        "player_id": "player_0575",
-        "sessions": 27,
-        "total_wager": 239681.73,
-        "avg_wager_per_session": 8877.1,
-        "expected_margin": 9587.27,
-        "observed_margin": 7890.05
-      }
-    ],
     "kpis": {
       "top_5_wager_share": 47.2,
       "top_20_wager_share": 78.4,
       "players_for_half_pct": 5.8,
-      "median_lifetime_wager": 6094.6,
+      "players_finished_ahead_pct": 24.2,
+      "players_ahead_count": 145,
+      "whale_count": 30,
+      "whales_ahead_count": 1,
+      "top_whale_winner_id": "player_0316",
+      "top_whale_winner_profit": 4872.2,
       "total_players": 600
     },
     "target_margin_pct": 4.0,
-    "generated_at": "2026-12-15T16:54:52.611972Z",
-    "generated_display": "Dec 15, 2026 \u00b7 16:54 UTC",
+    "generated_at": "2026-12-15T19:26:58.196251Z",
+    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2597,6 +2291,398 @@
       "cohorts": 8
     },
     "target_edge_pct": 4.0,
+    "target_rtp_pct": 96.0
+  },
+  "winners-losers": {
+    "featured": [
+      {
+        "player_id": "player_0316",
+        "tier": "Whale",
+        "outcome": "Winner",
+        "sessions": 12,
+        "bets": 632,
+        "days_active": 40,
+        "wager": 109627.98,
+        "player_profit": 4872.2,
+        "expected_profit": -4385.12,
+        "typical_swing": 4597.99,
+        "net_pct_of_wager": 4.4,
+        "win_rate_pct": 52.4,
+        "z": 2.01,
+        "p_one_sided": 0.022,
+        "chance_one_in_x": 45,
+        "chance_someone_pct": 100
+      },
+      {
+        "player_id": "player_0272",
+        "tier": "Whale",
+        "outcome": "Loser",
+        "sessions": 20,
+        "bets": 1294,
+        "days_active": 52,
+        "wager": 296276.17,
+        "player_profit": -20010.15,
+        "expected_profit": -11851.05,
+        "typical_swing": 8709.27,
+        "net_pct_of_wager": -6.8,
+        "win_rate_pct": 47.1,
+        "z": -0.94,
+        "p_one_sided": 0.1744,
+        "chance_one_in_x": 6,
+        "chance_someone_pct": 100
+      },
+      {
+        "player_id": "player_0350",
+        "tier": "High Value",
+        "outcome": "Winner",
+        "sessions": 14,
+        "bets": 862,
+        "days_active": 63,
+        "wager": 71894.79,
+        "player_profit": 4151.31,
+        "expected_profit": -2875.79,
+        "typical_swing": 2585.26,
+        "net_pct_of_wager": 5.8,
+        "win_rate_pct": 52.3,
+        "z": 2.72,
+        "p_one_sided": 0.0033,
+        "chance_one_in_x": 305,
+        "chance_someone_pct": 86
+      },
+      {
+        "player_id": "player_0221",
+        "tier": "High Value",
+        "outcome": "Loser",
+        "sessions": 20,
+        "bets": 1122,
+        "days_active": 39,
+        "wager": 85026.74,
+        "player_profit": -8462.08,
+        "expected_profit": -3401.07,
+        "typical_swing": 2685.19,
+        "net_pct_of_wager": -10.0,
+        "win_rate_pct": 44.9,
+        "z": -1.88,
+        "p_one_sided": 0.0297,
+        "chance_one_in_x": 34,
+        "chance_someone_pct": 100
+      },
+      {
+        "player_id": "player_0268",
+        "tier": "Regular",
+        "outcome": "Winner",
+        "sessions": 6,
+        "bets": 365,
+        "days_active": 45,
+        "wager": 9278.58,
+        "player_profit": 1008.36,
+        "expected_profit": -371.14,
+        "typical_swing": 512.66,
+        "net_pct_of_wager": 10.9,
+        "win_rate_pct": 54.8,
+        "z": 2.69,
+        "p_one_sided": 0.0036,
+        "chance_one_in_x": 281,
+        "chance_someone_pct": 88
+      },
+      {
+        "player_id": "player_0325",
+        "tier": "Regular",
+        "outcome": "Loser",
+        "sessions": 10,
+        "bets": 569,
+        "days_active": 72,
+        "wager": 17299.45,
+        "player_profit": -2358.15,
+        "expected_profit": -691.98,
+        "typical_swing": 764.43,
+        "net_pct_of_wager": -13.6,
+        "win_rate_pct": 43.4,
+        "z": -2.18,
+        "p_one_sided": 0.0146,
+        "chance_one_in_x": 68,
+        "chance_someone_pct": 100
+      },
+      {
+        "player_id": "player_0466",
+        "tier": "Minnow",
+        "outcome": "Winner",
+        "sessions": 2,
+        "bets": 104,
+        "days_active": 7,
+        "wager": 1133.58,
+        "player_profit": 227.76,
+        "expected_profit": -45.34,
+        "typical_swing": 118.41,
+        "net_pct_of_wager": 20.1,
+        "win_rate_pct": 57.7,
+        "z": 2.31,
+        "p_one_sided": 0.0105,
+        "chance_one_in_x": 95,
+        "chance_someone_pct": 100
+      },
+      {
+        "player_id": "player_0387",
+        "tier": "Minnow",
+        "outcome": "Loser",
+        "sessions": 2,
+        "bets": 102,
+        "days_active": 11,
+        "wager": 1195.99,
+        "player_profit": -220.73,
+        "expected_profit": -47.84,
+        "typical_swing": 124.56,
+        "net_pct_of_wager": -18.5,
+        "win_rate_pct": 40.2,
+        "z": -1.39,
+        "p_one_sided": 0.0826,
+        "chance_one_in_x": 12,
+        "chance_someone_pct": 100
+      }
+    ],
+    "most_unusual_winner": {
+      "player_id": "player_0350",
+      "tier": "High Value",
+      "outcome": "Winner",
+      "sessions": 14,
+      "bets": 862,
+      "days_active": 63,
+      "wager": 71894.79,
+      "player_profit": 4151.31,
+      "expected_profit": -2875.79,
+      "typical_swing": 2585.26,
+      "net_pct_of_wager": 5.8,
+      "win_rate_pct": 52.3,
+      "z": 2.72,
+      "p_one_sided": 0.0033,
+      "chance_one_in_x": 305,
+      "chance_someone_pct": 86
+    },
+    "most_unusual_loser": {
+      "player_id": "player_0480",
+      "tier": "Regular",
+      "outcome": "Loser",
+      "sessions": 4,
+      "bets": 247,
+      "days_active": 47,
+      "wager": 6263.02,
+      "player_profit": -1456.2,
+      "expected_profit": -250.52,
+      "typical_swing": 421.53,
+      "net_pct_of_wager": -23.3,
+      "win_rate_pct": 40.1,
+      "z": -2.86,
+      "p_one_sided": 0.0021,
+      "chance_one_in_x": 473,
+      "chance_someone_pct": 72
+    },
+    "biggest_loser_dollar": {
+      "player_id": "player_0272",
+      "tier": "Whale",
+      "outcome": "Loser",
+      "sessions": 20,
+      "bets": 1294,
+      "days_active": 52,
+      "wager": 296276.17,
+      "player_profit": -20010.15,
+      "expected_profit": -11851.05,
+      "typical_swing": 8709.27,
+      "net_pct_of_wager": -6.8,
+      "win_rate_pct": 47.1,
+      "z": -0.94,
+      "p_one_sided": 0.1744,
+      "chance_one_in_x": 6,
+      "chance_someone_pct": 100
+    },
+    "kpis": {
+      "total_players": 600,
+      "players_ahead": 145,
+      "pct_finished_ahead": 24.2,
+      "max_abs_z": 2.86,
+      "expected_max_abs_z": 2.94,
+      "pct_abs_gt_2": 3.8,
+      "count_abs_gt_3": 0
+    },
+    "histogram": {
+      "labels": [
+        "-3.5 to -3.0",
+        "-3.0 to -2.5",
+        "-2.5 to -2.0",
+        "-2.0 to -1.5",
+        "-1.5 to -1.0",
+        "-1.0 to -0.5",
+        "-0.5 to +0.0",
+        "+0.0 to +0.5",
+        "+0.5 to +1.0",
+        "+1.0 to +1.5",
+        "+1.5 to +2.0",
+        "+2.0 to +2.5",
+        "+2.5 to +3.0",
+        "+3.0 to +3.5"
+      ],
+      "counts": [
+        0,
+        5,
+        9,
+        21,
+        45,
+        88,
+        131,
+        121,
+        84,
+        53,
+        34,
+        7,
+        2,
+        0
+      ],
+      "expected_counts": [
+        0.7,
+        2.9,
+        9.9,
+        26.4,
+        55.1,
+        89.9,
+        114.9,
+        114.9,
+        89.9,
+        55.1,
+        26.4,
+        9.9,
+        2.9,
+        0.7
+      ]
+    },
+    "win_prob_pct": 48.0,
+    "target_edge_pct": 4.0,
+    "swing_chart": {
+      "labels": [
+        "player_0316 (Whale winner)",
+        "player_0272 (Whale loser)",
+        "player_0350 (High Value winner)",
+        "player_0221 (High Value loser)",
+        "player_0268 (Regular winner)",
+        "player_0325 (Regular loser)",
+        "player_0466 (Minnow winner)",
+        "player_0387 (Minnow loser)"
+      ],
+      "datasets": [
+        {
+          "label": "Typical swings from expected result",
+          "data": [
+            2.01,
+            -0.94,
+            2.72,
+            -1.88,
+            2.69,
+            -2.18,
+            2.31,
+            -1.39
+          ],
+          "backgroundColor": [
+            "rgba(60, 180, 120, 0.85)",
+            "rgba(239, 68, 68, 0.8)",
+            "rgba(60, 180, 120, 0.85)",
+            "rgba(239, 68, 68, 0.8)",
+            "rgba(60, 180, 120, 0.85)",
+            "rgba(239, 68, 68, 0.8)",
+            "rgba(60, 180, 120, 0.85)",
+            "rgba(239, 68, 68, 0.8)"
+          ],
+          "borderRadius": 5
+        }
+      ]
+    },
+    "histogram_chart": {
+      "labels": [
+        "-3.5 to -3.0",
+        "-3.0 to -2.5",
+        "-2.5 to -2.0",
+        "-2.0 to -1.5",
+        "-1.5 to -1.0",
+        "-1.0 to -0.5",
+        "-0.5 to +0.0",
+        "+0.0 to +0.5",
+        "+0.5 to +1.0",
+        "+1.0 to +1.5",
+        "+1.5 to +2.0",
+        "+2.0 to +2.5",
+        "+2.5 to +3.0",
+        "+3.0 to +3.5"
+      ],
+      "datasets": [
+        {
+          "type": "bar",
+          "label": "Players (actual)",
+          "data": [
+            0,
+            5,
+            9,
+            21,
+            45,
+            88,
+            131,
+            121,
+            84,
+            53,
+            34,
+            7,
+            2,
+            0
+          ],
+          "backgroundColor": "rgba(59, 130, 246, 0.8)",
+          "borderRadius": 4,
+          "order": 2
+        },
+        {
+          "type": "line",
+          "label": "Expected if pure chance",
+          "data": [
+            0.7,
+            2.9,
+            9.9,
+            26.4,
+            55.1,
+            89.9,
+            114.9,
+            114.9,
+            89.9,
+            55.1,
+            26.4,
+            9.9,
+            2.9,
+            0.7
+          ],
+          "borderColor": "rgba(245, 158, 11, 0.95)",
+          "backgroundColor": "rgba(245, 158, 11, 0.0)",
+          "borderWidth": 2,
+          "pointRadius": 0,
+          "fill": false,
+          "tension": 0.3,
+          "order": 1
+        }
+      ]
+    },
+    "generated_at": "2026-12-15T19:26:58.196251Z",
+    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
+    "dataset": {
+      "players": 600,
+      "sessions": 4344,
+      "bets": 257579,
+      "games": 11,
+      "total_wagered": 12096836.68,
+      "avg_bet": 46.96,
+      "avg_sessions_per_player": 7.2,
+      "avg_bets_per_player": 429.3,
+      "first_activity": "2026-09-23T21:07:31.000000Z",
+      "last_activity": "2026-12-15T12:57:35.431218Z",
+      "target_edge_pct": 4.0,
+      "target_rtp_pct": 96.0,
+      "simulation_seed": 42,
+      "window_days": 84,
+      "cohort_window_days": 56,
+      "cohorts": 8
+    },
     "target_rtp_pct": 96.0
   },
   "risk": {
@@ -2721,8 +2807,8 @@
         "date": "2026-11-10"
       }
     ],
-    "generated_at": "2026-12-15T16:54:52.611972Z",
-    "generated_display": "Dec 15, 2026 \u00b7 16:54 UTC",
+    "generated_at": "2026-12-15T19:26:58.196251Z",
+    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2743,269 +2829,6 @@
     },
     "target_edge_pct": 4.0,
     "target_rtp_pct": 96.0
-  },
-  "monte-carlo": {
-    "validation_results": [
-      {
-        "game_name": "Blackjack",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 4.07,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 3.45,
-        "ci_high_pct": 4.69,
-        "win_rate_pct": 47.96,
-        "within_ci": true
-      },
-      {
-        "game_name": "CoinFlip",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 3.98,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 3.36,
-        "ci_high_pct": 4.6,
-        "win_rate_pct": 48.01,
-        "within_ci": true
-      },
-      {
-        "game_name": "Dice",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 3.98,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 3.36,
-        "ci_high_pct": 4.6,
-        "win_rate_pct": 48.01,
-        "within_ci": true
-      },
-      {
-        "game_name": "DragonTower",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 3.73,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 3.11,
-        "ci_high_pct": 4.35,
-        "win_rate_pct": 48.14,
-        "within_ci": true
-      },
-      {
-        "game_name": "HiLo",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 3.3,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 2.68,
-        "ci_high_pct": 3.92,
-        "win_rate_pct": 48.35,
-        "within_ci": false
-      },
-      {
-        "game_name": "Keno",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 4.03,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 3.41,
-        "ci_high_pct": 4.65,
-        "win_rate_pct": 47.98,
-        "within_ci": true
-      },
-      {
-        "game_name": "Limbo",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 4.58,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 3.96,
-        "ci_high_pct": 5.2,
-        "win_rate_pct": 47.71,
-        "within_ci": true
-      },
-      {
-        "game_name": "Mines",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 4.58,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 3.96,
-        "ci_high_pct": 5.2,
-        "win_rate_pct": 47.71,
-        "within_ci": true
-      },
-      {
-        "game_name": "Plinko",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 3.34,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 2.72,
-        "ci_high_pct": 3.96,
-        "win_rate_pct": 48.33,
-        "within_ci": false
-      },
-      {
-        "game_name": "Pump",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 3.85,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 3.23,
-        "ci_high_pct": 4.47,
-        "win_rate_pct": 48.07,
-        "within_ci": true
-      },
-      {
-        "game_name": "Roulette",
-        "theoretical_edge_pct": 4.0,
-        "simulated_edge_pct": 3.79,
-        "ci_half_width_pct": 0.62,
-        "ci_low_pct": 3.17,
-        "ci_high_pct": 4.41,
-        "win_rate_pct": 48.1,
-        "within_ci": true
-      }
-    ],
-    "validation_summary": {
-      "games_validated": 11,
-      "games_within_ci": 9,
-      "num_bets_per_game": 100000,
-      "target_edge_pct": 4.0,
-      "target_rtp_pct": 96.0,
-      "mean_simulated_edge_pct": 3.93,
-      "mean_ci_half_width_pct": 0.62,
-      "seed": 12345
-    },
-    "validation_chart": {
-      "labels": [
-        "Blackjack",
-        "CoinFlip",
-        "Dice",
-        "DragonTower",
-        "HiLo",
-        "Keno",
-        "Limbo",
-        "Mines",
-        "Plinko",
-        "Pump",
-        "Roulette"
-      ],
-      "datasets": [
-        {
-          "type": "bar",
-          "label": "Simulated Edge %",
-          "data": [
-            4.07,
-            3.98,
-            3.98,
-            3.73,
-            3.3,
-            4.03,
-            4.58,
-            4.58,
-            3.34,
-            3.85,
-            3.79
-          ],
-          "backgroundColor": [
-            "rgba(60, 180, 120, 0.85)",
-            "rgba(60, 180, 120, 0.85)",
-            "rgba(60, 180, 120, 0.85)",
-            "rgba(60, 180, 120, 0.85)",
-            "rgba(245, 158, 11, 0.85)",
-            "rgba(60, 180, 120, 0.85)",
-            "rgba(60, 180, 120, 0.85)",
-            "rgba(60, 180, 120, 0.85)",
-            "rgba(245, 158, 11, 0.85)",
-            "rgba(60, 180, 120, 0.85)",
-            "rgba(60, 180, 120, 0.85)"
-          ],
-          "borderRadius": 5,
-          "ciLow": [
-            3.45,
-            3.36,
-            3.36,
-            3.11,
-            2.68,
-            3.41,
-            3.96,
-            3.96,
-            2.72,
-            3.23,
-            3.17
-          ],
-          "ciHigh": [
-            4.69,
-            4.6,
-            4.6,
-            4.35,
-            3.92,
-            4.65,
-            5.2,
-            5.2,
-            3.96,
-            4.47,
-            4.41
-          ],
-          "withinCi": [
-            true,
-            true,
-            true,
-            true,
-            false,
-            true,
-            true,
-            true,
-            false,
-            true,
-            true
-          ],
-          "order": 2
-        },
-        {
-          "type": "line",
-          "label": "Theoretical Target %",
-          "data": [
-            4.0,
-            4.0,
-            4.0,
-            4.0,
-            4.0,
-            4.0,
-            4.0,
-            4.0,
-            4.0,
-            4.0,
-            4.0
-          ],
-          "borderColor": "rgba(245, 158, 11, 0.95)",
-          "backgroundColor": "rgba(245, 158, 11, 0.0)",
-          "borderWidth": 2,
-          "borderDash": [
-            6,
-            4
-          ],
-          "pointRadius": 0,
-          "fill": false,
-          "tension": 0,
-          "order": 1
-        }
-      ]
-    },
-    "num_bets_per_game": 100000,
-    "target_edge_pct": 4.0,
-    "target_rtp_pct": 96.0,
-    "generated_at": "2026-12-15T16:54:52.611972Z",
-    "generated_display": "Dec 15, 2026 \u00b7 16:54 UTC",
-    "dataset": {
-      "players": 600,
-      "sessions": 4344,
-      "bets": 257579,
-      "games": 11,
-      "total_wagered": 12096836.68,
-      "avg_bet": 46.96,
-      "avg_sessions_per_player": 7.2,
-      "avg_bets_per_player": 429.3,
-      "first_activity": "2026-09-23T21:07:31.000000Z",
-      "last_activity": "2026-12-15T12:57:35.431218Z",
-      "target_edge_pct": 4.0,
-      "target_rtp_pct": 96.0,
-      "simulation_seed": 42,
-      "window_days": 84,
-      "cohort_window_days": 56,
-      "cohorts": 8
-    }
   },
   "methodology": {
     "archetypes": [
@@ -3060,8 +2883,8 @@
       "cohort_window_days": 56,
       "seed": 42
     },
-    "generated_at": "2026-12-15T16:54:52.611972Z",
-    "generated_display": "Dec 15, 2026 \u00b7 16:54 UTC",
+    "generated_at": "2026-12-15T19:26:58.196251Z",
+    "generated_display": "Dec 15, 2026 \u00b7 19:26 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,

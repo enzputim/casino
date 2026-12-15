@@ -7,10 +7,12 @@ import pytest
 from analytics.metrics import (
     calculate_arpu,
     calculate_day_retention,
+    calculate_extreme_players,
     calculate_game_popularity,
     calculate_hold_percentage,
     calculate_house_edge_by_game,
     calculate_pareto_revenue_share,
+    calculate_player_value_tiers,
     calculate_session_metrics,
     get_executive_kpis,
 )
@@ -95,6 +97,82 @@ class TestBusinessMetrics:
         assert 'retention' in kpis
         assert 'session_metrics' in kpis
         assert 'top_games' in kpis
+
+
+class TestExtremePlayers:
+    """Biggest real winners/losers per tier + theoretical chance."""
+
+    def test_extreme_players_structure(self):
+        result = calculate_extreme_players()
+        for key in ['featured', 'most_unusual_winner', 'most_unusual_loser',
+                    'biggest_loser_dollar', 'kpis', 'histogram']:
+            assert key in result
+        for key in ['total_players', 'players_ahead', 'pct_finished_ahead',
+                    'max_abs_z', 'expected_max_abs_z']:
+            assert key in result['kpis']
+
+    def test_featured_has_winner_and_loser_per_tier(self):
+        result = calculate_extreme_players()
+        featured = result['featured']
+        if not featured:
+            return
+        for row in featured:
+            assert row['chance_one_in_x'] >= 1
+            assert 0 < row['p_one_sided'] <= 0.5
+            assert row['expected_profit'] < 0  # every player is expected to lose
+        # Strict per-tier expectations only hold for the full 600-player demo
+        # database (CI runs the suite against a 20-player smoke database,
+        # where a tier's best player can still be net-negative overall).
+        if result['kpis']['total_players'] != 600:
+            return
+        assert len(featured) == 8
+        by_tier = {(r['tier'], r['outcome']) for r in featured}
+        for tier in ['Whale', 'High Value', 'Regular', 'Minnow']:
+            assert (tier, 'Winner') in by_tier
+            assert (tier, 'Loser') in by_tier
+        for row in featured:
+            if row['outcome'] == 'Winner':
+                assert row['z'] > 0
+            else:
+                assert row['z'] < 0
+
+    def test_whale_spot_values(self):
+        """Seed-42 spot checks (600-player demo database only; CI's smoke
+        database has different players): the only whale ahead of the house,
+        and the biggest dollar loser being statistically ordinary."""
+        result = calculate_extreme_players()
+        if result['kpis']['total_players'] != 600:
+            return
+        featured = {(r['tier'], r['outcome']): r for r in result['featured']}
+        whale_winner = featured[('Whale', 'Winner')]
+        assert whale_winner['player_id'] == 'player_0316'
+        assert whale_winner['player_profit'] == pytest.approx(4872.20, abs=0.01)
+        assert whale_winner['chance_one_in_x'] == pytest.approx(45, abs=3)
+
+        whale_loser = featured[('Whale', 'Loser')]
+        assert whale_loser['player_id'] == 'player_0272'
+        assert whale_loser['z'] == pytest.approx(-0.94, abs=0.05)
+        assert whale_loser['chance_one_in_x'] == pytest.approx(6, abs=1)
+
+    def test_population_extremes_are_within_expected_range(self):
+        result = calculate_extreme_players()
+        if result['kpis']['total_players'] == 0:
+            return
+        assert sum(result['histogram']['counts']) == result['kpis']['total_players']
+        if result['kpis']['total_players'] != 600:
+            return
+        # Most extreme of 600 fair players should be ~3 typical swings out.
+        assert result['kpis']['max_abs_z'] < 3.5
+        assert result['kpis']['count_abs_gt_3'] == 0
+
+    def test_player_value_tiers_scale_free_fields(self):
+        result = calculate_player_value_tiers()
+        assert 'median_lifetime_wager' not in result['kpis']
+        assert 'players_finished_ahead_pct' in result['kpis']
+        if result['tiers']:
+            for row in result['tiers']:
+                assert 'realized_hold_pct' in row
+                assert 'avg_vs_average_player' in row
 
 
 class TestSegmentation:
@@ -204,6 +282,8 @@ class TestEdgeCases:
         calculate_session_metrics()
         calculate_game_popularity()
         get_executive_kpis()
+        calculate_extreme_players()
+        calculate_player_value_tiers()
 
         rfm_segmentation()
         whale_minnow_segmentation()

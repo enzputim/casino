@@ -19,10 +19,10 @@
             </p>
         </div>
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Expected margin</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Expected vs realized hold</p>
             <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                Expected house margin = lifetime wager × {{ target_margin_pct }}% target margin. It is an expectation implied by the configured RTP,
-                not cash already collected. Observed margin is shown alongside so the gap is visible.
+                Every tier is expected to hold {{ target_margin_pct }}% of its wager volume. The tier table shows each tier's
+                realized hold % — what the house actually kept per dollar wagered — so tiers can be compared directly.
             </p>
         </div>
     </div>
@@ -46,9 +46,9 @@
         <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of players, largest first, needed to reach half of all wagers.</p>
     </div>
     <div class="card kpi-card p-6">
-        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Median Lifetime Wager</p>
-        <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ kpis.median_lifetime_wager | formatCurrency(2) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">The middle player's total stakes across {{ kpis.total_players }} players.</p>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Players Who Beat the House</p>
+        <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ kpis.players_finished_ahead_pct }}%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">{{ kpis.players_ahead_count }} of {{ kpis.total_players }} players finished net ahead — despite a {{ target_margin_pct }}% expected loss on every bet.</p>
     </div>
 </section>
 
@@ -81,8 +81,8 @@
 <section class="card p-6 mb-6">
     <h3 class="text-lg font-bold text-white">Value tier detail</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Wager totals are observed. Expected margin applies the {{ target_margin_pct }}% target to each tier's volume. Observed margin is the realized
-        wagers-minus-payouts result and can be negative for a tier when its players won more than expected in this sample.
+        The chart above shows each tier's share of players vs share of volume. This table adds what the chart cannot: how big each tier bets
+        compared with the average player, and the hold % each tier actually realized against the {{ target_margin_pct }}% expected.
     </p>
     <div class="table-wrap">
         <table class="data-table">
@@ -90,12 +90,8 @@
                 <tr>
                     <th>Tier</th>
                     <th class="num">Players</th>
-                    <th class="num">Player %</th>
-                    <th class="num">Wager Volume</th>
-                    <th class="num">Volume %</th>
-                    <th class="num">Avg Wager / Player</th>
-                    <th class="num">Expected Margin</th>
-                    <th class="num">Observed Margin</th>
+                    <th class="num">Avg Wager vs Avg Player</th>
+                    <th class="num">Realized Hold %</th>
                 </tr>
             </thead>
             <tbody>
@@ -103,56 +99,31 @@
                 <tr>
                     <td class="font-semibold {% if row.tier == 'Whale' %}text-amber-300{% elif row.tier == 'High Value' %}text-emerald-300{% else %}text-white{% endif %}">{{ row.tier }}</td>
                     <td class="num">{{ row.player_count | formatNumber }}</td>
-                    <td class="num">{{ row.player_pct }}%</td>
-                    <td class="num">{{ row.total_wager | formatCurrency(0) }}</td>
-                    <td class="num font-bold text-blue-300">{{ row.wager_share_pct }}%</td>
-                    <td class="num">{{ row.avg_wager | formatCurrency(2) }}</td>
-                    <td class="num text-emerald-300">{{ row.expected_margin | formatCurrency(2) }}</td>
-                    <td class="num {% if row.observed_margin < 0 %}text-amber-300{% else %}text-slate-300{% endif %}">{{ row.observed_margin | formatCurrency(2) }}</td>
+                    <td class="num">{{ row.avg_vs_average_player }}×</td>
+                    <td class="num font-bold {% if row.realized_hold_pct < 0 %}text-amber-300{% else %}text-emerald-300{% endif %}">{{ "%+.2f"|format(row.realized_hold_pct) }}%</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        Target hold is {{ target_margin_pct }}%. A tier above it kept more per dollar wagered than expected in this sample; below it, less. Tier averages over hundreds of players are close to target — individual luck is on the next page.
+    </p>
 </section>
 
-<!-- Top players -->
+<!-- Whale winner teaser -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Largest players by lifetime wager</h3>
+    <h3 class="text-lg font-bold text-white">Did any whale beat the house?</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        The ten largest accounts in the simulated population. Player IDs are synthetic. "Avg Wager / Session" is lifetime wager divided by that
-        player's session count.
+        As a group, no: whales were profitable for the house. Individually, {{ kpis.whales_ahead_count }} of {{ kpis.whale_count }} whale-tier
+        players finished ahead
+        {% if kpis.whales_ahead_count > 0 %}({{ kpis.top_whale_winner_id }}, +{{ kpis.top_whale_winner_profit | formatCurrency(0) }} overall){% endif %}.
+        The <a href="winners-losers.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">Big Winners &amp; Losers page</a> shows
+        that player in full, the biggest winner and loser in every tier, and how likely each result was by pure chance.
     </p>
-    <div class="table-wrap">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Player</th>
-                    <th class="num">Sessions</th>
-                    <th class="num">Lifetime Wager</th>
-                    <th class="num">Avg Wager / Session</th>
-                    <th class="num">Expected Margin</th>
-                    <th class="num">Observed Margin</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for row in top_players %}
-                <tr>
-                    <td class="font-semibold text-white">{{ row.player_id }}</td>
-                    <td class="num">{{ row.sessions | formatNumber }}</td>
-                    <td class="num">{{ row.total_wager | formatCurrency(0) }}</td>
-                    <td class="num">{{ row.avg_wager_per_session | formatCurrency(2) }}</td>
-                    <td class="num text-emerald-300">{{ row.expected_margin | formatCurrency(2) }}</td>
-                    <td class="num {% if row.observed_margin < 0 %}text-amber-300{% else %}text-slate-300{% endif %}">{{ row.observed_margin | formatCurrency(2) }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    <div class="callout mt-5">
+    <div class="callout">
         <strong class="text-slate-100">Why this matters:</strong> a small group supplies a large share of wager volume, so a change in their staking
-        moves total volume — and therefore expected margin — far more than a change among the long tail. Observed margin will still differ from
-        expected margin in any finite sample because individual results are random.
+        moves total volume — and therefore expected margin — far more than a change among the long tail.
     </div>
 </section>
 {% endblock %}
