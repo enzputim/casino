@@ -60,22 +60,27 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
             <p class="text-[10px] uppercase tracking-wider text-slate-500">After 100 bets</p>
-            <p class="text-lg font-extrabold text-amber-300 mt-1">~{{ ahead_curve_stats.at_100 }} still ahead</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">{{ ahead_curve_stats.at_100_real }} actually ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">equal-stake model: {{ ahead_curve_stats.at_100_theory }}</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">After 500 bets</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">{{ ahead_curve_stats.at_500_real }} actually ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">equal-stake model: {{ ahead_curve_stats.at_500_theory }}</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
             <p class="text-[10px] uppercase tracking-wider text-slate-500">After 1,000 bets</p>
-            <p class="text-lg font-extrabold text-blue-300 mt-1">~{{ ahead_curve_stats.at_1000 }} still ahead</p>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
-            <p class="text-[10px] uppercase tracking-wider text-slate-500">After 10,000 bets</p>
-            <p class="text-lg font-extrabold text-emerald-300 mt-1">{{ ahead_curve_stats.at_10000 }} still ahead</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">{{ ahead_curve_stats.at_1000_real }} actually ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">equal-stake model: {{ ahead_curve_stats.at_1000_theory }}</p>
         </div>
     </div>
     <div class="chart-container tall">
         <canvas id="aheadCurveChart"></canvas>
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        Equal-stake even-money bets (48% win chance, 2× payout). Horizontal axis is logarithmic — each step multiplies the number of bets.
+        Blue: equal-stake even-money model (48% win chance, 2× payout). Amber: actual outcomes — every consecutive n-bet run in all 600
+        players' real histories, with no model probabilities ({{ ahead_curve_stats.runs_at_1000 | formatNumber }} runs of 1,000 bets exist;
+        only {{ ahead_curve_stats.players_at_1000 }} players reach that far). Horizontal axis is logarithmic; ticks double each step.
     </p>
 </section>
 
@@ -121,11 +126,12 @@
     });
 
     makeChart('aheadCurveChart', {
-        type: 'scatter',
+        type: 'line',
         data: {{ ahead_curve_chart | tojson }},
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            parsing: false,
             plugins: {
                 legend: { position: 'top', labels: { color: '#94a3b8' } },
                 tooltip: chartTooltip({
@@ -136,7 +142,12 @@
             scales: {
                 x: {
                     type: 'logarithmic',
+                    min: 25,
+                    max: 1024,
                     grid: { color: 'rgba(255,255,255,0.05)' },
+                    afterBuildTicks: (axis) => {
+                        axis.ticks = [25, 50, 100, 200, 400, 800].map((v) => ({ value: v }));
+                    },
                     ticks: { color: '#94a3b8', callback: (v) => formatNumber(v) },
                     title: { display: true, text: 'Bets placed by one player (log scale)', color: '#94a3b8' }
                 },

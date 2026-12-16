@@ -26,11 +26,11 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from analytics.metrics import (
     calculate_bet_size_distribution,
     calculate_daily_ggr,
+    calculate_empirical_ahead_curve,
     calculate_extreme_players,
     calculate_hold_percentage,
     calculate_house_edge_by_game,
     calculate_player_value_tiers,
-    calculate_real_stakes_ahead_curve,
     calculate_risk_profile,
     calculate_weekly_revenue,
     get_dataset_summary,
@@ -332,37 +332,56 @@ def generate_risk() -> dict[str, Any]:
     def _p_ahead(n_bets: float) -> float:
         return 1.0 - _normal.cdf(_edge * (n_bets ** 0.5) / (_var**0.5))
 
-    _curve_ns = [round(float(v)) for v in np.geomspace(25, 20_000, 40)]
+    # Both series stop at 1,000 bets: beyond that only a handful of the real
+    # 600 players have any history to count.
+    _curve_ns = sorted(
+        {round(float(v)) for v in np.geomspace(25, 1_000, 24)}
+        | {100, 500, 1_000}
+    )
+    _empirical_points = calculate_empirical_ahead_curve(_curve_ns)
+    _empirical_by_n = {int(pt['x']): pt for pt in _empirical_points}
+    _empirical_curve = [
+        {'x': pt['x'], 'y': pt['y']} for pt in _empirical_points
+    ]
+    _theory_curve = [
+        {'x': n, 'y': round(_p_ahead(n) * 100, 2)} for n in _curve_ns
+    ]
+
     ahead_curve_chart = {
         'datasets': [{
-            'label': 'Expected from chance alone',
-            'data': [{'x': n, 'y': round(_p_ahead(n) * 100, 2)} for n in _curve_ns],
+            'label': 'Equal-stake model (theory)',
+            'data': _theory_curve,
             'borderColor': 'rgba(59, 130, 246, 0.95)',
             'backgroundColor': 'rgba(59, 130, 246, 0.15)',
-            'pointRadius': 2,
-            'pointBackgroundColor': 'rgba(59, 130, 246, 1)',
             'borderWidth': 2,
-            'tension': 0.3,
+            'pointRadius': 0,
+            'pointHoverRadius': 4,
+            'tension': 0.25,
+            'showLine': True,
+            'fill': False,
+        }, {
+            'label': 'Real player stretches (actual)',
+            'data': _empirical_curve,
+            'borderColor': 'rgba(245, 158, 11, 0.95)',
+            'backgroundColor': 'rgba(245, 158, 11, 0.9)',
+            'borderWidth': 2,
+            'borderDash': [6, 4],
+            'pointRadius': 0,
+            'pointHoverRadius': 4,
+            'tension': 0.2,
+            'showLine': True,
             'fill': False,
         }],
     }
-    ahead_curve_chart['datasets'].append({
-        'label': 'Real players (actual stakes)',
-        'data': calculate_real_stakes_ahead_curve(_curve_ns),
-        'borderColor': 'rgba(245, 158, 11, 0.95)',
-        'backgroundColor': 'rgba(245, 158, 11, 0.9)',
-        'pointRadius': 6,
-        'pointBackgroundColor': 'rgba(245, 158, 11, 1)',
-        'borderWidth': 2,
-        'borderDash': [6, 4],
-        'tension': 0.2,
-        'showLine': True,
-    })
-    ahead_curve_stats = {
-        'at_100': f"{_p_ahead(100) * 100:.0f}%",
-        'at_1000': f"{_p_ahead(1000) * 100:.0f}%",
-        'at_10000': '<0.1%',
-    }
+    ahead_curve_stats: dict[str, Any] = {}
+    for _n in (100, 500, 1_000):
+        _real = _empirical_by_n.get(_n, {})
+        ahead_curve_stats[f'at_{_n}_real'] = (
+            f"{float(_real.get('y', 0.0)):.0f}%" if _real else 'n/a'
+        )
+        ahead_curve_stats[f'at_{_n}_theory'] = f"{_p_ahead(_n) * 100:.0f}%"
+        ahead_curve_stats[f'players_at_{_n}'] = int(_real.get('players', 0))
+        ahead_curve_stats[f'runs_at_{_n}'] = int(_real.get('windows', 0))
 
     profile['daily_chart'] = daily_chart
     profile['longest_losing_streak'] = longest_streak
@@ -451,6 +470,7 @@ def generate_methodology() -> dict[str, Any]:
             'cohort_window_days': COHORT_WINDOW_DAYS,
             'seed': SIMULATION_SEED,
         },
+        'ahead_curve_stats': generate_risk()['ahead_curve_stats'],
     }
 
 

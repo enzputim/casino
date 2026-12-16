@@ -600,51 +600,68 @@ def _empty_extreme_row() -> dict:
     }
 
 
-def calculate_real_stakes_ahead_curve(n_values: list[int]) -> list[dict]:
-    """Chance of finishing ahead at each bet count, from real stake patterns.
+def calculate_empirical_ahead_curve(n_values: list[int]) -> list[dict]:
+    """Actual share of real n-bet stretches that finished ahead of the house.
 
-    Every player's actual stakes are summarised by their mean stake and
-    mean squared stake. Scaled to ``n`` bets at that player's own stake
-    sizes, their expected loss is 4% of total wagered and their swing is
-    sqrt(0.9984 * n * mean(stake^2)), giving a per-player ahead-probability
-    under the even-money model. Averaging over all players in the event log
-    yields a curve that spans the full bet range using real bet-size
-    patterns (no player's lifetime needs to reach the largest n).
+    For every player, their settled win/loss events are put in timestamp order
+    and turned into a per-round profit (``win_amount - bet_amount`` on a win,
+    ``-loss_amount`` on a loss). For each ``n`` every consecutive n-round
+    window inside each player's real history is counted, and the chart value
+    is the percentage of those real windows whose cumulative profit is
+    positive. Nothing here uses the theoretical win probability or normal
+    approximation; it is the observed outcome of the bets in the event log.
     """
-    from statistics import NormalDist
-
-    from CONSTANTS import get_return_ratio
-
     events = _get_events_df()
     if events.empty:
         return []
-    bets = events[events['event_type'] == 'bet'].copy()
-    if bets.empty:
-        return []
-    bets['stake_sq'] = bets['bet_amount'].fillna(0).astype(float) ** 2
-    per_player = bets.groupby('player_id').agg(
-        mean_stake=('bet_amount', 'mean'),
-        mean_sq=('stake_sq', 'mean'),
-    )
-    if per_player.empty:
+    outcomes = events[events['event_type'].isin(['win', 'loss'])].copy()
+    if outcomes.empty or 'player_id' not in outcomes.columns:
         return []
 
-    rtp = get_return_ratio()
-    margin = 1.0 - rtp
-    var_factor = 4.0 * (rtp / 2.0) * (1.0 - rtp / 2.0)
-    normal = NormalDist()
-    # Per-player ratio: mean stake / sqrt(mean squared stake), in (0, 1].
-    ratios = (
-        per_player['mean_stake'] / np.sqrt(per_player['mean_sq'].replace(0, np.nan))
-    ).dropna()
-    if ratios.empty:
+    for col in ('bet_amount', 'win_amount', 'loss_amount'):
+        if col not in outcomes.columns:
+            outcomes[col] = 0.0
+        outcomes[col] = pd.to_numeric(outcomes[col], errors='coerce').fillna(0.0)
+
+    outcomes['profit'] = np.where(
+        outcomes['event_type'] == 'win',
+        outcomes['win_amount'].astype(float) - outcomes['bet_amount'].astype(float),
+        -outcomes['loss_amount'].astype(float),
+    )
+    sort_cols = ['player_id'] + [
+        col for col in ('timestamp', 'id') if col in outcomes.columns
+    ]
+    outcomes = outcomes.sort_values(sort_cols, kind='mergesort')
+
+    cum_by_player = [
+        np.concatenate([[0.0], np.cumsum(group['profit'].to_numpy(dtype=float))])
+        for _, group in outcomes.groupby('player_id', sort=False)
+    ]
+    if not cum_by_player:
         return []
 
     points: list[dict] = []
     for n in n_values:
-        scale = margin * float(n**0.5) / (var_factor**0.5)
-        probs = [1.0 - normal.cdf(scale * float(r)) for r in ratios]
-        points.append({'x': int(n), 'y': round(float(np.mean(probs) * 100), 2)})
+        n_int = int(n)
+        ahead = 0
+        total = 0
+        players = 0
+        for cum in cum_by_player:
+            rounds = len(cum) - 1
+            if rounds < n_int:
+                continue
+            players += 1
+            window = cum[n_int:] - cum[:-n_int]
+            ahead += int(np.count_nonzero(window > 0))
+            total += int(window.size)
+        if total == 0:
+            continue
+        points.append({
+            'x': n_int,
+            'y': round(ahead / total * 100.0, 2),
+            'windows': total,
+            'players': players,
+        })
     return points
 
 

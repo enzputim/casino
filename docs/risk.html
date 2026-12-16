@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 00:37 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 07:23 UTC</span>
                     </div>
                 </div>
             </header>
@@ -263,22 +263,27 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
             <p class="text-[10px] uppercase tracking-wider text-slate-500">After 100 bets</p>
-            <p class="text-lg font-extrabold text-amber-300 mt-1">~34% still ahead</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">36% actually ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">equal-stake model: 34%</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">After 500 bets</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">21% actually ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">equal-stake model: 19%</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
             <p class="text-[10px] uppercase tracking-wider text-slate-500">After 1,000 bets</p>
-            <p class="text-lg font-extrabold text-blue-300 mt-1">~10% still ahead</p>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
-            <p class="text-[10px] uppercase tracking-wider text-slate-500">After 10,000 bets</p>
-            <p class="text-lg font-extrabold text-emerald-300 mt-1">&lt;0.1% still ahead</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">4% actually ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">equal-stake model: 10%</p>
         </div>
     </div>
     <div class="chart-container tall">
         <canvas id="aheadCurveChart"></canvas>
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        Equal-stake even-money bets (48% win chance, 2× payout). Horizontal axis is logarithmic — each step multiplies the number of bets.
+        Blue: equal-stake even-money model (48% win chance, 2× payout). Amber: actual outcomes — every consecutive n-bet run in all 600
+        players' real histories, with no model probabilities (7K runs of 1,000 bets exist;
+        only 28 players reach that far). Horizontal axis is logarithmic; ticks double each step.
     </p>
 </section>
 
@@ -386,11 +391,12 @@
     });
 
     makeChart('aheadCurveChart', {
-        type: 'scatter',
-        data: {"datasets": [{"backgroundColor": "rgba(59, 130, 246, 0.15)", "borderColor": "rgba(59, 130, 246, 0.95)", "borderWidth": 2, "data": [{"x": 25, "y": 42.07}, {"x": 30, "y": 41.32}, {"x": 35, "y": 40.64}, {"x": 42, "y": 39.76}, {"x": 50, "y": 38.86}, {"x": 59, "y": 37.92}, {"x": 70, "y": 36.88}, {"x": 83, "y": 35.77}, {"x": 99, "y": 34.52}, {"x": 117, "y": 33.25}, {"x": 139, "y": 31.85}, {"x": 165, "y": 30.35}, {"x": 196, "y": 28.76}, {"x": 232, "y": 27.1}, {"x": 275, "y": 25.34}, {"x": 327, "y": 23.46}, {"x": 388, "y": 21.52}, {"x": 461, "y": 19.5}, {"x": 547, "y": 17.46}, {"x": 649, "y": 15.39}, {"x": 770, "y": 13.33}, {"x": 914, "y": 11.31}, {"x": 1085, "y": 9.36}, {"x": 1288, "y": 7.54}, {"x": 1529, "y": 5.88}, {"x": 1815, "y": 4.41}, {"x": 2154, "y": 3.16}, {"x": 2557, "y": 2.15}, {"x": 3035, "y": 1.37}, {"x": 3603, "y": 0.81}, {"x": 4276, "y": 0.44}, {"x": 5076, "y": 0.22}, {"x": 6025, "y": 0.09}, {"x": 7152, "y": 0.04}, {"x": 8489, "y": 0.01}, {"x": 10076, "y": 0.0}, {"x": 11960, "y": 0.0}, {"x": 14196, "y": 0.0}, {"x": 16850, "y": 0.0}, {"x": 20000, "y": 0.0}], "fill": false, "label": "Expected from chance alone", "pointBackgroundColor": "rgba(59, 130, 246, 1)", "pointRadius": 2, "tension": 0.3}, {"backgroundColor": "rgba(245, 158, 11, 0.9)", "borderColor": "rgba(245, 158, 11, 0.95)", "borderDash": [6, 4], "borderWidth": 2, "data": [{"x": 25, "y": 42.5}, {"x": 30, "y": 41.79}, {"x": 35, "y": 41.14}, {"x": 42, "y": 40.32}, {"x": 50, "y": 39.45}, {"x": 59, "y": 38.57}, {"x": 70, "y": 37.58}, {"x": 83, "y": 36.52}, {"x": 99, "y": 35.33}, {"x": 117, "y": 34.12}, {"x": 139, "y": 32.78}, {"x": 165, "y": 31.35}, {"x": 196, "y": 29.82}, {"x": 232, "y": 28.22}, {"x": 275, "y": 26.52}, {"x": 327, "y": 24.69}, {"x": 388, "y": 22.81}, {"x": 461, "y": 20.83}, {"x": 547, "y": 18.81}, {"x": 649, "y": 16.76}, {"x": 770, "y": 14.69}, {"x": 914, "y": 12.63}, {"x": 1085, "y": 10.63}, {"x": 1288, "y": 8.73}, {"x": 1529, "y": 6.95}, {"x": 1815, "y": 5.35}, {"x": 2154, "y": 3.95}, {"x": 2557, "y": 2.79}, {"x": 3035, "y": 1.86}, {"x": 3603, "y": 1.16}, {"x": 4276, "y": 0.67}, {"x": 5076, "y": 0.35}, {"x": 6025, "y": 0.17}, {"x": 7152, "y": 0.07}, {"x": 8489, "y": 0.02}, {"x": 10076, "y": 0.01}, {"x": 11960, "y": 0.0}, {"x": 14196, "y": 0.0}, {"x": 16850, "y": 0.0}, {"x": 20000, "y": 0.0}], "label": "Real players (actual stakes)", "pointBackgroundColor": "rgba(245, 158, 11, 1)", "pointRadius": 6, "showLine": true, "tension": 0.2}]},
+        type: 'line',
+        data: {"datasets": [{"backgroundColor": "rgba(59, 130, 246, 0.15)", "borderColor": "rgba(59, 130, 246, 0.95)", "borderWidth": 2, "data": [{"x": 25, "y": 42.07}, {"x": 29, "y": 41.47}, {"x": 34, "y": 40.77}, {"x": 40, "y": 40.01}, {"x": 47, "y": 39.19}, {"x": 56, "y": 38.23}, {"x": 65, "y": 37.34}, {"x": 77, "y": 36.27}, {"x": 90, "y": 35.21}, {"x": 100, "y": 34.45}, {"x": 106, "y": 34.01}, {"x": 124, "y": 32.79}, {"x": 146, "y": 31.43}, {"x": 171, "y": 30.03}, {"x": 201, "y": 28.52}, {"x": 236, "y": 26.93}, {"x": 277, "y": 25.26}, {"x": 325, "y": 23.52}, {"x": 382, "y": 21.7}, {"x": 448, "y": 19.84}, {"x": 500, "y": 18.54}, {"x": 526, "y": 17.93}, {"x": 618, "y": 15.98}, {"x": 726, "y": 14.04}, {"x": 852, "y": 12.13}, {"x": 1000, "y": 10.28}], "fill": false, "label": "Equal-stake model (theory)", "pointHoverRadius": 4, "pointRadius": 0, "showLine": true, "tension": 0.25}, {"backgroundColor": "rgba(245, 158, 11, 0.9)", "borderColor": "rgba(245, 158, 11, 0.95)", "borderDash": [6, 4], "borderWidth": 2, "data": [{"x": 25, "y": 42.9}, {"x": 29, "y": 42.3}, {"x": 34, "y": 41.67}, {"x": 40, "y": 41.04}, {"x": 47, "y": 40.35}, {"x": 56, "y": 39.3}, {"x": 65, "y": 38.54}, {"x": 77, "y": 37.58}, {"x": 90, "y": 36.64}, {"x": 100, "y": 35.97}, {"x": 106, "y": 35.63}, {"x": 124, "y": 34.53}, {"x": 146, "y": 33.18}, {"x": 171, "y": 31.89}, {"x": 201, "y": 30.92}, {"x": 236, "y": 29.8}, {"x": 277, "y": 28.25}, {"x": 325, "y": 26.4}, {"x": 382, "y": 24.66}, {"x": 448, "y": 22.65}, {"x": 500, "y": 20.7}, {"x": 526, "y": 19.58}, {"x": 618, "y": 16.14}, {"x": 726, "y": 12.47}, {"x": 852, "y": 7.76}, {"x": 1000, "y": 4.19}], "fill": false, "label": "Real player stretches (actual)", "pointHoverRadius": 4, "pointRadius": 0, "showLine": true, "tension": 0.2}]},
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            parsing: false,
             plugins: {
                 legend: { position: 'top', labels: { color: '#94a3b8' } },
                 tooltip: chartTooltip({
@@ -401,7 +407,12 @@
             scales: {
                 x: {
                     type: 'logarithmic',
+                    min: 25,
+                    max: 1024,
                     grid: { color: 'rgba(255,255,255,0.05)' },
+                    afterBuildTicks: (axis) => {
+                        axis.ticks = [25, 50, 100, 200, 400, 800].map((v) => ({ value: v }));
+                    },
                     ticks: { color: '#94a3b8', callback: (v) => formatNumber(v) },
                     title: { display: true, text: 'Bets placed by one player (log scale)', color: '#94a3b8' }
                 },
