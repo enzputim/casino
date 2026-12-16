@@ -316,49 +316,9 @@ def generate_risk() -> dict[str, Any]:
     else:
         daily_chart = {'labels': [], 'datasets': []}
 
-    # Beeswarm layout for the dot strip: sort days by profit/loss and stack
-    # each dot on the lowest row where it does not overlap the previous dot
-    # on that row. Horizontal position carries the meaning (profit/loss);
-    # vertical position only prevents dots hiding one another.
-    losing_points: list[dict[str, Any]] = []
-    winning_points: list[dict[str, Any]] = []
-    strip_max_level = 0
-    if not daily.empty:
-        level_order = [0] + [lv for i in range(1, 60) for lv in (i, -i)]
-        last_x_by_level: dict[int, float] = {}
-        ordered = sorted(
-            ((float(v), str(day)) for day, v in zip(daily['day'], daily['ggr'], strict=True)),
-            key=lambda item: item[0],
-        )
-        for value, day in ordered:
-            for level in level_order:
-                if level not in last_x_by_level or value - last_x_by_level[level] >= 800:
-                    last_x_by_level[level] = value
-                    strip_max_level = max(strip_max_level, abs(level))
-                    point = {'x': round(value, 2), 'y': level, 'label': day}
-                    (losing_points if value < 0 else winning_points).append(point)
-                    break
-
     profile['daily_chart'] = daily_chart
     profile['longest_losing_streak'] = longest_streak
     profile['total_revenue'] = round(float(daily['ggr'].sum()), 2) if not daily.empty else 0.0
-    profile['strip_max_level'] = strip_max_level
-    profile['strip_chart'] = {
-        'datasets': [
-            {
-                'label': 'Losing days',
-                'data': losing_points,
-                'backgroundColor': 'rgba(239, 68, 68, 0.85)',
-                'pointRadius': 5,
-            },
-            {
-                'label': 'Profitable days',
-                'data': winning_points,
-                'backgroundColor': 'rgba(60, 180, 120, 0.85)',
-                'pointRadius': 5,
-            },
-        ],
-    }
     return profile
 
 
