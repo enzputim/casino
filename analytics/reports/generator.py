@@ -20,6 +20,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from analytics.metrics import (
@@ -316,8 +317,44 @@ def generate_risk() -> dict[str, Any]:
     else:
         daily_chart = {'labels': [], 'datasets': []}
 
+    # Theoretical curve: chance a player finishes ahead of the house after
+    # n equal-stake even-money bets. Player profit per bet is +1 with
+    # p = RTP/2 = 0.48 and -1 otherwise (mean -4%, sd ~1), so by the normal
+    # approximation P(ahead) = 1 - Phi(0.04 * sqrt(n) / sqrt(0.9984)).
+    from statistics import NormalDist
+
+    _normal = NormalDist()
+    _p = get_return_ratio() / 2.0
+    _edge = 1.0 - get_return_ratio()
+    _var = 4.0 * _p * (1.0 - _p)
+
+    def _p_ahead(n_bets: float) -> float:
+        return 1.0 - _normal.cdf(_edge * (n_bets ** 0.5) / (_var**0.5))
+
+    _curve_ns = [round(float(v)) for v in np.geomspace(25, 20_000, 40)]
+    ahead_curve_chart = {
+        'datasets': [{
+            'label': 'Chance player finishes ahead',
+            'data': [{'x': n, 'y': round(_p_ahead(n) * 100, 2)} for n in _curve_ns],
+            'borderColor': 'rgba(59, 130, 246, 0.95)',
+            'backgroundColor': 'rgba(59, 130, 246, 0.15)',
+            'pointRadius': 2,
+            'pointBackgroundColor': 'rgba(59, 130, 246, 1)',
+            'borderWidth': 2,
+            'tension': 0.3,
+            'fill': False,
+        }],
+    }
+    ahead_curve_stats = {
+        'at_100': f"{_p_ahead(100) * 100:.0f}%",
+        'at_1000': f"{_p_ahead(1000) * 100:.0f}%",
+        'at_10000': '<0.1%',
+    }
+
     profile['daily_chart'] = daily_chart
     profile['longest_losing_streak'] = longest_streak
+    profile['ahead_curve_chart'] = ahead_curve_chart
+    profile['ahead_curve_stats'] = ahead_curve_stats
     profile['total_revenue'] = round(float(daily['ggr'].sum()), 2) if not daily.empty else 0.0
     return profile
 

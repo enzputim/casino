@@ -355,6 +355,7 @@
                 <li><strong class="text-slate-200">Losing day:</strong> a day where payouts exceed wagers, so daily GGR is below zero.</li>
                 <li><strong class="text-slate-200">Losing session:</strong> a session where total payouts exceed total wagers.</li>
                 <li><strong class="text-slate-200">Daily hold range:</strong> the worst and best <code>daily_hold_%</code> observed. Comparing it with the {{ dataset.target_edge_pct }}% expectation shows how wide one day can swing around the long-run edge.</li>
+                <li><strong class="text-slate-200">Ahead-probability curve:</strong> for <code>n</code> equal-stake even-money bets, player profit per bet is +1 with probability 0.48 and −1 otherwise (mean −{{ dataset.target_edge_pct }}%, standard deviation ≈1). The normal approximation gives <code>P(finish ahead) ≈ 1 − Φ({{ dataset.target_edge_pct }}% × √n ÷ 1)</code>, which falls from about 34% at 100 bets to about 10% at 1,000 bets. The chart uses this approximation from 25 bets upward, where it tracks the exact binomial probabilities closely.</li>
             </ul>
         </div>
         <div>

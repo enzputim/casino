@@ -49,6 +49,36 @@
     </div>
 </section>
 
+<!-- Ahead probability curve -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">Chance a player finishes ahead, by how much they play</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Every bet expects the player to lose {{ target_edge_pct }}% of their stake. Over a handful of bets that barely matters — luck decides.
+        Over hundreds or thousands of bets, it is decisive: the chance of finishing ahead of the house falls away towards zero.
+        That is why high-volume players almost never beat the house in the end (see the ahead-of-house chart on Player Value).
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">After 100 bets</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">~{{ ahead_curve_stats.at_100 }} still ahead</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">After 1,000 bets</p>
+            <p class="text-lg font-extrabold text-blue-300 mt-1">~{{ ahead_curve_stats.at_1000 }} still ahead</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">After 10,000 bets</p>
+            <p class="text-lg font-extrabold text-emerald-300 mt-1">{{ ahead_curve_stats.at_10000 }} still ahead</p>
+        </div>
+    </div>
+    <div class="chart-container tall">
+        <canvas id="aheadCurveChart"></canvas>
+    </div>
+    <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+        Equal-stake even-money bets (48% win chance, 2× payout). Horizontal axis is logarithmic — each step multiplies the number of bets.
+    </p>
+</section>
+
 <!-- Takeaway -->
 <section class="card p-6">
     <div class="callout">
@@ -90,4 +120,34 @@
         }
     });
 
+    makeChart('aheadCurveChart', {
+        type: 'scatter',
+        data: {{ ahead_curve_chart | tojson }},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                tooltip: chartTooltip({
+                    title: (items) => `${formatNumber(items[0]?.parsed.x)} bets`,
+                    label: (ctx) => `${formatPercent(ctx.parsed.y, 1)} chance of finishing ahead`
+                })
+            },
+            scales: {
+                x: {
+                    type: 'logarithmic',
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => formatNumber(v) },
+                    title: { display: true, text: 'Bets placed by one player (log scale)', color: '#94a3b8' }
+                },
+                y: {
+                    min: 0,
+                    max: 50,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Chance player finishes ahead of house (%)', color: '#94a3b8' }
+                }
+            }
+        }
+    });
 {% endblock %}

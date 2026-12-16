@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 00:09 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 00:17 UTC</span>
                     </div>
                 </div>
             </header>
@@ -296,7 +296,7 @@
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
         Activity window: <span class="text-slate-300">Sep 23, 2026</span> to <span class="text-slate-300">Dec 15, 2026</span>.
-        Reports generated <span class="text-slate-300">Dec 16, 2026 · 00:09 UTC</span>. Timestamps are anchored to the generation time, so the exact calendar dates shift on
+        Reports generated <span class="text-slate-300">Dec 16, 2026 · 00:17 UTC</span>. Timestamps are anchored to the generation time, so the exact calendar dates shift on
         each rebuild while the seeded population structure stays deterministic.
     </p>
 </section>
@@ -582,6 +582,7 @@
                 <li><strong class="text-slate-200">Losing day:</strong> a day where payouts exceed wagers, so daily GGR is below zero.</li>
                 <li><strong class="text-slate-200">Losing session:</strong> a session where total payouts exceed total wagers.</li>
                 <li><strong class="text-slate-200">Daily hold range:</strong> the worst and best <code>daily_hold_%</code> observed. Comparing it with the 4.0% expectation shows how wide one day can swing around the long-run edge.</li>
+                <li><strong class="text-slate-200">Ahead-probability curve:</strong> for <code>n</code> equal-stake even-money bets, player profit per bet is +1 with probability 0.48 and −1 otherwise (mean −4.0%, standard deviation ≈1). The normal approximation gives <code>P(finish ahead) ≈ 1 − Φ(4.0% × √n ÷ 1)</code>, which falls from about 34% at 100 bets to about 10% at 1,000 bets. The chart uses this approximation from 25 bets upward, where it tracks the exact binomial probabilities closely.</li>
             </ul>
         </div>
         <div>
