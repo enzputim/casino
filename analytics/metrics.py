@@ -700,7 +700,12 @@ def calculate_extreme_players() -> dict:
             'count_abs_gt_3': 0,
             'pct_between_minus10_0': 0.0,
         },
-        'histogram': {'labels': [], 'counts': [], 'expected_counts': []},
+        'histogram': {
+            'labels': [],
+            'counts': [],
+            'expected_counts': [],
+            'expected_curve': [],
+        },
         'win_prob_pct': round(get_return_ratio() / 2.0 * 100, 1),
         'target_edge_pct': round((1.0 - get_return_ratio()) * 100, 2),
     }
@@ -835,6 +840,25 @@ def calculate_extreme_players() -> dict:
                 )
         expected_counts.append(round(float(expected), 1))
 
+    # Continuous expected distribution for the overlay line: the same mixture
+    # of player normals evaluated every 0.25 percentage points, scaled by the
+    # 5-point bin width so it reads on the same "Number of players" axis as
+    # the histogram bars. Plotting bin totals at bin centers flattened the
+    # peak; the density peaks at the -4% expected result instead.
+    curve_x = np.arange(-45.0, 25.0 + 0.125, 0.25)
+    valid_sd = sd_pct[sd_pct > 0]
+    expected_curve: list[dict[str, float]] = []
+    if valid_sd.size:
+        centered = (curve_x[:, None] + margin_rate * 100.0) / valid_sd[None, :]
+        density = np.exp(-0.5 * centered**2) / (
+            valid_sd[None, :] * np.sqrt(2.0 * np.pi)
+        )
+        curve_y = density.sum(axis=1) * 5.0
+        expected_curve = [
+            {'x': round(float(x), 2), 'y': round(float(y), 1)}
+            for x, y in zip(curve_x, curve_y)
+        ]
+
     return {
         'featured': featured,
         'most_unusual_winner': most_unusual_winner,
@@ -857,6 +881,7 @@ def calculate_extreme_players() -> dict:
             'labels': labels,
             'counts': counts.tolist(),
             'expected_counts': expected_counts,
+            'expected_curve': expected_curve,
         },
         'win_prob_pct': round(win_prob * 100, 1),
         'target_edge_pct': round(margin_rate * 100, 2),

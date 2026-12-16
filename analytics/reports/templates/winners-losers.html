@@ -203,6 +203,7 @@
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
             plugins: {
                 legend: { display: false },
                 tooltip: chartTooltip({
@@ -222,23 +223,40 @@
         }
     });
 
+    const histogramExpected = {{ histogram_chart.expected_counts | tojson }};
     makeChart('histogramChart', {
         type: 'bar',
         data: {{ histogram_chart | tojson }},
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: { mode: 'x', intersect: false },
             plugins: {
                 legend: { position: 'top', labels: { color: '#94a3b8' } },
-                tooltip: chartTooltip({
-                    label: (ctx) => `${ctx.dataset.label}: ${formatNumber(ctx.parsed.y)} players`
-                })
+                tooltip: {
+                    ...chartTooltip({
+                        title: (items) => items[0]?.label || '',
+                        label: (ctx) => [
+                            `Players (actual): ${formatNumber(ctx.parsed.y)}`,
+                            `Expected from chance alone: ${formatNumber(histogramExpected[ctx.dataIndex], 1)}`
+                        ]
+                    }),
+                    filter: (item) => item.datasetIndex === 0
+                }
             },
             scales: {
                 x: {
                     grid: { display: false },
                     ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0, font: { size: 9 } },
                     title: { display: true, text: 'Net result as % of total wagered (expected −{{ target_edge_pct }}%)', color: '#94a3b8' }
+                },
+                x2: {
+                    type: 'linear',
+                    offset: false,
+                    min: -45,
+                    max: 25,
+                    display: false,
+                    grid: { display: false }
                 },
                 y: {
                     beginAtZero: true,

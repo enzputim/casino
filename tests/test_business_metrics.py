@@ -175,6 +175,11 @@ class TestExtremePlayers:
         hist = result['histogram']
         assert len(hist['expected_counts']) == len(hist['labels'])
         assert abs(sum(hist['expected_counts']) - result['kpis']['total_players']) < 2
+        curve = hist['expected_curve']
+        assert len(curve) > 20
+        peak = max(curve, key=lambda pt: pt['y'])
+        assert -6 <= peak['x'] <= -2
+        assert 180 <= peak['y'] <= 260
 
     def test_empirical_ahead_curve_structure(self):
         points = calculate_empirical_ahead_curve([25, 100, 500, 1000])

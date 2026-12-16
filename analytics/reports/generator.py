@@ -426,6 +426,7 @@ def generate_winners_losers() -> dict[str, Any]:
     if histogram['labels']:
         histogram_chart = {
             'labels': histogram['labels'],
+            'expected_counts': histogram['expected_counts'],
             'datasets': [
                 {
                     'type': 'bar',
@@ -438,13 +439,17 @@ def generate_winners_losers() -> dict[str, Any]:
                 {
                     'type': 'line',
                     'label': 'Expected from chance alone',
-                    'data': histogram['expected_counts'],
+                    'data': histogram.get('expected_curve', []),
+                    'xAxisID': 'x2',
                     'borderColor': 'rgba(245, 158, 11, 0.95)',
                     'backgroundColor': 'rgba(245, 158, 11, 0.0)',
                     'borderWidth': 2,
                     'pointRadius': 0,
+                    'pointHoverRadius': 4,
+                    'pointHitRadius': 12,
                     'fill': False,
-                    'tension': 0.3,
+                    'tension': 0.35,
+                    'cubicInterpolationMode': 'monotone',
                     'order': 1,
                 },
             ],

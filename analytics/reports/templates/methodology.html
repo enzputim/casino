@@ -356,7 +356,7 @@
                 <li><strong class="text-slate-200">Losing session:</strong> a session where total payouts exceed total wagers.</li>
                 <li><strong class="text-slate-200">Daily hold range:</strong> the worst and best <code>daily_hold_%</code> observed. Comparing it with the {{ dataset.target_edge_pct }}% expectation shows how wide one day can swing around the long-run edge.</li>
                 <li><strong class="text-slate-200">Ahead-probability curve — model line:</strong> for <code>n</code> equal-stake even-money bets, player profit per bet is +1 with probability 0.48 and −1 otherwise (mean −{{ dataset.target_edge_pct }}%, standard deviation ≈1). The normal approximation gives <code>P(finish ahead) ≈ 1 − Φ({{ dataset.target_edge_pct }}% × √n ÷ 1)</code>, falling from about 42% at 25 bets to about 10% at 1,000 bets.</li>
-                <li><strong class="text-slate-200">Ahead-probability curve — real-player line:</strong> each player's settled <code>win</code> and <code>loss</code> events are ordered by timestamp and converted to per-round profit (<code>win_amount − bet_amount</code> on a win, <code>−loss_amount</code> on a loss). For each <code>n</code>, every consecutive n-round window inside each player's history is counted, and the line is the share of those real windows with positive cumulative profit — no win probability or normal approximation is used. The chart stops at 1,000 bets because only {{ ahead_curve_stats.players_at_1000 }} players have histories that long ({{ ahead_curve_stats.runs_at_1000 | formatNumber }} windows at 1,000 bets), while 100 bets has {{ ahead_curve_stats.runs_at_100 | formatNumber }} windows across {{ ahead_curve_stats.players_at_100 }} players.</li>
+                <li><strong class="text-slate-200">Ahead-probability curve — real-player line:</strong> each player's settled <code>win</code> and <code>loss</code> events are ordered by timestamp and converted to per-round profit (<code>win_amount − bet_amount</code> on a win, <code>−loss_amount</code> on a loss). For each <code>n</code>, every consecutive n-round stretch inside each player's history is counted, and the line is the share of those real stretches with positive cumulative profit — no win probability or normal approximation is used. Stretches overlap, so one player with many bets contributes many stretches and stretch counts exceed player counts. The chart stops at 1,000 bets because only {{ ahead_curve_stats.players_at_1000 }} players have histories that long ({{ ahead_curve_stats.runs_at_1000 | formatNumber }} stretches at 1,000 bets), while 100 bets has {{ ahead_curve_stats.runs_at_100 | formatNumber }} stretches across {{ ahead_curve_stats.players_at_100 }} players.</li>
             </ul>
         </div>
         <div>
@@ -405,6 +405,11 @@
                 Conditioning on each player's actual stake sizes is what makes the chance fair: a player who placed a few hundred large bets has
                 much wider swings than one who placed many small bets, even at the same total wagered. The score is measured in standard deviations; the page converts it to plain language — “1 in X players like this would finish at least this far
                 ahead/behind by luck alone”.
+            </p>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                The population histogram's expected curve is the continuous mixture of those per-player normal result distributions
+                (sum of PDFs × 5-point bin width, evaluated every 0.25 percentage points). That makes it a true smooth normal curve peaking at
+                the −{{ dataset.target_edge_pct }}% expected result, rather than bin totals joined at bin centres.
             </p>
         </div>
         <div>

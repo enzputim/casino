@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 10:52 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 11:30 UTC</span>
                     </div>
                 </div>
             </header>
@@ -263,27 +263,28 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
             <p class="text-[10px] uppercase tracking-wider text-slate-500">After 100 bets</p>
-            <p class="text-lg font-extrabold text-amber-300 mt-1">36% actually ahead</p>
-            <p class="text-[10px] text-slate-500 mt-0.5">equal-stake model: 34%</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">36% ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">of 198,553 real stretches<br>590 players · model 34%</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
             <p class="text-[10px] uppercase tracking-wider text-slate-500">After 500 bets</p>
-            <p class="text-lg font-extrabold text-amber-300 mt-1">21% actually ahead</p>
-            <p class="text-[10px] text-slate-500 mt-0.5">equal-stake model: 19%</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">21% ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">of 44,961 real stretches<br>187 players · model 19%</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
             <p class="text-[10px] uppercase tracking-wider text-slate-500">After 1,000 bets</p>
-            <p class="text-lg font-extrabold text-amber-300 mt-1">4% actually ahead</p>
-            <p class="text-[10px] text-slate-500 mt-0.5">equal-stake model: 10%</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">4% ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">of 7,274 real stretches<br>28 players · model 10%</p>
         </div>
     </div>
     <div class="chart-container tall">
         <canvas id="aheadCurveChart"></canvas>
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        Blue: equal-stake even-money model (48% win chance, 2× payout). Amber: actual outcomes — every consecutive n-bet run in all 600
-        players' real histories, with no model probabilities (7K runs of 1,000 bets exist;
-        only 28 players reach that far). Horizontal axis is logarithmic; ticks double each step.
+        Blue: equal-stake even-money model (48% win chance, 2× payout). Amber: actual outcomes — share of every consecutive n-bet stretch
+        across all 600 players' real histories. A player's history contains many overlapping stretches (a player with 1,000 bets has hundreds
+        of 100-bet stretches), so the percentages are of stretches, not of players; only 28 players reach
+        1,000 bets. Horizontal axis is logarithmic; ticks double each step.
     </p>
 </section>
 
@@ -368,6 +369,7 @@
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
             plugins: {
                 legend: { display: false },
                 tooltip: chartTooltip({
@@ -401,15 +403,18 @@
             plugins: {
                 legend: { position: 'top', labels: { color: '#94a3b8' } },
                 tooltip: chartTooltip({
-                    title: (items) => `${formatNumber(items[0]?.parsed.x)} bets`,
+                    title: (items) => {
+                        const x = Number(items[0]?.parsed.x || 0).toLocaleString();
+                        const real = items.find((i) => i.datasetIndex === 1)?.raw;
+                        return real?.windows
+                            ? `${x} bets · ${Number(real.windows).toLocaleString()} real stretches`
+                            : `${x} bets`;
+                    },
                     label: (ctx) => {
                         const pct = formatPercent(ctx.parsed.y, 1);
                         if (ctx.dataset.label.startsWith('Real')) {
-                            const runs = ctx.raw?.windows;
                             const players = ctx.raw?.players;
-                            return runs
-                                ? `Real runs: ${pct} ahead · ${formatNumber(runs)} runs · ${formatNumber(players)} players`
-                                : `Real runs: ${pct} ahead`;
+                            return `Real stretches: ${pct} ahead · ${Number(players).toLocaleString()} players`;
                         }
                         return `Equal-stake model: ${pct} ahead`;
                     }
