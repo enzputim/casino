@@ -155,8 +155,8 @@
       "arpu": 767.38,
       "total_players": 600
     },
-    "generated_at": "2026-12-16T07:23:52.704556Z",
-    "generated_display": "Dec 16, 2026 \u00b7 07:23 UTC",
+    "generated_at": "2026-12-16T10:52:13.654615Z",
+    "generated_display": "Dec 16, 2026 \u00b7 10:52 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -321,8 +321,8 @@
     "game_count": 11,
     "target_edge_pct": 4.0,
     "target_rtp_pct": 96.0,
-    "generated_at": "2026-12-16T07:23:52.704556Z",
-    "generated_display": "Dec 16, 2026 \u00b7 07:23 UTC",
+    "generated_at": "2026-12-16T10:52:13.654615Z",
+    "generated_display": "Dec 16, 2026 \u00b7 10:52 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2307,8 +2307,8 @@
         }
       ]
     },
-    "generated_at": "2026-12-16T07:23:52.704556Z",
-    "generated_display": "Dec 16, 2026 \u00b7 07:23 UTC",
+    "generated_at": "2026-12-16T10:52:13.654615Z",
+    "generated_display": "Dec 16, 2026 \u00b7 10:52 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2731,8 +2731,8 @@
         }
       ]
     },
-    "generated_at": "2026-12-16T07:23:52.704556Z",
-    "generated_display": "Dec 16, 2026 \u00b7 07:23 UTC",
+    "generated_at": "2026-12-16T10:52:13.654615Z",
+    "generated_display": "Dec 16, 2026 \u00b7 10:52 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -3257,6 +3257,7 @@
           "borderWidth": 2,
           "pointRadius": 0,
           "pointHoverRadius": 4,
+          "pointHitRadius": 12,
           "tension": 0.25,
           "showLine": true,
           "fill": false
@@ -3266,107 +3267,159 @@
           "data": [
             {
               "x": 25,
-              "y": 42.9
+              "y": 42.9,
+              "windows": 243179,
+              "players": 600
             },
             {
               "x": 29,
-              "y": 42.3
+              "y": 42.3,
+              "windows": 240779,
+              "players": 600
             },
             {
               "x": 34,
-              "y": 41.67
+              "y": 41.67,
+              "windows": 237779,
+              "players": 600
             },
             {
               "x": 40,
-              "y": 41.04
+              "y": 41.04,
+              "windows": 234180,
+              "players": 599
             },
             {
               "x": 47,
-              "y": 40.35
+              "y": 40.35,
+              "windows": 229987,
+              "players": 599
             },
             {
               "x": 56,
-              "y": 39.3
+              "y": 39.3,
+              "windows": 224607,
+              "players": 595
             },
             {
               "x": 65,
-              "y": 38.54
+              "y": 38.54,
+              "windows": 219263,
+              "players": 592
             },
             {
               "x": 77,
-              "y": 37.58
+              "y": 37.58,
+              "windows": 212159,
+              "players": 592
             },
             {
               "x": 90,
-              "y": 36.64
+              "y": 36.64,
+              "windows": 204463,
+              "players": 592
             },
             {
               "x": 100,
-              "y": 35.97
+              "y": 35.97,
+              "windows": 198553,
+              "players": 590
             },
             {
               "x": 106,
-              "y": 35.63
+              "y": 35.63,
+              "windows": 195033,
+              "players": 583
             },
             {
               "x": 124,
-              "y": 34.53
+              "y": 34.53,
+              "windows": 184683,
+              "players": 564
             },
             {
               "x": 146,
-              "y": 33.18
+              "y": 33.18,
+              "windows": 172446,
+              "players": 553
             },
             {
               "x": 171,
-              "y": 31.89
+              "y": 31.89,
+              "windows": 158843,
+              "players": 527
             },
             {
               "x": 201,
-              "y": 30.92
+              "y": 30.92,
+              "windows": 143552,
+              "players": 492
             },
             {
               "x": 236,
-              "y": 29.8
+              "y": 29.8,
+              "windows": 126872,
+              "players": 445
             },
             {
               "x": 277,
-              "y": 28.25
+              "y": 28.25,
+              "windows": 109664,
+              "players": 398
             },
             {
               "x": 325,
-              "y": 26.4
+              "y": 26.4,
+              "windows": 91847,
+              "players": 342
             },
             {
               "x": 382,
-              "y": 24.66
+              "y": 24.66,
+              "windows": 73595,
+              "players": 294
             },
             {
               "x": 448,
-              "y": 22.65
+              "y": 22.65,
+              "windows": 56022,
+              "players": 241
             },
             {
               "x": 500,
-              "y": 20.7
+              "y": 20.7,
+              "windows": 44961,
+              "players": 187
             },
             {
               "x": 526,
-              "y": 19.58
+              "y": 19.58,
+              "windows": 40319,
+              "players": 166
             },
             {
               "x": 618,
-              "y": 16.14
+              "y": 16.14,
+              "windows": 28323,
+              "players": 102
             },
             {
               "x": 726,
-              "y": 12.47
+              "y": 12.47,
+              "windows": 19007,
+              "players": 73
             },
             {
               "x": 852,
-              "y": 7.76
+              "y": 7.76,
+              "windows": 12235,
+              "players": 41
             },
             {
               "x": 1000,
-              "y": 4.19
+              "y": 4.19,
+              "windows": 7274,
+              "players": 28
             }
           ],
           "borderColor": "rgba(245, 158, 11, 0.95)",
@@ -3378,6 +3431,7 @@
           ],
           "pointRadius": 0,
           "pointHoverRadius": 4,
+          "pointHitRadius": 12,
           "tension": 0.2,
           "showLine": true,
           "fill": false
@@ -3399,8 +3453,8 @@
       "runs_at_1000": 7274
     },
     "total_revenue": 460430.5,
-    "generated_at": "2026-12-16T07:23:52.704556Z",
-    "generated_display": "Dec 16, 2026 \u00b7 07:23 UTC",
+    "generated_at": "2026-12-16T10:52:13.654615Z",
+    "generated_display": "Dec 16, 2026 \u00b7 10:52 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -3489,8 +3543,8 @@
       "players_at_1000": 28,
       "runs_at_1000": 7274
     },
-    "generated_at": "2026-12-16T07:23:52.704556Z",
-    "generated_display": "Dec 16, 2026 \u00b7 07:23 UTC",
+    "generated_at": "2026-12-16T10:52:13.654615Z",
+    "generated_display": "Dec 16, 2026 \u00b7 10:52 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,

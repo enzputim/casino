@@ -341,7 +341,13 @@ def generate_risk() -> dict[str, Any]:
     _empirical_points = calculate_empirical_ahead_curve(_curve_ns)
     _empirical_by_n = {int(pt['x']): pt for pt in _empirical_points}
     _empirical_curve = [
-        {'x': pt['x'], 'y': pt['y']} for pt in _empirical_points
+        {
+            'x': pt['x'],
+            'y': pt['y'],
+            'windows': pt['windows'],
+            'players': pt['players'],
+        }
+        for pt in _empirical_points
     ]
     _theory_curve = [
         {'x': n, 'y': round(_p_ahead(n) * 100, 2)} for n in _curve_ns
@@ -356,6 +362,7 @@ def generate_risk() -> dict[str, Any]:
             'borderWidth': 2,
             'pointRadius': 0,
             'pointHoverRadius': 4,
+            'pointHitRadius': 12,
             'tension': 0.25,
             'showLine': True,
             'fill': False,
@@ -368,6 +375,7 @@ def generate_risk() -> dict[str, Any]:
             'borderDash': [6, 4],
             'pointRadius': 0,
             'pointHoverRadius': 4,
+            'pointHitRadius': 12,
             'tension': 0.2,
             'showLine': True,
             'fill': False,

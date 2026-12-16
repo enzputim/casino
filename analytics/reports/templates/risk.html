@@ -132,11 +132,22 @@
             responsive: true,
             maintainAspectRatio: false,
             parsing: false,
+            interaction: { mode: 'index', intersect: false },
             plugins: {
                 legend: { position: 'top', labels: { color: '#94a3b8' } },
                 tooltip: chartTooltip({
                     title: (items) => `${formatNumber(items[0]?.parsed.x)} bets`,
-                    label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)}`
+                    label: (ctx) => {
+                        const pct = formatPercent(ctx.parsed.y, 1);
+                        if (ctx.dataset.label.startsWith('Real')) {
+                            const runs = ctx.raw?.windows;
+                            const players = ctx.raw?.players;
+                            return runs
+                                ? `Real runs: ${pct} ahead · ${formatNumber(runs)} runs · ${formatNumber(players)} players`
+                                : `Real runs: ${pct} ahead`;
+                        }
+                        return `Equal-stake model: ${pct} ahead`;
+                    }
                 })
             },
             scales: {
