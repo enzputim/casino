@@ -155,8 +155,8 @@
       "arpu": 767.38,
       "total_players": 600
     },
-    "generated_at": "2026-12-16T00:17:25.580208Z",
-    "generated_display": "Dec 16, 2026 \u00b7 00:17 UTC",
+    "generated_at": "2026-12-16T00:27:11.197353Z",
+    "generated_display": "Dec 16, 2026 \u00b7 00:27 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -321,8 +321,8 @@
     "game_count": 11,
     "target_edge_pct": 4.0,
     "target_rtp_pct": 96.0,
-    "generated_at": "2026-12-16T00:17:25.580208Z",
-    "generated_display": "Dec 16, 2026 \u00b7 00:17 UTC",
+    "generated_at": "2026-12-16T00:27:11.197353Z",
+    "generated_display": "Dec 16, 2026 \u00b7 00:27 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2307,8 +2307,8 @@
         }
       ]
     },
-    "generated_at": "2026-12-16T00:17:25.580208Z",
-    "generated_display": "Dec 16, 2026 \u00b7 00:17 UTC",
+    "generated_at": "2026-12-16T00:27:11.197353Z",
+    "generated_display": "Dec 16, 2026 \u00b7 00:27 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2731,8 +2731,8 @@
         }
       ]
     },
-    "generated_at": "2026-12-16T00:17:25.580208Z",
-    "generated_display": "Dec 16, 2026 \u00b7 00:17 UTC",
+    "generated_at": "2026-12-16T00:27:11.197353Z",
+    "generated_display": "Dec 16, 2026 \u00b7 00:27 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -3145,7 +3145,7 @@
     "ahead_curve_chart": {
       "datasets": [
         {
-          "label": "Chance player finishes ahead",
+          "label": "Expected from chance alone",
           "data": [
             {
               "x": 25,
@@ -3315,6 +3315,42 @@
           "borderWidth": 2,
           "tension": 0.3,
           "fill": false
+        },
+        {
+          "label": "Real players (actual)",
+          "data": [
+            {
+              "x": 184,
+              "y": 25.0,
+              "players": 176
+            },
+            {
+              "x": 371,
+              "y": 26.2,
+              "players": 237
+            },
+            {
+              "x": 593,
+              "y": 24.7,
+              "players": 146
+            },
+            {
+              "x": 1122,
+              "y": 7.3,
+              "players": 41
+            }
+          ],
+          "borderColor": "rgba(245, 158, 11, 0.95)",
+          "backgroundColor": "rgba(245, 158, 11, 0.9)",
+          "pointRadius": 6,
+          "pointBackgroundColor": "rgba(245, 158, 11, 1)",
+          "borderWidth": 2,
+          "borderDash": [
+            6,
+            4
+          ],
+          "tension": 0.2,
+          "showLine": true
         }
       ]
     },
@@ -3324,8 +3360,8 @@
       "at_10000": "<0.1%"
     },
     "total_revenue": 460430.5,
-    "generated_at": "2026-12-16T00:17:25.580208Z",
-    "generated_display": "Dec 16, 2026 \u00b7 00:17 UTC",
+    "generated_at": "2026-12-16T00:27:11.197353Z",
+    "generated_display": "Dec 16, 2026 \u00b7 00:27 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -3400,8 +3436,8 @@
       "cohort_window_days": 56,
       "seed": 42
     },
-    "generated_at": "2026-12-16T00:17:25.580208Z",
-    "generated_display": "Dec 16, 2026 \u00b7 00:17 UTC",
+    "generated_at": "2026-12-16T00:27:11.197353Z",
+    "generated_display": "Dec 16, 2026 \u00b7 00:27 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,

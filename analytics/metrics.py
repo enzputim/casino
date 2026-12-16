@@ -600,6 +600,42 @@ def _empty_extreme_row() -> dict:
     }
 
 
+def calculate_ahead_by_bets_bucket() -> list[dict]:
+    """Real players grouped by lifetime bet count: share who finished ahead.
+
+    Returns chart-ready points (median bets in bucket, % ahead, player
+    count) for overlaying on the theoretical ahead-probability curve.
+    Empty buckets (possible on small databases) are skipped.
+    """
+    players = _get_players_df()
+    events = _get_events_df()
+    if players.empty or events.empty:
+        return []
+
+    bet_counts = (
+        events[events['event_type'] == 'bet'].groupby('player_id').size()
+        .rename('bet_count').reset_index()
+    )
+    df = players.merge(bet_counts, on='player_id', how='inner')
+    if df.empty:
+        return []
+    df['ahead'] = (df['total_wins'].fillna(0) > df['total_bets'].fillna(0)).astype(float)
+    df['bucket'] = pd.cut(
+        df['bet_count'], bins=[0, 250, 500, 850, np.inf], right=False
+    )
+
+    points: list[dict] = []
+    for _, group in df.groupby('bucket', observed=False):
+        if group.empty:
+            continue
+        points.append({
+            'x': round(float(group['bet_count'].median())),
+            'y': round(float(group['ahead'].mean() * 100), 1),
+            'players': len(group),
+        })
+    return points
+
+
 def calculate_extreme_players() -> dict:
     """Biggest real winners/losers per tier, plus how likely each result was.
 

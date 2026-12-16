@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 00:17 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 00:27 UTC</span>
                     </div>
                 </div>
             </header>
@@ -387,7 +387,7 @@
 
     makeChart('aheadCurveChart', {
         type: 'scatter',
-        data: {"datasets": [{"backgroundColor": "rgba(59, 130, 246, 0.15)", "borderColor": "rgba(59, 130, 246, 0.95)", "borderWidth": 2, "data": [{"x": 25, "y": 42.07}, {"x": 30, "y": 41.32}, {"x": 35, "y": 40.64}, {"x": 42, "y": 39.76}, {"x": 50, "y": 38.86}, {"x": 59, "y": 37.92}, {"x": 70, "y": 36.88}, {"x": 83, "y": 35.77}, {"x": 99, "y": 34.52}, {"x": 117, "y": 33.25}, {"x": 139, "y": 31.85}, {"x": 165, "y": 30.35}, {"x": 196, "y": 28.76}, {"x": 232, "y": 27.1}, {"x": 275, "y": 25.34}, {"x": 327, "y": 23.46}, {"x": 388, "y": 21.52}, {"x": 461, "y": 19.5}, {"x": 547, "y": 17.46}, {"x": 649, "y": 15.39}, {"x": 770, "y": 13.33}, {"x": 914, "y": 11.31}, {"x": 1085, "y": 9.36}, {"x": 1288, "y": 7.54}, {"x": 1529, "y": 5.88}, {"x": 1815, "y": 4.41}, {"x": 2154, "y": 3.16}, {"x": 2557, "y": 2.15}, {"x": 3035, "y": 1.37}, {"x": 3603, "y": 0.81}, {"x": 4276, "y": 0.44}, {"x": 5076, "y": 0.22}, {"x": 6025, "y": 0.09}, {"x": 7152, "y": 0.04}, {"x": 8489, "y": 0.01}, {"x": 10076, "y": 0.0}, {"x": 11960, "y": 0.0}, {"x": 14196, "y": 0.0}, {"x": 16850, "y": 0.0}, {"x": 20000, "y": 0.0}], "fill": false, "label": "Chance player finishes ahead", "pointBackgroundColor": "rgba(59, 130, 246, 1)", "pointRadius": 2, "tension": 0.3}]},
+        data: {"datasets": [{"backgroundColor": "rgba(59, 130, 246, 0.15)", "borderColor": "rgba(59, 130, 246, 0.95)", "borderWidth": 2, "data": [{"x": 25, "y": 42.07}, {"x": 30, "y": 41.32}, {"x": 35, "y": 40.64}, {"x": 42, "y": 39.76}, {"x": 50, "y": 38.86}, {"x": 59, "y": 37.92}, {"x": 70, "y": 36.88}, {"x": 83, "y": 35.77}, {"x": 99, "y": 34.52}, {"x": 117, "y": 33.25}, {"x": 139, "y": 31.85}, {"x": 165, "y": 30.35}, {"x": 196, "y": 28.76}, {"x": 232, "y": 27.1}, {"x": 275, "y": 25.34}, {"x": 327, "y": 23.46}, {"x": 388, "y": 21.52}, {"x": 461, "y": 19.5}, {"x": 547, "y": 17.46}, {"x": 649, "y": 15.39}, {"x": 770, "y": 13.33}, {"x": 914, "y": 11.31}, {"x": 1085, "y": 9.36}, {"x": 1288, "y": 7.54}, {"x": 1529, "y": 5.88}, {"x": 1815, "y": 4.41}, {"x": 2154, "y": 3.16}, {"x": 2557, "y": 2.15}, {"x": 3035, "y": 1.37}, {"x": 3603, "y": 0.81}, {"x": 4276, "y": 0.44}, {"x": 5076, "y": 0.22}, {"x": 6025, "y": 0.09}, {"x": 7152, "y": 0.04}, {"x": 8489, "y": 0.01}, {"x": 10076, "y": 0.0}, {"x": 11960, "y": 0.0}, {"x": 14196, "y": 0.0}, {"x": 16850, "y": 0.0}, {"x": 20000, "y": 0.0}], "fill": false, "label": "Expected from chance alone", "pointBackgroundColor": "rgba(59, 130, 246, 1)", "pointRadius": 2, "tension": 0.3}, {"backgroundColor": "rgba(245, 158, 11, 0.9)", "borderColor": "rgba(245, 158, 11, 0.95)", "borderDash": [6, 4], "borderWidth": 2, "data": [{"players": 176, "x": 184, "y": 25.0}, {"players": 237, "x": 371, "y": 26.2}, {"players": 146, "x": 593, "y": 24.7}, {"players": 41, "x": 1122, "y": 7.3}], "label": "Real players (actual)", "pointBackgroundColor": "rgba(245, 158, 11, 1)", "pointRadius": 6, "showLine": true, "tension": 0.2}]},
         options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -395,7 +395,9 @@
                 legend: { position: 'top', labels: { color: '#94a3b8' } },
                 tooltip: chartTooltip({
                     title: (items) => `${formatNumber(items[0]?.parsed.x)} bets`,
-                    label: (ctx) => `${formatPercent(ctx.parsed.y, 1)} chance of finishing ahead`
+                    label: (ctx) => ctx.dataset.label.startsWith('Real')
+                        ? `${formatPercent(ctx.parsed.y, 1)} finished ahead · ${formatNumber(ctx.raw.players)} players`
+                        : `${formatPercent(ctx.parsed.y, 1)} chance of finishing ahead`
                 })
             },
             scales: {

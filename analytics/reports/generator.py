@@ -24,6 +24,7 @@ import numpy as np
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from analytics.metrics import (
+    calculate_ahead_by_bets_bucket,
     calculate_bet_size_distribution,
     calculate_daily_ggr,
     calculate_extreme_players,
@@ -334,7 +335,7 @@ def generate_risk() -> dict[str, Any]:
     _curve_ns = [round(float(v)) for v in np.geomspace(25, 20_000, 40)]
     ahead_curve_chart = {
         'datasets': [{
-            'label': 'Chance player finishes ahead',
+            'label': 'Expected from chance alone',
             'data': [{'x': n, 'y': round(_p_ahead(n) * 100, 2)} for n in _curve_ns],
             'borderColor': 'rgba(59, 130, 246, 0.95)',
             'backgroundColor': 'rgba(59, 130, 246, 0.15)',
@@ -345,6 +346,18 @@ def generate_risk() -> dict[str, Any]:
             'fill': False,
         }],
     }
+    ahead_curve_chart['datasets'].append({
+        'label': 'Real players (actual)',
+        'data': calculate_ahead_by_bets_bucket(),
+        'borderColor': 'rgba(245, 158, 11, 0.95)',
+        'backgroundColor': 'rgba(245, 158, 11, 0.9)',
+        'pointRadius': 6,
+        'pointBackgroundColor': 'rgba(245, 158, 11, 1)',
+        'borderWidth': 2,
+        'borderDash': [6, 4],
+        'tension': 0.2,
+        'showLine': True,
+    })
     ahead_curve_stats = {
         'at_100': f"{_p_ahead(100) * 100:.0f}%",
         'at_1000': f"{_p_ahead(1000) * 100:.0f}%",

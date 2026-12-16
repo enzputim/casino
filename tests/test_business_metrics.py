@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from analytics.metrics import (
+    calculate_ahead_by_bets_bucket,
     calculate_arpu,
     calculate_day_retention,
     calculate_extreme_players,
@@ -174,6 +175,16 @@ class TestExtremePlayers:
         hist = result['histogram']
         assert len(hist['expected_counts']) == len(hist['labels'])
         assert abs(sum(hist['expected_counts']) - result['kpis']['total_players']) < 2
+
+    def test_ahead_by_bets_bucket_structure(self):
+        points = calculate_ahead_by_bets_bucket()
+        xs = [pt['x'] for pt in points]
+        assert xs == sorted(xs)
+        for pt in points:
+            assert 0 <= pt['y'] <= 100
+            assert pt['players'] > 0
+        if points:
+            assert sum(pt['players'] for pt in points) > 0
 
     def test_player_value_tiers_scale_free_fields(self):
         result = calculate_player_value_tiers()
