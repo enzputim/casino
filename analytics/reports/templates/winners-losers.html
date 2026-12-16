@@ -235,13 +235,35 @@
                 legend: { position: 'top', labels: { color: '#94a3b8' } },
                 tooltip: {
                     ...chartTooltip({
-                        title: (items) => items[0]?.label || '',
-                        label: (ctx) => [
-                            `Players (actual): ${formatNumber(ctx.parsed.y)}`,
-                            `Expected from chance alone: ${formatNumber(histogramExpected[ctx.dataIndex], 1)}`
-                        ]
+                        title: (items) => {
+                            const bar = items.find((i) => i.datasetIndex === 0);
+                            if (bar) return bar.label;
+                            const x = Number(items[0]?.parsed.x || 0);
+                            const bin = Math.max(0, Math.min(
+                                items[0].chart.data.labels.length - 1,
+                                Math.round((x + 42.5) / 5)
+                            ));
+                            return items[0].chart.data.labels[bin];
+                        },
+                        label: (ctx) => {
+                            if (ctx.datasetIndex === 0) {
+                                return `Players (actual): ${formatNumber(ctx.parsed.y)}`;
+                            }
+                            const bin = Math.round((ctx.parsed.x + 42.5) / 5);
+                            return `Expected from chance alone: ${formatNumber(histogramExpected[bin], 1)}`;
+                        }
                     }),
-                    filter: (item) => item.datasetIndex === 0
+                    filter: (item, index, items) => {
+                        if (item.datasetIndex === 0) return true;
+                        const lines = items.filter((i) => i.datasetIndex === 1);
+                        const bar = items.find((i) => i.datasetIndex === 0);
+                        if (!bar) return item === lines[0];
+                        const center = -42.5 + 5 * bar.dataIndex;
+                        const closest = lines.reduce((a, b) => (
+                            Math.abs(a.parsed.x - center) <= Math.abs(b.parsed.x - center) ? a : b
+                        ));
+                        return item === closest;
+                    }
                 }
             },
             scales: {

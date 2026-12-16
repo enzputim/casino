@@ -155,8 +155,8 @@
       "arpu": 767.38,
       "total_players": 600
     },
-    "generated_at": "2026-12-16T11:30:50.973562Z",
-    "generated_display": "Dec 16, 2026 \u00b7 11:30 UTC",
+    "generated_at": "2026-12-16T17:08:46.822378Z",
+    "generated_display": "Dec 16, 2026 \u00b7 17:08 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -256,7 +256,7 @@
             4.0
           ],
           "borderColor": "rgba(245, 158, 11, 0.95)",
-          "backgroundColor": "rgba(245, 158, 11, 0.0)",
+          "backgroundColor": "rgba(245, 158, 11, 0.18)",
           "borderWidth": 2,
           "borderDash": [
             6,
@@ -321,8 +321,8 @@
     "game_count": 11,
     "target_edge_pct": 4.0,
     "target_rtp_pct": 96.0,
-    "generated_at": "2026-12-16T11:30:50.973562Z",
-    "generated_display": "Dec 16, 2026 \u00b7 11:30 UTC",
+    "generated_at": "2026-12-16T17:08:46.822378Z",
+    "generated_display": "Dec 16, 2026 \u00b7 17:08 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2261,6 +2261,7 @@
             100.0
           ],
           "borderColor": "rgba(148, 163, 184, 0.55)",
+          "backgroundColor": "rgba(148, 163, 184, 0.18)",
           "borderDash": [
             5,
             5
@@ -2307,8 +2308,8 @@
         }
       ]
     },
-    "generated_at": "2026-12-16T11:30:50.973562Z",
-    "generated_display": "Dec 16, 2026 \u00b7 11:30 UTC",
+    "generated_at": "2026-12-16T17:08:46.822378Z",
+    "generated_display": "Dec 16, 2026 \u00b7 17:08 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -4975,7 +4976,7 @@
           ],
           "xAxisID": "x2",
           "borderColor": "rgba(245, 158, 11, 0.95)",
-          "backgroundColor": "rgba(245, 158, 11, 0.0)",
+          "backgroundColor": "rgba(245, 158, 11, 0.18)",
           "borderWidth": 2,
           "pointRadius": 0,
           "pointHoverRadius": 4,
@@ -4987,8 +4988,8 @@
         }
       ]
     },
-    "generated_at": "2026-12-16T11:30:50.973562Z",
-    "generated_display": "Dec 16, 2026 \u00b7 11:30 UTC",
+    "generated_at": "2026-12-16T17:08:46.822378Z",
+    "generated_display": "Dec 16, 2026 \u00b7 17:08 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -5709,8 +5710,8 @@
       "runs_at_1000": 7274
     },
     "total_revenue": 460430.5,
-    "generated_at": "2026-12-16T11:30:50.973562Z",
-    "generated_display": "Dec 16, 2026 \u00b7 11:30 UTC",
+    "generated_at": "2026-12-16T17:08:46.822378Z",
+    "generated_display": "Dec 16, 2026 \u00b7 17:08 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -5799,8 +5800,8 @@
       "players_at_1000": 28,
       "runs_at_1000": 7274
     },
-    "generated_at": "2026-12-16T11:30:50.973562Z",
-    "generated_display": "Dec 16, 2026 \u00b7 11:30 UTC",
+    "generated_at": "2026-12-16T17:08:46.822378Z",
+    "generated_display": "Dec 16, 2026 \u00b7 17:08 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,

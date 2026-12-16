@@ -202,7 +202,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 11:30 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 17:08 UTC</span>
                     </div>
                 </div>
             </header>
@@ -411,6 +411,10 @@
                 padding: 12,
                 cornerRadius: 8,
                 displayColors: true,
+                boxWidth: 10,
+                boxHeight: 10,
+                boxPadding: 4,
+                itemSort: (a, b) => a.datasetIndex - b.datasetIndex,
                 callbacks: callbacks,
             };
         }

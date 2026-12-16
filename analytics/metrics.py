@@ -542,6 +542,7 @@ def calculate_player_value_tiers() -> dict:
                     'label': 'Perfect equality',
                     'data': player_pct,
                     'borderColor': 'rgba(148, 163, 184, 0.55)',
+                    'backgroundColor': 'rgba(148, 163, 184, 0.18)',
                     'borderDash': [5, 5],
                     'borderWidth': 1.5,
                     'pointRadius': 0,
