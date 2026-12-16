@@ -600,39 +600,51 @@ def _empty_extreme_row() -> dict:
     }
 
 
-def calculate_ahead_by_bets_bucket() -> list[dict]:
-    """Real players grouped by lifetime bet count: share who finished ahead.
+def calculate_real_stakes_ahead_curve(n_values: list[int]) -> list[dict]:
+    """Chance of finishing ahead at each bet count, from real stake patterns.
 
-    Returns chart-ready points (median bets in bucket, % ahead, player
-    count) for overlaying on the theoretical ahead-probability curve.
-    Empty buckets (possible on small databases) are skipped.
+    Every player's actual stakes are summarised by their mean stake and
+    mean squared stake. Scaled to ``n`` bets at that player's own stake
+    sizes, their expected loss is 4% of total wagered and their swing is
+    sqrt(0.9984 * n * mean(stake^2)), giving a per-player ahead-probability
+    under the even-money model. Averaging over all players in the event log
+    yields a curve that spans the full bet range using real bet-size
+    patterns (no player's lifetime needs to reach the largest n).
     """
-    players = _get_players_df()
+    from statistics import NormalDist
+
+    from CONSTANTS import get_return_ratio
+
     events = _get_events_df()
-    if players.empty or events.empty:
+    if events.empty:
+        return []
+    bets = events[events['event_type'] == 'bet'].copy()
+    if bets.empty:
+        return []
+    bets['stake_sq'] = bets['bet_amount'].fillna(0).astype(float) ** 2
+    per_player = bets.groupby('player_id').agg(
+        mean_stake=('bet_amount', 'mean'),
+        mean_sq=('stake_sq', 'mean'),
+    )
+    if per_player.empty:
         return []
 
-    bet_counts = (
-        events[events['event_type'] == 'bet'].groupby('player_id').size()
-        .rename('bet_count').reset_index()
-    )
-    df = players.merge(bet_counts, on='player_id', how='inner')
-    if df.empty:
+    rtp = get_return_ratio()
+    margin = 1.0 - rtp
+    var_factor = 4.0 * (rtp / 2.0) * (1.0 - rtp / 2.0)
+    normal = NormalDist()
+    # Per-player ratio: mean stake / sqrt(mean squared stake), in (0, 1].
+    ratios = (
+        per_player['mean_stake'] / np.sqrt(per_player['mean_sq'].replace(0, np.nan))
+    ).dropna()
+    if ratios.empty:
         return []
-    df['ahead'] = (df['total_wins'].fillna(0) > df['total_bets'].fillna(0)).astype(float)
-    df['bucket'] = pd.cut(
-        df['bet_count'], bins=[0, 250, 500, 850, np.inf], right=False
-    )
 
     points: list[dict] = []
-    for _, group in df.groupby('bucket', observed=False):
-        if group.empty:
-            continue
-        points.append({
-            'x': round(float(group['bet_count'].median())),
-            'y': round(float(group['ahead'].mean() * 100), 1),
-            'players': len(group),
-        })
+    for n in n_values:
+        scale = margin * float(n**0.5) / (var_factor**0.5)
+        probs = [1.0 - normal.cdf(scale * float(r)) for r in ratios]
+        points.append({'x': int(n), 'y': round(float(np.mean(probs) * 100), 2)})
     return points
 
 

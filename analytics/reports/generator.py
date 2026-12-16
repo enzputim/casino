@@ -24,13 +24,13 @@ import numpy as np
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from analytics.metrics import (
-    calculate_ahead_by_bets_bucket,
     calculate_bet_size_distribution,
     calculate_daily_ggr,
     calculate_extreme_players,
     calculate_hold_percentage,
     calculate_house_edge_by_game,
     calculate_player_value_tiers,
+    calculate_real_stakes_ahead_curve,
     calculate_risk_profile,
     calculate_weekly_revenue,
     get_dataset_summary,
@@ -347,8 +347,8 @@ def generate_risk() -> dict[str, Any]:
         }],
     }
     ahead_curve_chart['datasets'].append({
-        'label': 'Real players (actual)',
-        'data': calculate_ahead_by_bets_bucket(),
+        'label': 'Real players (actual stakes)',
+        'data': calculate_real_stakes_ahead_curve(_curve_ns),
         'borderColor': 'rgba(245, 158, 11, 0.95)',
         'backgroundColor': 'rgba(245, 158, 11, 0.9)',
         'pointRadius': 6,

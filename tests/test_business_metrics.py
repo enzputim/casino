@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 
 from analytics.metrics import (
-    calculate_ahead_by_bets_bucket,
     calculate_arpu,
     calculate_day_retention,
     calculate_extreme_players,
@@ -14,6 +13,7 @@ from analytics.metrics import (
     calculate_house_edge_by_game,
     calculate_pareto_revenue_share,
     calculate_player_value_tiers,
+    calculate_real_stakes_ahead_curve,
     calculate_session_metrics,
     get_executive_kpis,
 )
@@ -176,15 +176,18 @@ class TestExtremePlayers:
         assert len(hist['expected_counts']) == len(hist['labels'])
         assert abs(sum(hist['expected_counts']) - result['kpis']['total_players']) < 2
 
-    def test_ahead_by_bets_bucket_structure(self):
-        points = calculate_ahead_by_bets_bucket()
+    def test_real_stakes_ahead_curve_structure(self):
+        points = calculate_real_stakes_ahead_curve([25, 100, 1000, 10000])
+        if not points:
+            return
         xs = [pt['x'] for pt in points]
         assert xs == sorted(xs)
-        for pt in points:
-            assert 0 <= pt['y'] <= 100
-            assert pt['players'] > 0
-        if points:
-            assert sum(pt['players'] for pt in points) > 0
+        ys = [pt['y'] for pt in points]
+        assert all(0 <= y <= 100 for y in ys)
+        # More bets can only help the house: curve is non-increasing.
+        assert all(ys[i] >= ys[i + 1] for i in range(len(ys) - 1))
+        if len(points) == 4:
+            assert points[-1]['y'] < 1.0
 
     def test_player_value_tiers_scale_free_fields(self):
         result = calculate_player_value_tiers()
