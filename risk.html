@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PyStake BI — a business intelligence showcase built on a simulated casino analytics pipeline.">
+    <title>Risk & Volatility - PyStake BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #020617;
+            background-image:
+                radial-gradient(900px 500px at 85% -10%, rgba(16, 185, 129, 0.09), transparent 60%),
+                radial-gradient(700px 450px at 10% 0%, rgba(59, 130, 246, 0.07), transparent 55%);
+        }
+        main { min-width: 0; }
+        .card {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.68));
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            border-radius: 1rem;
+            box-shadow: 0 12px 30px rgba(2, 6, 23, 0.25);
+            min-width: 0;
+        }
+        .grid > * { min-width: 0; }
+        .kpi-card {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(60, 180, 120, 0.45);
+            box-shadow: 0 16px 34px rgba(2, 6, 23, 0.4);
+        }
+        .sidebar-link { transition: all 0.18s ease; border-left: 3px solid transparent; }
+        .sidebar-link:hover { background: rgba(60, 180, 120, 0.08); color: #fff; }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, rgba(60, 180, 120, 0.18), transparent);
+            border-left-color: #3CB478;
+            color: #fff;
+        }
+        .chart-container { position: relative; height: 320px; width: 100%; }
+        .chart-container.tall { height: 360px; }
+        .chart-container.short { height: 280px; }
+        .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
+        .heatmap-cell:hover { transform: scale(1.04); filter: brightness(1.12); z-index: 2; position: relative; }
+        .badge-sim {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid rgba(60, 180, 120, 0.35);
+            background: rgba(60, 180, 120, 0.08);
+            color: #6ee7b7;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            white-space: nowrap;
+        }
+        .section-kicker {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            font-weight: 700;
+            color: #34d399;
+        }
+        .formula {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px solid rgba(51, 65, 85, 0.75);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            overflow-x: auto;
+            line-height: 1.55;
+        }
+        .table-wrap { overflow-x: auto; max-width: 100%; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            padding: 0 0.75rem 0.7rem;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+            white-space: nowrap;
+        }
+        .data-table th.num { text-align: right; }
+        .data-table th.text-center { text-align: center; }
+        .data-table td {
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+            white-space: nowrap;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+        }
+        .data-table tbody tr:hover { background: rgba(30, 41, 59, 0.45); }
+        .data-table tbody tr:last-child td { border-bottom: 0; }
+        .sticky-col { position: sticky; left: 0; z-index: 2; background: #0f172a; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .callout {
+            border-left: 3px solid #3CB478;
+            background: rgba(6, 78, 59, 0.16);
+            border-radius: 0 0.75rem 0.75rem 0;
+            padding: 0.9rem 1rem;
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+        .callout.amber {
+            border-left-color: #f59e0b;
+            background: rgba(120, 53, 15, 0.16);
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.86em;
+            color: #6ee7b7;
+            background: rgba(2, 6, 23, 0.55);
+            padding: 0.08rem 0.3rem;
+            border-radius: 0.35rem;
+        }
+        .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
+        @media (max-width: 900px) {
+            aside { display: none; }
+            main { margin-left: 0 !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-950/95 border-r border-slate-800/80 flex flex-col z-20">
+            <div class="p-5 border-b border-slate-800/80">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold tracking-tight text-white leading-tight">PyStake <span class="text-emerald-400">BI</span></h1>
+                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Casino simulator → BI showcase</p>
+                    </div>
+                </a>
+                <div class="mt-4">
+                    <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> SIMULATED DATA</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <p class="px-3 pt-2 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Explore the business</p>
+                <a href="index.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    <span class="font-medium">Executive Dashboard</span>
+                </a>
+                <a href="unit-economics.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="font-medium">Unit Economics</span>
+                </a>
+                <a href="player-value.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span class="font-medium">Player Value</span>
+                </a>
+                <a href="risk.html" class="sidebar-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z"></path></svg>
+                    <span class="font-medium">Risk &amp; Volatility</span>
+                </a>
+                <a href="winners-losers.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.05 10.1c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                    <span class="font-medium">Big Winners &amp; Losers</span>
+                </a>
+                <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span class="font-medium">Methodology &amp; Simulation</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800/80 space-y-3">
+                <a href="https://github.com/enzputim/casino" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    View source on GitHub
+                </a>
+                <p class="text-[10px] text-slate-600 leading-relaxed">Static dashboard generated from SQLite. No real money, accounts or personal data.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 min-w-0 min-h-screen">
+            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
+                <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
+                    <div>
+                        <span class="section-kicker">The other side of the edge</span>
+                        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mt-1">Risk &amp; Volatility</h2>
+                        <p class="text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">A positive expected edge does not make every day profitable. In plain terms: how often the house loses money in a day or a session, and how wide the swings are around the expected 4.0%.</p>
+                    </div>
+                    <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
+                        <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 17, 2026 · 09:48 UTC</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="px-6 md:px-10 py-8 max-w-[1500px]">
+                
+<!-- Intro -->
+<section class="card p-6 mb-6">
+    <span class="section-kicker">Averages hide short-run losses</span>
+    <h2 class="text-xl font-bold text-white mt-1.5">The house edge is an expectation, not a daily guarantee</h2>
+    <p class="text-sm text-slate-400 mt-2 leading-relaxed max-w-4xl">
+        Every bet is expected to keep 4.0% for the house, but individual outcomes are random — so on some days and in
+        some sessions, payouts simply beat wagers. For individual players' results over their whole history, see
+        <a href="winners-losers.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">Big Winners &amp; Losers</a>.
+    </p>
+</section>
+
+<!-- KPI Row -->
+<section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Losing Days</p>
+        <p class="text-3xl font-extrabold text-red-400 mt-2">13.1%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">11 of 84 days had payouts above wagers — about 1 day in 8.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Losing Sessions</p>
+        <p class="text-3xl font-extrabold text-amber-400 mt-2">39.0%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">2K of 4K sessions paid out more than they took in.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Daily Hold Range</p>
+        <p class="text-2xl font-extrabold text-blue-400 mt-2">-6.8% to +13.9%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Worst to best daily hold — share of wagers kept. The expected value every day is +4.0%.</p>
+    </div>
+</section>
+
+<!-- Daily time series -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">Daily profit/loss over time</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Each bar is one day: green profitable, red a losing day. Losing days never pile up — the longest run is
+        2 days in a row, scattered among profitable weeks. The worst day lost
+        -$3K (2026-11-18); the best made $17K.
+    </p>
+    <div class="chart-container tall">
+        <canvas id="dailyChart"></canvas>
+    </div>
+</section>
+
+<!-- Ahead probability curve -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">Chance a player finishes ahead, by how much they play</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Every bet expects the player to lose 4.0% of their stake. Over a handful of bets that barely matters — luck decides.
+        Over hundreds or thousands of bets, it is decisive: the chance of finishing ahead of the house falls away towards zero.
+        That is why high-volume players almost never beat the house in the end (see the ahead-of-house chart on Player Value).
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">After 100 bets</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">36% ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">of 198,553 real stretches<br>590 players · model 34%</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">After 500 bets</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">21% ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">of 44,961 real stretches<br>187 players · model 19%</p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500">After 1,000 bets</p>
+            <p class="text-lg font-extrabold text-amber-300 mt-1">4% ahead</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">of 7,274 real stretches<br>28 players · model 10%</p>
+        </div>
+    </div>
+    <div class="chart-container tall">
+        <canvas id="aheadCurveChart"></canvas>
+    </div>
+    <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+        Blue: equal-stake even-money model (48% win chance, 2× payout). Amber: actual outcomes — share of every consecutive n-bet stretch
+        across all 600 players' real histories. A player's history contains many overlapping stretches (a player with 1,000 bets has hundreds
+        of 100-bet stretches), so the percentages are of stretches, not of players; only 28 players reach
+        1,000 bets. Horizontal axis is logarithmic; ticks double each step.
+    </p>
+</section>
+
+<!-- Takeaway -->
+<section class="card p-6">
+    <div class="callout">
+        <strong class="text-slate-100">The takeaway:</strong> <span class="text-slate-300">losing days are a normal operating cost here, not a warning sign.
+        They never cluster (longest run: 2 days), and the worst one gave back
+        $3K — about 0.7% of the
+        $460K kept across the window. The planning implication is mundane: keep a small buffer for occasional
+        losing days, while a typical day adds about $5K.</span>
+    </div>
+</section>
+
+
+                <footer class="mt-12 pt-6 border-t border-slate-800/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11px] text-slate-600">
+                    <span>PyStake BI — simulated casino analytics showcase. Every figure comes from the seeded SQLite event log unless explicitly marked as a worked example.</span>
+                    <a href="methodology.html" class="text-emerald-400/80 hover:text-emerald-300">How this was built →</a>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Shared JS helpers for every page.
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;
+            Chart.defaults.plugins.legend.labels.boxWidth = 8;
+            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.animation.duration = 550;
+        }
+
+        function formatNumber(num, decimals = 0) {
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            const value = Number(num);
+            if (Math.abs(value) >= 1e9) return (value / 1e9).toFixed(decimals) + 'B';
+            if (Math.abs(value) >= 1e6) return (value / 1e6).toFixed(decimals) + 'M';
+            if (Math.abs(value) >= 1e3) return (value / 1e3).toFixed(decimals) + 'K';
+            return value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        }
+
+        function formatCurrency(num, decimals = 2) {
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            const value = Number(num);
+            const sign = value < 0 ? '-' : '';
+            return sign + '$' + formatNumber(Math.abs(value), decimals);
+        }
+
+        function formatPercent(num, decimals = 1) {
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            return Number(num).toFixed(decimals) + '%';
+        }
+
+        function chartTooltip(callbacks = {}) {
+            return {
+                backgroundColor: 'rgba(2, 6, 23, 0.96)',
+                borderColor: 'rgba(51, 65, 85, 0.95)',
+                borderWidth: 1,
+                titleColor: '#f8fafc',
+                bodyColor: '#cbd5e1',
+                padding: 12,
+                cornerRadius: 8,
+                displayColors: true,
+                boxWidth: 10,
+                boxHeight: 10,
+                boxPadding: 4,
+                itemSort: (a, b) => a.datasetIndex - b.datasetIndex,
+                callbacks: callbacks,
+            };
+        }
+
+        function makeChart(id, config) {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            return new Chart(el, config);
+        }
+    </script>
+    <script>
+        
+    makeChart('dailyChart', {
+        type: 'bar',
+        data: {"datasets": [{"backgroundColor": ["rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(239, 68, 68, 0.8)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)"], "borderRadius": 3, "data": [-269.25, 574.42, -141.2, 1397.18, -346.54, 3800.54, 202.35, 1591.45, -1505.47, -2800.67, 2885.39, 1289.22, 4239.67, 2804.01, 8954.91, 2725.36, -2468.04, 5587.78, 5273.28, 2724.23, 3168.58, 172.65, 6260.98, 2903.59, 4556.87, -1652.57, 5146.66, 2150.97, 5342.0, 6603.24, 9475.75, 2950.35, 9174.08, 4243.5, 14637.62, 9284.56, -2866.01, 17031.48, 16717.3, 12697.09, 5369.02, 5479.55, 11661.58, -800.44, 4364.25, 2577.9, 14215.08, 1927.08, 6274.67, 10798.99, 5168.14, 1288.32, 4795.55, 15550.75, -3228.1, 12349.23, 9139.75, 4834.67, 3744.59, 12366.08, 4929.49, 5293.66, 6753.99, 9621.85, 2397.04, 3651.78, 8618.79, 11161.88, 11656.28, 11416.58, 2726.56, 2851.78, 1356.44, -2928.01, 10144.81, 7321.47, 9781.2, 4651.39, 14047.16, 11534.71, 7517.63, 6915.17, 11244.44, 5370.44], "label": "Daily house profit/loss ($)"}], "labels": ["2026-09-25", "2026-09-26", "2026-09-27", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-10", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-17", "2026-10-18", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14", "2026-11-15", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"]},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    title: (items) => items[0]?.label || '',
+                    label: (ctx) => `${formatCurrency(ctx.parsed.y)} house profit/loss`
+                })
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', maxRotation: 60, minRotation: 0, font: { size: 8 }, maxTicksLimit: 14 },
+                    title: { display: true, text: 'Day', color: '#94a3b8' }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) },
+                    title: { display: true, text: 'Daily house profit/loss ($)', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+
+    makeChart('aheadCurveChart', {
+        type: 'line',
+        data: {"datasets": [{"backgroundColor": "rgba(59, 130, 246, 0.15)", "borderColor": "rgba(59, 130, 246, 0.95)", "borderWidth": 2, "data": [{"x": 25, "y": 42.07}, {"x": 29, "y": 41.47}, {"x": 34, "y": 40.77}, {"x": 40, "y": 40.01}, {"x": 47, "y": 39.19}, {"x": 56, "y": 38.23}, {"x": 65, "y": 37.34}, {"x": 77, "y": 36.27}, {"x": 90, "y": 35.21}, {"x": 100, "y": 34.45}, {"x": 106, "y": 34.01}, {"x": 124, "y": 32.79}, {"x": 146, "y": 31.43}, {"x": 171, "y": 30.03}, {"x": 201, "y": 28.52}, {"x": 236, "y": 26.93}, {"x": 277, "y": 25.26}, {"x": 325, "y": 23.52}, {"x": 382, "y": 21.7}, {"x": 448, "y": 19.84}, {"x": 500, "y": 18.54}, {"x": 526, "y": 17.93}, {"x": 618, "y": 15.98}, {"x": 726, "y": 14.04}, {"x": 852, "y": 12.13}, {"x": 1000, "y": 10.28}], "fill": false, "label": "Equal-stake model (theory)", "pointHitRadius": 12, "pointHoverRadius": 4, "pointRadius": 0, "showLine": true, "tension": 0.25}, {"backgroundColor": "rgba(245, 158, 11, 0.9)", "borderColor": "rgba(245, 158, 11, 0.95)", "borderDash": [6, 4], "borderWidth": 2, "data": [{"players": 600, "windows": 243179, "x": 25, "y": 42.9}, {"players": 600, "windows": 240779, "x": 29, "y": 42.3}, {"players": 600, "windows": 237779, "x": 34, "y": 41.67}, {"players": 599, "windows": 234180, "x": 40, "y": 41.04}, {"players": 599, "windows": 229987, "x": 47, "y": 40.35}, {"players": 595, "windows": 224607, "x": 56, "y": 39.3}, {"players": 592, "windows": 219263, "x": 65, "y": 38.54}, {"players": 592, "windows": 212159, "x": 77, "y": 37.58}, {"players": 592, "windows": 204463, "x": 90, "y": 36.64}, {"players": 590, "windows": 198553, "x": 100, "y": 35.97}, {"players": 583, "windows": 195033, "x": 106, "y": 35.63}, {"players": 564, "windows": 184683, "x": 124, "y": 34.53}, {"players": 553, "windows": 172446, "x": 146, "y": 33.18}, {"players": 527, "windows": 158843, "x": 171, "y": 31.89}, {"players": 492, "windows": 143552, "x": 201, "y": 30.92}, {"players": 445, "windows": 126872, "x": 236, "y": 29.8}, {"players": 398, "windows": 109664, "x": 277, "y": 28.25}, {"players": 342, "windows": 91847, "x": 325, "y": 26.4}, {"players": 294, "windows": 73595, "x": 382, "y": 24.66}, {"players": 241, "windows": 56022, "x": 448, "y": 22.65}, {"players": 187, "windows": 44961, "x": 500, "y": 20.7}, {"players": 166, "windows": 40319, "x": 526, "y": 19.58}, {"players": 102, "windows": 28323, "x": 618, "y": 16.14}, {"players": 73, "windows": 19007, "x": 726, "y": 12.47}, {"players": 41, "windows": 12235, "x": 852, "y": 7.76}, {"players": 28, "windows": 7274, "x": 1000, "y": 4.19}], "fill": false, "label": "Real player stretches (actual)", "pointHitRadius": 12, "pointHoverRadius": 4, "pointRadius": 0, "showLine": true, "tension": 0.2}]},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            parsing: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                tooltip: chartTooltip({
+                    title: (items) => {
+                        const x = Number(items[0]?.parsed.x || 0).toLocaleString();
+                        const real = items.find((i) => i.datasetIndex === 1)?.raw;
+                        return real?.windows
+                            ? `${x} bets · ${Number(real.windows).toLocaleString()} real stretches`
+                            : `${x} bets`;
+                    },
+                    label: (ctx) => {
+                        const pct = formatPercent(ctx.parsed.y, 1);
+                        if (ctx.dataset.label.startsWith('Real')) {
+                            const players = ctx.raw?.players;
+                            return `Real stretches: ${pct} ahead · ${Number(players).toLocaleString()} players`;
+                        }
+                        return `Equal-stake model: ${pct} ahead`;
+                    }
+                })
+            },
+            scales: {
+                x: {
+                    type: 'logarithmic',
+                    min: 25,
+                    max: 1024,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    afterBuildTicks: (axis) => {
+                        axis.ticks = [25, 50, 100, 200, 400, 800].map((v) => ({ value: v }));
+                    },
+                    ticks: { color: '#94a3b8', callback: (v) => formatNumber(v) },
+                    title: { display: true, text: 'Bets placed by one player (log scale)', color: '#94a3b8' }
+                },
+                y: {
+                    min: 0,
+                    max: 50,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Chance player finishes ahead of house (%)', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+
+    </script>
+</body>
+</html>
