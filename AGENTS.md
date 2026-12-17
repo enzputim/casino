@@ -17,7 +17,7 @@ casino/
 ├── UIComponents.py          # Buttons, inputs, value displays, labels
 ├── UILayout.py              # Layout engine (grid, flow, anchor)
 ├── Buttons.py               # Button widget with animations
-├── CONSTANTS.py             # Color palette, RETURN ratio (99%), payout math
+├── CONSTANTS.py             # Color palette, RETURN ratio (96%), payout math
 ├── Tiles.py                 # Tile rendering utilities
 ├── Particles.py             # Particle effects
 ├── Games/                   # 11 game implementations (all inherit Game)
@@ -32,17 +32,19 @@ casino/
 │   ├── Plinko.py
 │   ├── Pump.py
 │   └── Roulette.py
-├── analytics/               # NEW: Business intelligence layer
+├── analytics/               # Business intelligence layer
 │   ├── events.py            # Event dataclasses (SessionStart, Bet, Win, Loss, SessionEnd)
 │   ├── storage.py           # SQLite repos (events, sessions, players)
 │   ├── tracker.py           # @track_business_events decorator
-│   ├── metrics.py           # 15+ metric functions (hold%, ARPU, LTV, etc.)
+│   ├── metrics.py           # metric functions (hold%, ARPU, LTV, etc.)
+│   ├── monte_carlo.py       # independent Monte Carlo RTP validation
 │   ├── segmentation.py      # RFM, Pareto, cohorts, churn risk
 │   └── reports/
 │       ├── generator.py     # Jinja2 → static HTML (Chart.js CDN)
-│       └── templates/       # 5 business dashboard pages
+│       └── templates/       # 6 business dashboard pages
 ├── scripts/
 │   ├── generate_reports.py  # CLI: builds docs/ from SQLite
+│   ├── run_simulation.py    # CLI: standalone Monte Carlo RTP check
 │   └── seed_data.py         # Simulates realistic sessions for demo
 ├── tests/                   # pytest suite
 ├── docs/                    # GitHub Pages site (auto-deployed)

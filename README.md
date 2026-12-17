@@ -9,7 +9,7 @@ The balance is simulated in memory for gameplay; it is not connected to payments
 - Python supported by the current `pygame-ce` and `pymunk` releases
 - The packages listed in [`requirements.txt`](requirements.txt)
 
-Python 3.15.2 has been tested on Windows. The `pygame-ce` package provides the `pygame` import used by the game.
+Python 3.11+ is supported (CI runs on Python 3.13). The `pygame-ce` package provides the `pygame` import used by the game.
 
 ## Setup
 
@@ -63,8 +63,10 @@ Every page is designed to be readable on its own:
 - **Unit Economics** — how wager volume becomes revenue at a 96% return-to-player (4% house edge), realized edge by game with 95% confidence intervals, revenue mix and bet-size concentration.
 - **Player Value** — Whale / High Value / Regular / Minnow tiers by lifetime wager volume, the wager-concentration curve and each tier's share of volume and expected house margin.
 - **Risk & Volatility** — the observed distribution of daily house P&L, 5th-percentile VaR, losing-day and losing-session rates, and the largest single payouts.
-- **Monte Carlo Validation** — an independent NumPy check of 100,000 even-money bets per game against the configured 4% target.
+- **Big Winners & Losers** — groups players by lifetime wager tier and shows the luckiest and unluckiest player in each tier.
 - **Methodology & Simulation** — the simulation engine, player archetypes, data pipeline, every formula with worked examples, value/risk definitions and honest limitations.
+
+A standalone Monte Carlo RTP check (`scripts/run_simulation.py`) independently validates the configured 4% house edge with 100,000 bets per game.
 
 All numbers come from simulated balances and a documented deterministic seed (`scripts/seed_data.py`, 600 players, 12 sessions per player, 60 bets per session, seed 42). There is no real money, account system, personal data or external data API.
 
@@ -72,7 +74,7 @@ All numbers come from simulated balances and a documented deterministic seed (`s
 
 ```sh
 # Install runtime and development dependencies
-./.venv/bin/pip install -r requirements.txt -r requirements-dev.txt
+./.venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
 
 # Seed a fresh demo database (defaults: 600 players, 12 sessions, 60 bets, seed 42)
 ./.venv/bin/python -m scripts.seed_data
