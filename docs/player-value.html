@@ -127,54 +127,29 @@
             border-radius: 0.35rem;
         }
         .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
-        /* Hamburger button */
-        .mobile-menu-btn {
-            display: none;
-        }
+        /* Hide sidebar on mobile, show navigation buttons instead */
         @media (max-width: 900px) {
-            .mobile-menu-btn {
-                display: block;
-            }
-        }
-        @media (max-width: 900px) {
-            /* Sidebar hidden off-screen by default on mobile */
             aside {
-                transform: translateX(-64px);
-                transition: transform 0.3s ease;
+                display: none;
             }
-            aside.sidebar-open {
-                transform: translateX(0);
+            main {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+            /* Navigation buttons at bottom of page on mobile */
+            .mobile-nav {
+                @apply mt-8 flex justify-center gap-4;
+            }
+            .mobile-nav button {
+                @apply px-4 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500;
             }
         }
-        /* Desktop: sidebar always visible, main has left margin */
         @media (min-width: 901px) {
             aside {
-                transform: none !important;
+                display: block !important;
             }
             main {
                 margin-left: 64px !important;
-            }
-        }
-        @media (max-width: 900px) {
-            /* When sidebar is open, overlay the main content */
-            main.sidebar-open {
-                margin-left: 64px !important;
-                width: calc(100% - 64px) !important;
-            }
-            /* Overlay background when sidebar open */
-            .sidebar-overlay {
-                display: block;
-                position: fixed;
-                top: 0;
-                left: 64px;
-                right: 0;
-                bottom: 0;
-                background: rgba(0, 0, 0, 0.5);
-                z-index: 25;
-                cursor: pointer;
-            }
-            .sidebar-overlay.hidden {
-                display: none;
             }
         }
     </style>
@@ -203,10 +178,6 @@
             <!-- Mobile menu toggle button -->
             <button id="mobile-menu-btn" class="mobile-menu-btn p-2 rounded-lg hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" aria-label="Open sidebar" aria-expanded="false">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-            </button>
-            <!-- Mobile sidebar close button -->
-            <button id="sidebar-close-btn" class="mt-2 absolute right-3 text-slate-400 hover:text-white opacity-80 rounded-lg p-1 transition-opacity hidden w-8 h-8" aria-label="Close sidebar">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
 
             <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
@@ -247,7 +218,7 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 ml-64 min-w-0 min-h-screen">
+        <main class="flex-1 ml-64 min-w-0 min-h-screen sidebar-open">
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
                 <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
                     <div>
@@ -257,7 +228,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 20, 2026 · 02:26 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 20, 2026 · 02:46 UTC</span>
                     </div>
                 </div>
             </header>
@@ -361,6 +332,12 @@
 
 
 
+                <!-- Mobile navigation buttons -->
+                <div class="mobile-nav hidden md:hidden">
+                    <button id="prevPage" class="flex-1">Previous</button>
+                    <button id="nextPage" class="flex-1">Next</button>
+                </div>
+
                 <footer class="mt-12 pt-6 border-t border-slate-800/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11px] text-slate-600">
                     <span>PyStake BI — simulated casino analytics showcase. Every figure comes from the seeded SQLite event log unless explicitly marked as a worked example.</span>
                     <a href="methodology.html" class="text-emerald-400/80 hover:text-emerald-300">How this was built →</a>
@@ -456,19 +433,6 @@
             main.classList.remove('sidebar-open');
             overlay.classList.add('hidden');
         });
-
-        // Close sidebar when clicking the close button
-        document.getElementById('sidebar-close-btn')?.addEventListener('click', function() {
-            const sidebar = document.getElementById('sidebar');
-            const main = document.querySelector('main');
-            const overlay = document.getElementById('sidebar-overlay');
-            sidebar.classList.remove('sidebar-open');
-            main.classList.remove('sidebar-open');
-            overlay.classList.add('hidden');
-            // Show hamburger button, hide close button
-            document.getElementById('mobile-menu-btn').classList.remove('hidden');
-            this.classList.add('hidden');
-        });
     </script>
 
     <script>
@@ -558,6 +522,38 @@
         }
     });
 
+    </script>
+
+    <!-- Mobile navigation between pages -->
+    <script>
+        // Track page order: index, unit-economics, player-value, risk, winners-losers, methodology
+        const pageOrder = ['index', 'unit-economics', 'player-value', 'risk', 'winners-losers', 'methodology'];
+        const pageLinks = {
+            'index': 'unit-economics.html',
+            'unit-economics': 'player-value.html',
+            'player-value': 'risk.html',
+            'risk': 'winners-losers.html',
+            'winners-losers': 'methodology.html',
+            'methodology': null // last page, no next
+        };
+
+        // Get current page from the 'page' variable passed by Jinja2
+        const currentPage = 'player-value';
+        let currentIndex = pageOrder.indexOf(currentPage);
+
+        // Previous page button
+        document.getElementById('prevPage')?.addEventListener('click', function() {
+            currentIndex = Math.max(currentIndex - 1, 0);
+            const nextPage = pageOrder[currentIndex];
+            window.location.href = pageLinks[nextPage] || 'index.html';
+        });
+
+        // Next page button
+        document.getElementById('nextPage')?.addEventListener('click', function() {
+            currentIndex = Math.min(currentIndex + 1, pageOrder.length - 1);
+            const nextPage = pageOrder[currentIndex];
+            window.location.href = pageLinks[nextPage] || 'index.html';
+        });
     </script>
 
     <!-- Sidebar overlay for mobile -->
