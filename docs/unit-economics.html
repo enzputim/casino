@@ -137,21 +137,25 @@
             }
         }
         @media (max-width: 900px) {
+            /* Sidebar hidden off-screen by default on mobile */
+            aside {
+                transform: translateX(-64px);
+                transition: transform 0.3s ease;
+            }
             aside.sidebar-open {
                 transform: translateX(0);
             }
+        }
+        /* Desktop: sidebar always visible, main has left margin */
+        @media (min-width: 901px) {
             aside {
-                position: fixed;
-                top: 0;
-                left: 0;
-                bottom: 0;
-                width: 64px;
-                background: #0f172a;
-                border-right: 1px solid rgba(96, 108, 128, 0.5);
-                z-index: 30;
-                transition: transform 0.3s ease;
-                transform: translateX(-64px);
+                transform: none !important;
             }
+            main {
+                margin-left: 64px !important;
+            }
+        }
+        @media (max-width: 900px) {
             /* When sidebar is open, overlay the main content */
             main.sidebar-open {
                 margin-left: 64px !important;
@@ -200,6 +204,10 @@
             <button id="mobile-menu-btn" class="mobile-menu-btn p-2 rounded-lg hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" aria-label="Open sidebar" aria-expanded="false">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </button>
+            <!-- Mobile sidebar close button -->
+            <button id="sidebar-close-btn" class="mt-2 absolute right-3 text-slate-400 hover:text-white opacity-80 rounded-lg p-1 transition-opacity hidden w-8 h-8" aria-label="Close sidebar">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
 
             <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
                 <p class="px-3 pt-2 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Explore the business</p>
@@ -239,7 +247,7 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 ml-64 min-w-0 min-h-screen sidebar-open">
+        <main class="flex-1 ml-64 min-w-0 min-h-screen">
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
                 <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
                     <div>
@@ -249,7 +257,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 20, 2026 · 02:06 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 20, 2026 · 02:26 UTC</span>
                     </div>
                 </div>
             </header>
@@ -451,6 +459,19 @@
             sidebar.classList.remove('sidebar-open');
             main.classList.remove('sidebar-open');
             overlay.classList.add('hidden');
+        });
+
+        // Close sidebar when clicking the close button
+        document.getElementById('sidebar-close-btn')?.addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.querySelector('main');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.remove('sidebar-open');
+            main.classList.remove('sidebar-open');
+            overlay.classList.add('hidden');
+            // Show hamburger button, hide close button
+            document.getElementById('mobile-menu-btn').classList.remove('hidden');
+            this.classList.add('hidden');
         });
     </script>
 
