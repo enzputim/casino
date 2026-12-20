@@ -127,16 +127,58 @@
             border-radius: 0.35rem;
         }
         .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
+        /* Hamburger button */
+        .mobile-menu-btn {
+            display: none;
+        }
         @media (max-width: 900px) {
-            aside { display: none; }
-            main { margin-left: 0 !important; }
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+        @media (max-width: 900px) {
+            aside.sidebar-open {
+                transform: translateX(0);
+            }
+            aside {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: 64px;
+                background: #0f172a;
+                border-right: 1px solid rgba(96, 108, 128, 0.5);
+                z-index: 30;
+                transition: transform 0.3s ease;
+                transform: translateX(-64px);
+            }
+            /* When sidebar is open, overlay the main content */
+            main.sidebar-open {
+                margin-left: 64px !important;
+                width: calc(100% - 64px) !important;
+            }
+            /* Overlay background when sidebar open */
+            .sidebar-overlay {
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 64px;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 25;
+                cursor: pointer;
+            }
+            .sidebar-overlay.hidden {
+                display: none;
+            }
         }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
     <div class="flex">
         <!-- Sidebar -->
-        <aside class="fixed inset-y-0 left-0 w-64 bg-slate-950/95 border-r border-slate-800/80 flex flex-col z-20">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-slate-950/95 border-r border-slate-800/80 flex flex-col z-20">
             <div class="p-5 border-b border-slate-800/80">
                 <a href="index.html" class="flex items-center gap-3 group">
                     <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
@@ -153,6 +195,11 @@
                     <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> SIMULATED DATA</span>
                 </div>
             </div>
+
+            <!-- Mobile menu toggle button -->
+            <button id="mobile-menu-btn" class="mobile-menu-btn p-2 rounded-lg hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" aria-label="Open sidebar" aria-expanded="false">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
 
             <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
                 <p class="px-3 pt-2 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Explore the business</p>
@@ -192,7 +239,7 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 ml-64 min-w-0 min-h-screen">
+        <main class="flex-1 ml-64 min-w-0 min-h-screen sidebar-open">
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
                 <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
                     <div>
@@ -202,7 +249,7 @@
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 16, 2026 · 17:08 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 20, 2026 · 02:06 UTC</span>
                     </div>
                 </div>
             </header>
@@ -375,6 +422,38 @@
             return new Chart(el, config);
         }
     </script>
+
+    <script>
+        // Mobile sidebar toggle
+        document.getElementById('mobile-menu-btn')?.addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.querySelector('main');
+            const overlay = document.getElementById('sidebar-overlay');
+            const newIsOpen = !sidebar.classList.contains('sidebar-open');
+            
+            // Toggle sidebar
+            sidebar.classList.toggle('sidebar-open', newIsOpen);
+            main.classList.toggle('sidebar-open', newIsOpen);
+            
+            // Toggle overlay visibility
+            if (overlay) {
+                overlay.classList.toggle('hidden', !newIsOpen);
+            }
+            
+            // Update button aria
+            this.setAttribute('aria-expanded', newIsOpen);
+        });
+
+        // Close sidebar when clicking overlay
+        document.getElementById('sidebar-overlay')?.addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.querySelector('main');
+            sidebar.classList.remove('sidebar-open');
+            main.classList.remove('sidebar-open');
+            overlay.classList.add('hidden');
+        });
+    </script>
+
     <script>
         
     // House edge: realized bars + target line
@@ -432,5 +511,8 @@
     });
 
     </script>
+
+    <!-- Sidebar overlay for mobile -->
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
 </body>
 </html>
