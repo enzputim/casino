@@ -127,21 +127,39 @@
             border-radius: 0.35rem;
         }
         .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
+        .mobile-nav { display: none; }
         /* Hide sidebar on mobile, show navigation buttons instead */
         @media (max-width: 900px) {
             aside {
-                display: none;
+                display: none !important;
             }
             main {
                 margin-left: 0 !important;
                 width: 100% !important;
             }
-            /* Navigation buttons at bottom of page on mobile */
             .mobile-nav {
-                @apply mt-8 flex justify-center gap-4;
+                display: flex;
+                gap: 12px;
+                margin-top: 2rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid rgba(51, 65, 85, 0.7);
             }
-            .mobile-nav button {
-                @apply px-4 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500;
+            .mobile-nav a {
+                flex: 1;
+                text-align: center;
+                padding: 0.8rem 1rem;
+                border-radius: 0.75rem;
+                background: #1e293b;
+                color: #e2e8f0;
+                font-size: 0.9rem;
+                font-weight: 600;
+                border: 1px solid rgba(71, 85, 105, 0.8);
+                text-decoration: none;
+            }
+            .mobile-nav a:hover { background: #334155; color: #fff; }
+            .mobile-nav a.disabled {
+                opacity: 0.45;
+                pointer-events: none;
             }
         }
         @media (min-width: 901px) {
@@ -149,7 +167,7 @@
                 display: block !important;
             }
             main {
-                margin-left: 64px !important;
+                margin-left: 16rem !important;
             }
         }
     </style>
@@ -175,10 +193,6 @@
                 </div>
             </div>
 
-            <!-- Mobile menu toggle button -->
-            <button id="mobile-menu-btn" class="mobile-menu-btn p-2 rounded-lg hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" aria-label="Open sidebar" aria-expanded="false">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-            </button>
 
             <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
                 <p class="px-3 pt-2 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Explore the business</p>
@@ -218,7 +232,7 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 ml-64 min-w-0 min-h-screen sidebar-open">
+        <main class="flex-1 ml-64 min-w-0 min-h-screen">
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
                 <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
                     <div>
@@ -237,10 +251,30 @@
                 {% block content %}{% endblock %}
 
                 <!-- Mobile navigation buttons -->
-                <div class="mobile-nav hidden md:hidden">
-                    <button id="prevPage" class="flex-1">Previous</button>
-                    <button id="nextPage" class="flex-1">Next</button>
-                </div>
+                <nav class="mobile-nav" aria-label="Mobile page navigation">
+                    {% set pages = [
+                        ('index.html', 'Executive Dashboard'),
+                        ('unit-economics.html', 'Unit Economics'),
+                        ('player-value.html', 'Player Value'),
+                        ('risk.html', 'Risk & Volatility'),
+                        ('winners-losers.html', 'Big Winners & Losers'),
+                        ('methodology.html', 'Methodology')
+                    ] %}
+                    {% set ns = namespace(index=0) %}
+                    {% for href, label in pages %}
+                        {% if page == href.replace('.html', '') %}{% set ns.index = loop.index0 %}{% endif %}
+                    {% endfor %}
+                    {% if ns.index > 0 %}
+                        <a href="{{ pages[ns.index - 1][0] }}">&larr; Previous</a>
+                    {% else %}
+                        <a class="disabled" href="#">&larr; Previous</a>
+                    {% endif %}
+                    {% if ns.index < pages|length - 1 %}
+                        <a href="{{ pages[ns.index + 1][0] }}">Next &rarr;</a>
+                    {% else %}
+                        <a class="disabled" href="#">Next &rarr;</a>
+                    {% endif %}
+                </nav>
 
                 <footer class="mt-12 pt-6 border-t border-slate-800/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11px] text-slate-600">
                     <span>PyStake BI — simulated casino analytics showcase. Every figure comes from the seeded SQLite event log unless explicitly marked as a worked example.</span>
@@ -309,73 +343,7 @@
     </script>
 
     <script>
-        // Mobile sidebar toggle
-        document.getElementById('mobile-menu-btn')?.addEventListener('click', function() {
-            const sidebar = document.getElementById('sidebar');
-            const main = document.querySelector('main');
-            const overlay = document.getElementById('sidebar-overlay');
-            const newIsOpen = !sidebar.classList.contains('sidebar-open');
-            
-            // Toggle sidebar
-            sidebar.classList.toggle('sidebar-open', newIsOpen);
-            main.classList.toggle('sidebar-open', newIsOpen);
-            
-            // Toggle overlay visibility
-            if (overlay) {
-                overlay.classList.toggle('hidden', !newIsOpen);
-            }
-            
-            // Update button aria
-            this.setAttribute('aria-expanded', newIsOpen);
-        });
-
-        // Close sidebar when clicking overlay
-        document.getElementById('sidebar-overlay')?.addEventListener('click', function() {
-            const sidebar = document.getElementById('sidebar');
-            const main = document.querySelector('main');
-            sidebar.classList.remove('sidebar-open');
-            main.classList.remove('sidebar-open');
-            overlay.classList.add('hidden');
-        });
-    </script>
-
-    <script>
         {% block chart_init %}{% endblock %}
     </script>
-
-    <!-- Mobile navigation between pages -->
-    <script>
-        // Track page order: index, unit-economics, player-value, risk, winners-losers, methodology
-        const pageOrder = ['index', 'unit-economics', 'player-value', 'risk', 'winners-losers', 'methodology'];
-        const pageLinks = {
-            'index': 'unit-economics.html',
-            'unit-economics': 'player-value.html',
-            'player-value': 'risk.html',
-            'risk': 'winners-losers.html',
-            'winners-losers': 'methodology.html',
-            'methodology': null // last page, no next
-        };
-
-        // Get current page from the 'page' variable passed by Jinja2
-        const currentPage = '{{ page }}';
-        let currentIndex = pageOrder.indexOf(currentPage);
-
-        // Previous page button
-        document.getElementById('prevPage')?.addEventListener('click', function() {
-            currentIndex = Math.max(currentIndex - 1, 0);
-            const nextPage = pageOrder[currentIndex];
-            window.location.href = pageLinks[nextPage] || 'index.html';
-        });
-
-        // Next page button
-        document.getElementById('nextPage')?.addEventListener('click', function() {
-            currentIndex = Math.min(currentIndex + 1, pageOrder.length - 1);
-            const nextPage = pageOrder[currentIndex];
-            window.location.href = pageLinks[nextPage] || 'index.html';
-        });
-    </script>
-
-    <!-- Sidebar overlay for mobile -->
-    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
 </body>
 </html>
