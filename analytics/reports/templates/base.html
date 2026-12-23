@@ -236,8 +236,17 @@
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
                 <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
                     <div>
-                        <span class="section-kicker">{% block page_kicker %}Business intelligence{% endblock %}</span>
                         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white mt-1">{% block page_title %}Dashboard{% endblock %}</h2>
+                        {% if page %}
+                        <div class="mobile-nav-top flex flex-col items-start gap-1 text-[10px] mt-2 block lg:hidden">
+                            <a href="index.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white {% if page == 'index' %}bg-emerald-500/20 border-emerald-500/25 text-emerald-300{% endif %}">Exec</a>
+                            <a href="unit-economics.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white {% if page == 'unit-economics' %}bg-emerald-500/20 border-emerald-500/25 text-emerald-300{% endif %}">UE</a>
+                            <a href="player-value.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white {% if page == 'player-value' %}bg-emerald-500/20 border-emerald-500/25 text-emerald-300{% endif %}">PV</a>
+                            <a href="risk.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white {% if page == 'risk' %}bg-emerald-500/20 border-emerald-500/25 text-emerald-300{% endif %}">Risk</a>
+                            <a href="winners-losers.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white {% if page == 'winners-losers' %}bg-emerald-500/20 border-emerald-500/25 text-emerald-300{% endif %}">W&L</a>
+                            <a href="methodology.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white {% if page == 'methodology' %}bg-emerald-500/20 border-emerald-500/25 text-emerald-300{% endif %}">Method</a>
+                        </div>
+                        {% endif %}
                         <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">{{ self.page_subtitle() }}</p>
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
@@ -253,35 +262,13 @@
                 </p>
                 {% block content %}{% endblock %}
 
-                <!-- Mobile navigation buttons -->
-                <nav class="mobile-nav" aria-label="Mobile page navigation">
-                    {% set pages = [
-                        ('index.html', 'Executive Dashboard'),
-                        ('unit-economics.html', 'Unit Economics'),
-                        ('player-value.html', 'Player Value'),
-                        ('risk.html', 'Risk & Volatility'),
-                        ('winners-losers.html', 'Big Winners & Losers'),
-                        ('methodology.html', 'Methodology')
-                    ] %}
-                    {% set ns = namespace(index=0) %}
-                    {% for href, label in pages %}
-                        {% if page == href.replace('.html', '') %}{% set ns.index = loop.index0 %}{% endif %}
-                    {% endfor %}
-                    {% if ns.index > 0 %}
-                        <a href="{{ pages[ns.index - 1][0] }}">&larr; Previous</a>
-                    {% else %}
-                        <a class="disabled" href="#">&larr; Previous</a>
-                    {% endif %}
-                    {% if ns.index < pages|length - 1 %}
-                        <a href="{{ pages[ns.index + 1][0] }}">Next &rarr;</a>
-                    {% else %}
-                        <a class="disabled" href="#">Next &rarr;</a>
-                    {% endif %}
-                </nav>
+                
 
                 <footer class="mt-12 pt-6 border-t border-slate-800/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-[11px] text-slate-600">
                     <span>PyStake BI — simulated casino analytics showcase. Every figure comes from the seeded SQLite event log unless explicitly marked as a worked example.</span>
+                    {% if page != 'methodology' %}
                     <a href="methodology.html" class="text-emerald-400/80 hover:text-emerald-300">How this was built →</a>
+                    {% endif %}
                 </footer>
             </div>
         </main>
