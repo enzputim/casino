@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PyStake BI — a business intelligence showcase built on a simulated casino analytics pipeline.">
+    <title>Big Winners & Losers - PyStake BI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #020617;
+            background-image:
+                radial-gradient(900px 500px at 85% -10%, rgba(16, 185, 129, 0.09), transparent 60%),
+                radial-gradient(700px 450px at 10% 0%, rgba(59, 130, 246, 0.07), transparent 55%);
+        }
+        main { min-width: 0; }
+        .card {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.68));
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            border-radius: 1rem;
+            box-shadow: 0 12px 30px rgba(2, 6, 23, 0.25);
+            min-width: 0;
+        }
+        .grid > * { min-width: 0; }
+        .kpi-card {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(60, 180, 120, 0.45);
+            box-shadow: 0 16px 34px rgba(2, 6, 23, 0.4);
+        }
+        .sidebar-link { transition: all 0.18s ease; border-left: 3px solid transparent; }
+        .sidebar-link:hover { background: rgba(60, 180, 120, 0.08); color: #fff; }
+        .sidebar-link.active {
+            background: linear-gradient(90deg, rgba(60, 180, 120, 0.18), transparent);
+            border-left-color: #3CB478;
+            color: #fff;
+        }
+        .chart-container { position: relative; height: 320px; width: 100%; }
+        .chart-container.tall { height: 360px; }
+        .chart-container.short { height: 280px; }
+        .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
+        .heatmap-cell:hover { transform: scale(1.04); filter: brightness(1.12); z-index: 2; position: relative; }
+        .badge-sim {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid rgba(60, 180, 120, 0.35);
+            background: rgba(60, 180, 120, 0.08);
+            color: #6ee7b7;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            white-space: nowrap;
+        }
+        .section-kicker {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            font-weight: 700;
+            color: #34d399;
+        }
+        .formula {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px solid rgba(51, 65, 85, 0.75);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+            overflow-x: auto;
+            line-height: 1.55;
+        }
+        .table-wrap { overflow-x: auto; max-width: 100%; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            padding: 0 0.75rem 0.7rem;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+            white-space: nowrap;
+        }
+        .data-table th.num { text-align: right; }
+        .data-table th.text-center { text-align: center; }
+        .data-table td {
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+            white-space: nowrap;
+            color: #e2e8f0;
+            font-size: 0.82rem;
+        }
+        .data-table tbody tr:hover { background: rgba(30, 41, 59, 0.45); }
+        .data-table tbody tr:last-child td { border-bottom: 0; }
+        .sticky-col { position: sticky; left: 0; z-index: 2; background: #0f172a; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .callout {
+            border-left: 3px solid #3CB478;
+            background: rgba(6, 78, 59, 0.16);
+            border-radius: 0 0.75rem 0.75rem 0;
+            padding: 0.9rem 1rem;
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+        .callout.amber {
+            border-left-color: #f59e0b;
+            background: rgba(120, 53, 15, 0.16);
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.86em;
+            color: #6ee7b7;
+            background: rgba(2, 6, 23, 0.55);
+            padding: 0.08rem 0.3rem;
+            border-radius: 0.35rem;
+        }
+        .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
+        .mobile-nav { display: none; }
+        /* Connected segmented nav shown at the top on mobile */
+        .mobile-nav-top {
+            display: none;
+            width: 100%;
+            margin-top: 10px;
+            padding: 3px;
+            gap: 0;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(71, 85, 105, 0.7);
+            border-radius: 0.7rem;
+        }
+        .mobile-nav-top a {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.55rem 0.15rem;
+            border: 0;
+            border-radius: 0.5rem;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .mobile-nav-top a:hover { color: #fff; }
+        .mobile-nav-top a.active {
+            background: #1e293b;
+            color: #fff;
+            box-shadow: inset 0 0 0 1px rgba(71, 85, 105, 0.65);
+        }
+        @media (max-width: 900px) {
+            .mobile-nav-top { display: flex; }
+        }
+        /* Hide sidebar on mobile, show navigation buttons instead */
+        @media (max-width: 900px) {
+            aside {
+                display: none !important;
+            }
+            main {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+            .mobile-nav {
+                display: flex;
+                gap: 12px;
+                margin-top: 2rem;
+                padding-top: 1.5rem;
+                border-top: 1px solid rgba(51, 65, 85, 0.7);
+            }
+            .mobile-nav a {
+                flex: 1;
+                text-align: center;
+                padding: 0.8rem 1rem;
+                border-radius: 0.75rem;
+                background: #1e293b;
+                color: #e2e8f0;
+                font-size: 0.9rem;
+                font-weight: 600;
+                border: 1px solid rgba(71, 85, 105, 0.8);
+                text-decoration: none;
+            }
+            .mobile-nav a:hover { background: #334155; color: #fff; }
+            .mobile-nav a.disabled {
+                opacity: 0.45;
+                pointer-events: none;
+            }
+        }
+        @media (min-width: 901px) {
+            aside {
+                display: block !important;
+            }
+            main {
+                margin-left: 16rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-slate-950/95 border-r border-slate-800/80 flex flex-col z-20">
+            <div class="p-5 border-b border-slate-800/80">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold tracking-tight text-white leading-tight">PyStake <span class="text-emerald-400">BI</span></h1>
+                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5">Casino simulator → BI showcase</p>
+                    </div>
+                </a>
+                <div class="mt-4">
+                    <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> SIMULATED DATA</span>
+                </div>
+            </div>
+
+
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <p class="px-3 pt-2 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">Explore the business</p>
+                <a href="index.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    <span class="font-medium">Executive Dashboard</span>
+                </a>
+                <a href="unit-economics.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="font-medium">Unit Economics</span>
+                </a>
+                <a href="player-value.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span class="font-medium">Player Value</span>
+                </a>
+                <a href="risk.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-3L13.74 4a2 2 0 00-3.48 0L3.33 16a2 2 0 001.74 3z"></path></svg>
+                    <span class="font-medium">Risk &amp; Volatility</span>
+                </a>
+                <a href="winners-losers.html" class="sidebar-link active flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.05 10.1c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                    <span class="font-medium">Big Winners &amp; Losers</span>
+                </a>
+                <a href="methodology.html" class="sidebar-link  flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white text-sm">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span class="font-medium">Methodology &amp; Simulation</span>
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800/80 space-y-3">
+                <a href="https://github.com/enzputim/casino" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+                    View source on GitHub
+                </a>
+                <p class="text-[10px] text-slate-600 leading-relaxed">Static dashboard generated from SQLite. No real money, accounts or personal data.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 min-w-0 min-h-screen">
+            <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
+                <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
+                    <div class="flex-1 min-w-0">
+                        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Big Winners &amp; Losers</h2>
+                        
+                        <nav class="mobile-nav-top" aria-label="Pages">
+                            <a href="index.html" class="">Exec</a>
+                            <a href="unit-economics.html" class="">UE</a>
+                            <a href="player-value.html" class="">PV</a>
+                            <a href="risk.html" class="">Risk</a>
+                            <a href="winners-losers.html" class="active">W&amp;L</a>
+                            <a href="methodology.html" class="">Method</a>
+                        </nav>
+                        
+                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">The biggest winners and losers in each player category — what they won or lost, what they were expected to lose, and the chance of ending there by luck alone given the bets they placed.</p>
+                    </div>
+                    <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
+                        <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 25, 2026 · 02:49 UTC</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="px-6 md:px-10 py-8 max-w-[1500px]">
+                <p class="md:hidden text-sm text-slate-400 -mt-2 mb-6 max-w-3xl leading-relaxed">
+                    The biggest winners and losers in each player category — what they won or lost, what they were expected to lose, and the chance of ending there by luck alone given the bets they placed.
+                </p>
+                
+<!-- Intro -->
+<section class="card p-6 mb-6">
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <div class="xl:col-span-2">
+            <span class="section-kicker">Who got lucky, who didn't</span>
+            <h2 class="text-xl font-bold text-white mt-1.5">Biggest wins and losses in each category</h2>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                Players are grouped by total amount wagered — Whale, High Value, Regular and Minnow, the same groups as the Player Value page.
+                For each group, this page shows the player who won the most and the player who lost the most, what they were expected to lose
+                (4.0% of everything they wagered — every bet starts with that expectation), and how likely luck alone would
+                produce a result at least that far ahead or behind, given the size and number of their bets.
+            </p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">The maths behind the chance</p>
+            <div class="formula mt-3 text-[11px]">
+                expected result = −4.0% × total wagered<br>
+                typical swing = √(sum of every stake²)<br>
+                score = (actual result − expected result) ÷ typical swing<br>
+                chance = probability of a score at least that far from expected
+            </div>
+            <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                A player's typical swing grows with the number and size of their bets — that is why the chance depends on the bets placed, not just the final amount.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- KPI Row -->
+<section class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Finished Ahead of the House</p>
+        <p class="text-3xl font-extrabold text-emerald-400 mt-2">24.2%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">145 of 600 players won money overall — even though every bet they placed was expected to lose 4.0%.</p>
+    </div>
+    <div class="card kpi-card p-6">
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Near the Expected Result</p>
+        <p class="text-3xl font-extrabold text-blue-400 mt-2">63.0%</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">of players finished between −10% and 0% of their total wagered — clustering around the expected −4.0% (see the distribution below).</p>
+    </div>
+</section>
+
+<!-- Featured table -->
+<section class="card p-6 mb-6">
+    <h3 class="text-lg font-bold text-white">Biggest winner and loser in each category</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        “Result” is from the player's point of view: money won from the house (green) or lost to it (red), also shown as a share of everything
+        they wagered. “Expected” is always a loss of 4.0% of their total wagers. “Chance” answers: given their exact bets,
+        how often would luck alone produce a result at least this far ahead or behind?
+    </p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Player</th>
+                    <th class="num">Result</th>
+                    <th class="num">Expected Result</th>
+                    <th class="num">Chance by Luck Alone</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+                <tr>
+                    <td class="font-semibold text-amber-300">Whale</td>
+                    <td>
+                        <span class="font-semibold text-white">player_0316</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Winner</span>
+                    </td>
+                    <td class="num">
+                        <span class="font-bold text-emerald-300">+$5K</span>
+                        <span class="block text-[11px] text-slate-500">+4.4% of wagered</span>
+                    </td>
+                    <td class="num text-slate-400">-$4K</td>
+                    <td class="num font-bold text-amber-300">1 in 45</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-amber-300">Whale</td>
+                    <td>
+                        <span class="font-semibold text-white">player_0272</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full bg-red-500/10 text-red-300 border border-red-500/20">Loser</span>
+                    </td>
+                    <td class="num">
+                        <span class="font-bold text-red-300">-$20K</span>
+                        <span class="block text-[11px] text-slate-500">-6.8% of wagered</span>
+                    </td>
+                    <td class="num text-slate-400">-$12K</td>
+                    <td class="num font-bold text-amber-300">1 in 6</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-emerald-300">High Value</td>
+                    <td>
+                        <span class="font-semibold text-white">player_0350</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Winner</span>
+                    </td>
+                    <td class="num">
+                        <span class="font-bold text-emerald-300">+$4K</span>
+                        <span class="block text-[11px] text-slate-500">+5.8% of wagered</span>
+                    </td>
+                    <td class="num text-slate-400">-$3K</td>
+                    <td class="num font-bold text-amber-300">1 in 305</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-emerald-300">High Value</td>
+                    <td>
+                        <span class="font-semibold text-white">player_0221</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full bg-red-500/10 text-red-300 border border-red-500/20">Loser</span>
+                    </td>
+                    <td class="num">
+                        <span class="font-bold text-red-300">-$8K</span>
+                        <span class="block text-[11px] text-slate-500">-10.0% of wagered</span>
+                    </td>
+                    <td class="num text-slate-400">-$3K</td>
+                    <td class="num font-bold text-amber-300">1 in 34</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Regular</td>
+                    <td>
+                        <span class="font-semibold text-white">player_0268</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Winner</span>
+                    </td>
+                    <td class="num">
+                        <span class="font-bold text-emerald-300">+$1K</span>
+                        <span class="block text-[11px] text-slate-500">+10.9% of wagered</span>
+                    </td>
+                    <td class="num text-slate-400">-$371</td>
+                    <td class="num font-bold text-amber-300">1 in 281</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Regular</td>
+                    <td>
+                        <span class="font-semibold text-white">player_0325</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full bg-red-500/10 text-red-300 border border-red-500/20">Loser</span>
+                    </td>
+                    <td class="num">
+                        <span class="font-bold text-red-300">-$2K</span>
+                        <span class="block text-[11px] text-slate-500">-13.6% of wagered</span>
+                    </td>
+                    <td class="num text-slate-400">-$692</td>
+                    <td class="num font-bold text-amber-300">1 in 68</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Minnow</td>
+                    <td>
+                        <span class="font-semibold text-white">player_0466</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Winner</span>
+                    </td>
+                    <td class="num">
+                        <span class="font-bold text-emerald-300">+$228</span>
+                        <span class="block text-[11px] text-slate-500">+20.1% of wagered</span>
+                    </td>
+                    <td class="num text-slate-400">-$45</td>
+                    <td class="num font-bold text-amber-300">1 in 95</td>
+                </tr>
+                
+                <tr>
+                    <td class="font-semibold text-white">Minnow</td>
+                    <td>
+                        <span class="font-semibold text-white">player_0387</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 ml-1 rounded-full bg-red-500/10 text-red-300 border border-red-500/20">Loser</span>
+                    </td>
+                    <td class="num">
+                        <span class="font-bold text-red-300">-$221</span>
+                        <span class="block text-[11px] text-slate-500">-18.5% of wagered</span>
+                    </td>
+                    <td class="num text-slate-400">-$48</td>
+                    <td class="num font-bold text-amber-300">1 in 12</td>
+                </tr>
+                
+            </tbody>
+        </table>
+    </div>
+    <p class="text-xs text-slate-500 mt-4 leading-relaxed">
+        The chance is worked out from each player's bet sizes and number of bets (formula above). These labels describe luck in this sample,
+        not skill — nobody's betting pattern changes any bet's odds.
+    </p>
+</section>
+
+<!-- Charts -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">Result as a share of everything wagered</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Bars show each featured player's net result as a percentage of their total wagers. Every player was expected to finish at
+            −4.0%. Green finished ahead of the house; red lost money overall. The Minnow winner's +20% looks extreme as a
+            percentage, but it came from only 104 bets — percentages spread wider when there are fewer bets.
+        </p>
+        <div class="chart-container tall">
+            <canvas id="resultChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card p-6">
+        <h3 class="text-lg font-bold text-white">All 600 players by result</h3>
+        <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+            Each bar counts players whose net result fell in that percentage range. The amber line shows how many players chance alone would
+            put in each band, given every player's bet sizes. Where the bars track the line, the population behaves exactly like fair luck;
+            most players cluster around the expected −4.0%, and players right of zero won money overall.
+        </p>
+        <div class="chart-container tall">
+            <canvas id="histogramChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<!-- Spotlights -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <div class="callout amber">
+        <strong class="text-slate-100">The biggest dollar loser is ordinary; a small loser is rare.</strong>
+        <span class="text-slate-300">
+            player_0272 lost $20K — the largest dollar loss —
+            yet that is only about <strong class="text-slate-100">1 in 6</strong> given how much
+            and how often they bet. Meanwhile player_0480 lost just
+            $1K over 247 bets, a
+            <strong class="text-slate-100">1 in 473</strong> outcome. Dollar size misleads on its
+            own; what makes a result surprising is how much was bet, and how often.
+        </span>
+    </div>
+    <div class="callout">
+        <strong class="text-slate-100">Someone had to be the luckiest.</strong>
+        <span class="text-slate-300">
+            player_0350's result would happen to about 1 in 305 players
+            with bets like theirs. But there are 600 players here, so chance alone would usually (about
+            86% of the time) put at least one player that far ahead. Extreme results in a crowd are
+            expected — not evidence of skill, and not evidence the games are rigged.
+        </span>
+    </div>
+</section>
+
+<!-- Overall extremes -->
+<section class="mb-6">
+    <h3 class="text-lg font-bold text-white">Most lucky, most unlucky, and most average</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Across all categories combined, judged by chance rather than dollars: the results luck alone would produce least often, and the
+        player who landed closest to what was expected of them.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-6">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Most lucky overall</p>
+            <p class="text-xl font-extrabold text-white mt-2">player_0350</p>
+            <p class="text-sm mt-1"><span class="font-bold text-emerald-300">+$4K</span> <span class="text-slate-500">(+5.8% of wagered)</span></p>
+            <div class="mt-4 space-y-1.5 text-sm">
+                <p class="flex justify-between"><span class="text-slate-500">Category</span><span class="text-slate-200">High Value</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Total wagered</span><span class="text-slate-200">$72K</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Bets</span><span class="text-slate-200">862</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Sessions</span><span class="text-slate-200">14</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Expected result</span><span class="text-slate-200">-$3K</span></p>
+            </div>
+            <p class="mt-4 text-sm font-bold text-amber-300">Chance by luck alone: 1 in 305</p>
+        </div>
+        <div class="card p-6">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-red-400">Most unlucky overall</p>
+            <p class="text-xl font-extrabold text-white mt-2">player_0480</p>
+            <p class="text-sm mt-1"><span class="font-bold text-red-300">-$1K</span> <span class="text-slate-500">(-23.3% of wagered)</span></p>
+            <div class="mt-4 space-y-1.5 text-sm">
+                <p class="flex justify-between"><span class="text-slate-500">Category</span><span class="text-slate-200">Regular</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Total wagered</span><span class="text-slate-200">$6K</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Bets</span><span class="text-slate-200">247</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Sessions</span><span class="text-slate-200">4</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Expected result</span><span class="text-slate-200">-$251</span></p>
+            </div>
+            <p class="mt-4 text-sm font-bold text-amber-300">Chance by luck alone: 1 in 473</p>
+        </div>
+        <div class="card p-6">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-400">Most average overall</p>
+            <p class="text-xl font-extrabold text-white mt-2">player_0081</p>
+            <p class="text-sm mt-1"><span class="font-bold text-slate-200">-$5K</span> <span class="text-slate-500">(-4.0% of wagered)</span></p>
+            <div class="mt-4 space-y-1.5 text-sm">
+                <p class="flex justify-between"><span class="text-slate-500">Category</span><span class="text-slate-200">Whale</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Total wagered</span><span class="text-slate-200">$129K</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Bets</span><span class="text-slate-200">1K</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Sessions</span><span class="text-slate-200">18</span></p>
+                <p class="flex justify-between"><span class="text-slate-500">Expected result</span><span class="text-slate-200">-$5K</span></p>
+            </div>
+            <p class="mt-4 text-sm font-bold text-blue-300">Distance from expected: $2.28</p>
+        </div>
+    </div>
+</section>
+
+
+
+                
+
+                <footer class="mt-14 pt-8 border-t border-slate-800/70">
+                    <div class="rounded-2xl border border-slate-800/80 bg-gradient-to-br from-slate-900/70 to-slate-950/40 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <p class="text-xs text-slate-400 leading-relaxed max-w-2xl">Simulated casino analytics showcase. Every figure comes from the seeded SQLite event log unless explicitly marked as a worked example.</p>
+                        
+                        <a href="methodology.html" class="group inline-flex items-center justify-center gap-2 shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400/50 hover:text-emerald-200 transition">
+                            How this was built
+                            <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
+                        </a>
+                        
+                    </div>
+                    <p class="mt-3 px-1 text-[11px] text-slate-600 text-center sm:text-left">No real money, accounts or personal data. Static site generated from SQLite.</p>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Shared JS helpers for every page.
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;
+            Chart.defaults.plugins.legend.labels.boxWidth = 8;
+            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.animation.duration = 550;
+        }
+
+        function formatNumber(num, decimals = 0) {
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            const value = Number(num);
+            if (Math.abs(value) >= 1e9) return (value / 1e9).toFixed(decimals) + 'B';
+            if (Math.abs(value) >= 1e6) return (value / 1e6).toFixed(decimals) + 'M';
+            if (Math.abs(value) >= 1e3) return (value / 1e3).toFixed(decimals) + 'K';
+            return value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        }
+
+        function formatCurrency(num, decimals = 2) {
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            const value = Number(num);
+            const sign = value < 0 ? '-' : '';
+            return sign + '$' + formatNumber(Math.abs(value), decimals);
+        }
+
+        function formatPercent(num, decimals = 1) {
+            if (num === null || num === undefined || Number.isNaN(Number(num))) return '—';
+            return Number(num).toFixed(decimals) + '%';
+        }
+
+        function chartTooltip(callbacks = {}) {
+            return {
+                backgroundColor: 'rgba(2, 6, 23, 0.96)',
+                borderColor: 'rgba(51, 65, 85, 0.95)',
+                borderWidth: 1,
+                titleColor: '#f8fafc',
+                bodyColor: '#cbd5e1',
+                padding: 12,
+                cornerRadius: 8,
+                displayColors: true,
+                boxWidth: 10,
+                boxHeight: 10,
+                boxPadding: 4,
+                itemSort: (a, b) => a.datasetIndex - b.datasetIndex,
+                callbacks: callbacks,
+            };
+        }
+
+        function makeChart(id, config) {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            return new Chart(el, config);
+        }
+    </script>
+
+    <script>
+        
+    makeChart('resultChart', {
+        type: 'bar',
+        data: {"datasets": [{"backgroundColor": ["rgba(60, 180, 120, 0.85)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.85)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.85)", "rgba(239, 68, 68, 0.8)", "rgba(60, 180, 120, 0.85)", "rgba(239, 68, 68, 0.8)"], "borderRadius": 5, "data": [4.4, -6.8, 5.8, -10.0, 10.9, -13.6, 20.1, -18.5], "label": "Net result as % of total wagered"}], "labels": ["player_0316 (Whale winner)", "player_0272 (Whale loser)", "player_0350 (High Value winner)", "player_0221 (High Value loser)", "player_0268 (Regular winner)", "player_0325 (Regular loser)", "player_0466 (Minnow winner)", "player_0387 (Minnow loser)"]},
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: chartTooltip({
+                    label: (ctx) => `${ctx.parsed.x >= 0 ? '+' : ''}${Number(ctx.parsed.x).toFixed(1)}% of total wagered (expected −4.0%)`
+                })
+            },
+            scales: {
+                x: {
+                    min: -25,
+                    max: 25,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
+                    title: { display: true, text: 'Net result as % of total wagered (expected −4.0%)', color: '#94a3b8' }
+                },
+                y: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+            }
+        }
+    });
+
+    const histogramExpected = [0.0, 0.1, 0.3, 1.1, 4.3, 16.9, 63.5, 169.2, 204.8, 100.4, 29.2, 7.4, 1.9, 0.5];
+    makeChart('histogramChart', {
+        type: 'bar',
+        data: {"datasets": [{"backgroundColor": "rgba(59, 130, 246, 0.8)", "borderRadius": 4, "data": [1, 0, 0, 1, 5, 11, 59, 172, 206, 117, 20, 7, 0, 1], "label": "Players (actual)", "order": 2, "type": "bar"}, {"backgroundColor": "rgba(245, 158, 11, 0.18)", "borderColor": "rgba(245, 158, 11, 0.95)", "borderWidth": 2, "cubicInterpolationMode": "monotone", "data": [{"x": -45.0, "y": 0.0}, {"x": -44.75, "y": 0.0}, {"x": -44.5, "y": 0.0}, {"x": -44.25, "y": 0.0}, {"x": -44.0, "y": 0.0}, {"x": -43.75, "y": 0.0}, {"x": -43.5, "y": 0.0}, {"x": -43.25, "y": 0.0}, {"x": -43.0, "y": 0.0}, {"x": -42.75, "y": 0.0}, {"x": -42.5, "y": 0.0}, {"x": -42.25, "y": 0.0}, {"x": -42.0, "y": 0.0}, {"x": -41.75, "y": 0.0}, {"x": -41.5, "y": 0.0}, {"x": -41.25, "y": 0.1}, {"x": -41.0, "y": 0.1}, {"x": -40.75, "y": 0.1}, {"x": -40.5, "y": 0.1}, {"x": -40.25, "y": 0.1}, {"x": -40.0, "y": 0.1}, {"x": -39.75, "y": 0.1}, {"x": -39.5, "y": 0.1}, {"x": -39.25, "y": 0.1}, {"x": -39.0, "y": 0.1}, {"x": -38.75, "y": 0.1}, {"x": -38.5, "y": 0.1}, {"x": -38.25, "y": 0.1}, {"x": -38.0, "y": 0.1}, {"x": -37.75, "y": 0.1}, {"x": -37.5, "y": 0.1}, {"x": -37.25, "y": 0.1}, {"x": -37.0, "y": 0.1}, {"x": -36.75, "y": 0.1}, {"x": -36.5, "y": 0.1}, {"x": -36.25, "y": 0.1}, {"x": -36.0, "y": 0.1}, {"x": -35.75, "y": 0.2}, {"x": -35.5, "y": 0.2}, {"x": -35.25, "y": 0.2}, {"x": -35.0, "y": 0.2}, {"x": -34.75, "y": 0.2}, {"x": -34.5, "y": 0.2}, {"x": -34.25, "y": 0.2}, {"x": -34.0, "y": 0.2}, {"x": -33.75, "y": 0.2}, {"x": -33.5, "y": 0.3}, {"x": -33.25, "y": 0.3}, {"x": -33.0, "y": 0.3}, {"x": -32.75, "y": 0.3}, {"x": -32.5, "y": 0.3}, {"x": -32.25, "y": 0.3}, {"x": -32.0, "y": 0.4}, {"x": -31.75, "y": 0.4}, {"x": -31.5, "y": 0.4}, {"x": -31.25, "y": 0.4}, {"x": -31.0, "y": 0.5}, {"x": -30.75, "y": 0.5}, {"x": -30.5, "y": 0.5}, {"x": -30.25, "y": 0.5}, {"x": -30.0, "y": 0.6}, {"x": -29.75, "y": 0.6}, {"x": -29.5, "y": 0.6}, {"x": -29.25, "y": 0.7}, {"x": -29.0, "y": 0.7}, {"x": -28.75, "y": 0.8}, {"x": -28.5, "y": 0.8}, {"x": -28.25, "y": 0.9}, {"x": -28.0, "y": 0.9}, {"x": -27.75, "y": 1.0}, {"x": -27.5, "y": 1.1}, {"x": -27.25, "y": 1.1}, {"x": -27.0, "y": 1.2}, {"x": -26.75, "y": 1.3}, {"x": -26.5, "y": 1.4}, {"x": -26.25, "y": 1.5}, {"x": -26.0, "y": 1.6}, {"x": -25.75, "y": 1.7}, {"x": -25.5, "y": 1.8}, {"x": -25.25, "y": 1.9}, {"x": -25.0, "y": 2.0}, {"x": -24.75, "y": 2.2}, {"x": -24.5, "y": 2.3}, {"x": -24.25, "y": 2.5}, {"x": -24.0, "y": 2.6}, {"x": -23.75, "y": 2.8}, {"x": -23.5, "y": 3.0}, {"x": -23.25, "y": 3.2}, {"x": -23.0, "y": 3.4}, {"x": -22.75, "y": 3.7}, {"x": -22.5, "y": 3.9}, {"x": -22.25, "y": 4.2}, {"x": -22.0, "y": 4.5}, {"x": -21.75, "y": 4.8}, {"x": -21.5, "y": 5.2}, {"x": -21.25, "y": 5.5}, {"x": -21.0, "y": 5.9}, {"x": -20.75, "y": 6.4}, {"x": -20.5, "y": 6.8}, {"x": -20.25, "y": 7.3}, {"x": -20.0, "y": 7.8}, {"x": -19.75, "y": 8.4}, {"x": -19.5, "y": 9.0}, {"x": -19.25, "y": 9.6}, {"x": -19.0, "y": 10.3}, {"x": -18.75, "y": 11.0}, {"x": -18.5, "y": 11.8}, {"x": -18.25, "y": 12.7}, {"x": -18.0, "y": 13.6}, {"x": -17.75, "y": 14.6}, {"x": -17.5, "y": 15.6}, {"x": -17.25, "y": 16.7}, {"x": -17.0, "y": 17.9}, {"x": -16.75, "y": 19.2}, {"x": -16.5, "y": 20.6}, {"x": -16.25, "y": 22.1}, {"x": -16.0, "y": 23.6}, {"x": -15.75, "y": 25.3}, {"x": -15.5, "y": 27.1}, {"x": -15.25, "y": 29.1}, {"x": -15.0, "y": 31.1}, {"x": -14.75, "y": 33.3}, {"x": -14.5, "y": 35.6}, {"x": -14.25, "y": 38.1}, {"x": -14.0, "y": 40.7}, {"x": -13.75, "y": 43.5}, {"x": -13.5, "y": 46.5}, {"x": -13.25, "y": 49.7}, {"x": -13.0, "y": 53.0}, {"x": -12.75, "y": 56.5}, {"x": -12.5, "y": 60.3}, {"x": -12.25, "y": 64.2}, {"x": -12.0, "y": 68.3}, {"x": -11.75, "y": 72.6}, {"x": -11.5, "y": 77.2}, {"x": -11.25, "y": 81.9}, {"x": -11.0, "y": 86.9}, {"x": -10.75, "y": 92.1}, {"x": -10.5, "y": 97.4}, {"x": -10.25, "y": 103.0}, {"x": -10.0, "y": 108.7}, {"x": -9.75, "y": 114.6}, {"x": -9.5, "y": 120.7}, {"x": -9.25, "y": 126.9}, {"x": -9.0, "y": 133.2}, {"x": -8.75, "y": 139.6}, {"x": -8.5, "y": 146.0}, {"x": -8.25, "y": 152.5}, {"x": -8.0, "y": 159.0}, {"x": -7.75, "y": 165.4}, {"x": -7.5, "y": 171.7}, {"x": -7.25, "y": 177.8}, {"x": -7.0, "y": 183.8}, {"x": -6.75, "y": 189.6}, {"x": -6.5, "y": 195.0}, {"x": -6.25, "y": 200.1}, {"x": -6.0, "y": 204.9}, {"x": -5.75, "y": 209.2}, {"x": -5.5, "y": 213.0}, {"x": -5.25, "y": 216.3}, {"x": -5.0, "y": 219.1}, {"x": -4.75, "y": 221.3}, {"x": -4.5, "y": 222.9}, {"x": -4.25, "y": 223.8}, {"x": -4.0, "y": 224.2}, {"x": -3.75, "y": 223.8}, {"x": -3.5, "y": 222.9}, {"x": -3.25, "y": 221.3}, {"x": -3.0, "y": 219.1}, {"x": -2.75, "y": 216.3}, {"x": -2.5, "y": 213.0}, {"x": -2.25, "y": 209.2}, {"x": -2.0, "y": 204.9}, {"x": -1.75, "y": 200.1}, {"x": -1.5, "y": 195.0}, {"x": -1.25, "y": 189.6}, {"x": -1.0, "y": 183.8}, {"x": -0.75, "y": 177.8}, {"x": -0.5, "y": 171.7}, {"x": -0.25, "y": 165.4}, {"x": 0.0, "y": 159.0}, {"x": 0.25, "y": 152.5}, {"x": 0.5, "y": 146.0}, {"x": 0.75, "y": 139.6}, {"x": 1.0, "y": 133.2}, {"x": 1.25, "y": 126.9}, {"x": 1.5, "y": 120.7}, {"x": 1.75, "y": 114.6}, {"x": 2.0, "y": 108.7}, {"x": 2.25, "y": 103.0}, {"x": 2.5, "y": 97.4}, {"x": 2.75, "y": 92.1}, {"x": 3.0, "y": 86.9}, {"x": 3.25, "y": 81.9}, {"x": 3.5, "y": 77.2}, {"x": 3.75, "y": 72.6}, {"x": 4.0, "y": 68.3}, {"x": 4.25, "y": 64.2}, {"x": 4.5, "y": 60.3}, {"x": 4.75, "y": 56.5}, {"x": 5.0, "y": 53.0}, {"x": 5.25, "y": 49.7}, {"x": 5.5, "y": 46.5}, {"x": 5.75, "y": 43.5}, {"x": 6.0, "y": 40.7}, {"x": 6.25, "y": 38.1}, {"x": 6.5, "y": 35.6}, {"x": 6.75, "y": 33.3}, {"x": 7.0, "y": 31.1}, {"x": 7.25, "y": 29.1}, {"x": 7.5, "y": 27.1}, {"x": 7.75, "y": 25.3}, {"x": 8.0, "y": 23.6}, {"x": 8.25, "y": 22.1}, {"x": 8.5, "y": 20.6}, {"x": 8.75, "y": 19.2}, {"x": 9.0, "y": 17.9}, {"x": 9.25, "y": 16.7}, {"x": 9.5, "y": 15.6}, {"x": 9.75, "y": 14.6}, {"x": 10.0, "y": 13.6}, {"x": 10.25, "y": 12.7}, {"x": 10.5, "y": 11.8}, {"x": 10.75, "y": 11.0}, {"x": 11.0, "y": 10.3}, {"x": 11.25, "y": 9.6}, {"x": 11.5, "y": 9.0}, {"x": 11.75, "y": 8.4}, {"x": 12.0, "y": 7.8}, {"x": 12.25, "y": 7.3}, {"x": 12.5, "y": 6.8}, {"x": 12.75, "y": 6.4}, {"x": 13.0, "y": 5.9}, {"x": 13.25, "y": 5.5}, {"x": 13.5, "y": 5.2}, {"x": 13.75, "y": 4.8}, {"x": 14.0, "y": 4.5}, {"x": 14.25, "y": 4.2}, {"x": 14.5, "y": 3.9}, {"x": 14.75, "y": 3.7}, {"x": 15.0, "y": 3.4}, {"x": 15.25, "y": 3.2}, {"x": 15.5, "y": 3.0}, {"x": 15.75, "y": 2.8}, {"x": 16.0, "y": 2.6}, {"x": 16.25, "y": 2.5}, {"x": 16.5, "y": 2.3}, {"x": 16.75, "y": 2.2}, {"x": 17.0, "y": 2.0}, {"x": 17.25, "y": 1.9}, {"x": 17.5, "y": 1.8}, {"x": 17.75, "y": 1.7}, {"x": 18.0, "y": 1.6}, {"x": 18.25, "y": 1.5}, {"x": 18.5, "y": 1.4}, {"x": 18.75, "y": 1.3}, {"x": 19.0, "y": 1.2}, {"x": 19.25, "y": 1.1}, {"x": 19.5, "y": 1.1}, {"x": 19.75, "y": 1.0}, {"x": 20.0, "y": 0.9}, {"x": 20.25, "y": 0.9}, {"x": 20.5, "y": 0.8}, {"x": 20.75, "y": 0.8}, {"x": 21.0, "y": 0.7}, {"x": 21.25, "y": 0.7}, {"x": 21.5, "y": 0.6}, {"x": 21.75, "y": 0.6}, {"x": 22.0, "y": 0.6}, {"x": 22.25, "y": 0.5}, {"x": 22.5, "y": 0.5}, {"x": 22.75, "y": 0.5}, {"x": 23.0, "y": 0.5}, {"x": 23.25, "y": 0.4}, {"x": 23.5, "y": 0.4}, {"x": 23.75, "y": 0.4}, {"x": 24.0, "y": 0.4}, {"x": 24.25, "y": 0.3}, {"x": 24.5, "y": 0.3}, {"x": 24.75, "y": 0.3}, {"x": 25.0, "y": 0.3}], "fill": false, "label": "Expected from chance alone", "order": 1, "pointHitRadius": 12, "pointHoverRadius": 4, "pointRadius": 0, "tension": 0.35, "type": "line", "xAxisID": "x2"}], "expected_counts": [0.0, 0.1, 0.3, 1.1, 4.3, 16.9, 63.5, 169.2, 204.8, 100.4, 29.2, 7.4, 1.9, 0.5], "labels": ["-45% to -40%", "-40% to -35%", "-35% to -30%", "-30% to -25%", "-25% to -20%", "-20% to -15%", "-15% to -10%", "-10% to -5%", "-5% to +0%", "+0% to +5%", "+5% to +10%", "+10% to +15%", "+15% to +20%", "+20% to +25%"]},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'x', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                tooltip: {
+                    ...chartTooltip({
+                        title: (items) => {
+                            const bar = items.find((i) => i.datasetIndex === 0);
+                            if (bar) return bar.label;
+                            const x = Number(items[0]?.parsed.x || 0);
+                            const bin = Math.max(0, Math.min(
+                                items[0].chart.data.labels.length - 1,
+                                Math.round((x + 42.5) / 5)
+                            ));
+                            return items[0].chart.data.labels[bin];
+                        },
+                        label: (ctx) => {
+                            if (ctx.datasetIndex === 0) {
+                                return `Players (actual): ${formatNumber(ctx.parsed.y)}`;
+                            }
+                            const bin = Math.round((ctx.parsed.x + 42.5) / 5);
+                            return `Expected from chance alone: ${formatNumber(histogramExpected[bin], 1)}`;
+                        }
+                    }),
+                    filter: (item, index, items) => {
+                        if (item.datasetIndex === 0) return true;
+                        const lines = items.filter((i) => i.datasetIndex === 1);
+                        const bar = items.find((i) => i.datasetIndex === 0);
+                        if (!bar) return item === lines[0];
+                        const center = -42.5 + 5 * bar.dataIndex;
+                        const closest = lines.reduce((a, b) => (
+                            Math.abs(a.parsed.x - center) <= Math.abs(b.parsed.x - center) ? a : b
+                        ));
+                        return item === closest;
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0, font: { size: 9 } },
+                    title: { display: true, text: 'Net result as % of total wagered (expected −4.0%)', color: '#94a3b8' }
+                },
+                x2: {
+                    type: 'linear',
+                    offset: false,
+                    min: -45,
+                    max: 25,
+                    display: false,
+                    grid: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#94a3b8', precision: 0 },
+                    title: { display: true, text: 'Number of players', color: '#94a3b8' }
+                }
+            }
+        }
+    });
+
+    </script>
+</body>
+</html>
