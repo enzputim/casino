@@ -128,6 +128,42 @@
         }
         .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
         .mobile-nav { display: none; }
+        /* Connected segmented nav shown at the top on mobile */
+        .mobile-nav-top {
+            display: none;
+            width: 100%;
+            margin-top: 10px;
+            padding: 3px;
+            gap: 0;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(71, 85, 105, 0.7);
+            border-radius: 0.7rem;
+        }
+        .mobile-nav-top a {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.55rem 0.15rem;
+            border: 0;
+            border-radius: 0.5rem;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .mobile-nav-top a:hover { color: #fff; }
+        .mobile-nav-top a.active {
+            background: #1e293b;
+            color: #fff;
+            box-shadow: inset 0 0 0 1px rgba(71, 85, 105, 0.65);
+        }
+        @media (max-width: 900px) {
+            .mobile-nav-top { display: flex; }
+        }
         /* Hide sidebar on mobile, show navigation buttons instead */
         @media (max-width: 900px) {
             aside {
@@ -235,23 +271,23 @@
         <main class="flex-1 ml-64 min-w-0 min-h-screen">
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
                 <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
-                    <div>
+                    <div class="flex-1 min-w-0">
                         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Methodology &amp; Simulation</h2>
                         
-                        <div class="mobile-nav-top flex items-start gap-2 text-[10px] block lg:hidden" style="margin-top: 8px;">
-                            <a href="index.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white ">Exec</a>
-                            <a href="unit-economics.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white ">UE</a>
-                            <a href="player-value.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white ">PV</a>
-                            <a href="risk.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white ">Risk</a>
-                            <a href="winners-losers.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white ">W&L</a>
-                            <a href="methodology.html" class="px-2 py-1 rounded bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white bg-emerald-500/20 border-emerald-500/15 text-emerald-200 font-bold">Method</a>
-                        </div>
+                        <nav class="mobile-nav-top" aria-label="Pages">
+                            <a href="index.html" class="">Exec</a>
+                            <a href="unit-economics.html" class="">UE</a>
+                            <a href="player-value.html" class="">PV</a>
+                            <a href="risk.html" class="">Risk</a>
+                            <a href="winners-losers.html" class="">W&amp;L</a>
+                            <a href="methodology.html" class="active">Method</a>
+                        </nav>
                         
                         <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">Everything you need to explain this dashboard without a follow-up question: the simulation engine, the event pipeline, every formula with a worked example, how player value, individual luck and risk are measured, and honest limitations.</p>
                     </div>
                     <div class="hidden xl:flex flex-col items-end gap-1.5 text-right pt-1">
                         <span class="badge-sim"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NO REAL MONEY</span>
-                        <span class="text-[11px] text-slate-500">Generated Dec 23, 2026 · 22:15 UTC</span>
+                        <span class="text-[11px] text-slate-500">Generated Dec 25, 2026 · 01:46 UTC</span>
                     </div>
                 </div>
             </header>
@@ -348,7 +384,7 @@
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
         Activity window: <span class="text-slate-300">Sep 23, 2026</span> to <span class="text-slate-300">Dec 15, 2026</span>.
-        Reports generated <span class="text-slate-300">Dec 23, 2026 · 22:15 UTC</span>. Timestamps are anchored to the generation time, so the exact calendar dates shift on
+        Reports generated <span class="text-slate-300">Dec 25, 2026 · 01:46 UTC</span>. Timestamps are anchored to the generation time, so the exact calendar dates shift on
         each rebuild while the seeded population structure stays deterministic.
     </p>
 </section>
