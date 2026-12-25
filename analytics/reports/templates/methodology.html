@@ -199,7 +199,7 @@
                                                       │
                                                       ▼
                                              pandas analytics layer
-                                  metrics.py · segmentation.py
+                                            metrics.py
                                                       │
                                                       ▼
                                    Jinja2 templates + Chart.js (CDN)
@@ -250,8 +250,8 @@
             <p class="text-xs text-slate-400 mt-2 leading-relaxed">
                 Each game computes its <code>current_return</code> as win probability × payout multiplier and scales the payout so long-run RTP is 96%. Realized
                 edge is measured from actual event amounts. In a finite sample it can be above, below, or even temporarily negative; it converges to the target as
-                the number of bets grows. The Unit Economics page shows 95% confidence intervals: for the even-money model,
-                <code>SE(edge_%) = 2 × √(p(1−p) ÷ n) × 100</code>, so the 95% interval is estimate ± 1.96 × SE.
+                the number of bets grows. The Unit Economics page shows 95% confidence intervals: for the even-money model with observed win rate
+                <code>p = wins ÷ bets</code> over <code>n</code> bets, <code>SE(edge_%) = 2 × √(p(1−p) ÷ n) × 100</code>, so the 95% interval is estimate ± 1.96 × SE.
             </p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
@@ -355,7 +355,7 @@
                 <li><strong class="text-slate-200">Losing day:</strong> a day where payouts exceed wagers, so daily GGR is below zero.</li>
                 <li><strong class="text-slate-200">Losing session:</strong> a session where total payouts exceed total wagers.</li>
                 <li><strong class="text-slate-200">Daily hold range:</strong> the worst and best <code>daily_hold_%</code> observed. Comparing it with the {{ dataset.target_edge_pct }}% expectation shows how wide one day can swing around the long-run edge.</li>
-                <li><strong class="text-slate-200">Ahead-probability curve — model line:</strong> for <code>n</code> equal-stake even-money bets, player profit per bet is +1 with probability 0.48 and −1 otherwise (mean −{{ dataset.target_edge_pct }}%, standard deviation ≈1). The normal approximation gives <code>P(finish ahead) ≈ 1 − Φ({{ dataset.target_edge_pct }}% × √n ÷ 1)</code>, falling from about 42% at 25 bets to about 10% at 1,000 bets.</li>
+                <li><strong class="text-slate-200">Ahead-probability curve — model line:</strong> for <code>n</code> equal-stake even-money bets, player profit per bet is +1 with probability 0.48 and −1 otherwise (mean −{{ dataset.target_edge_pct }}%, standard deviation ≈0.999). The normal approximation gives <code>P(finish ahead) ≈ 1 − Φ({{ dataset.target_edge_pct }}% × √n ÷ √(4 × 0.48 × 0.52))</code>, falling from about 42% at 25 bets to about 10% at 1,000 bets.</li>
                 <li><strong class="text-slate-200">Ahead-probability curve — real-player line:</strong> each player's settled <code>win</code> and <code>loss</code> events are ordered by timestamp and converted to per-round profit (<code>win_amount − bet_amount</code> on a win, <code>−loss_amount</code> on a loss). For each <code>n</code>, every consecutive n-round stretch inside each player's history is counted, and the line is the share of those real stretches with positive cumulative profit — no win probability or normal approximation is used. Stretches overlap, so one player with many bets contributes many stretches and stretch counts exceed player counts. The chart stops at 1,000 bets because only {{ ahead_curve_stats.players_at_1000 }} players have histories that long ({{ ahead_curve_stats.runs_at_1000 | formatNumber }} stretches at 1,000 bets), while 100 bets has {{ ahead_curve_stats.runs_at_100 | formatNumber }} stretches across {{ ahead_curve_stats.players_at_100 }} players.</li>
             </ul>
         </div>
@@ -363,7 +363,7 @@
             <h4 class="font-bold text-white text-sm">Worked example</h4>
             <p class="text-sm text-slate-400 mt-2 leading-relaxed">
                 Suppose a day has 200 even-money bets of $10, so $2,000 is wagered. With a 48% win rate, 96 wins pay <code>96 × $20 = $1,920</code>,
-                leaving <code>$2,000 − $1,920 = $80</code> of house P&amp;L, an 4.0% hold. On another day with 104 wins, payouts are
+                leaving <code>$2,000 − $1,920 = $80</code> of house P&amp;L, a 4.0% hold. On another day with 104 wins, payouts are
                 <code>104 × $20 = $2,080</code> and the house loses $80. Both days are consistent with the same 4% expected edge; the difference is
                 ordinary sampling variation.
             </p>
@@ -472,7 +472,7 @@
     <span class="section-kicker">9 · Reproduce this dashboard locally</span>
     <h3 class="text-xl font-bold text-white mt-1">Commands used to seed, render, validate and check the build</h3>
     <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
-        CI runs Ruff, mypy and pytest on every push, seeds a fresh demo database with the default 600 players / 12 sessions / 60 bets / seed 42, regenerates
+        CI runs Ruff, mypy, pytest and a quick Monte Carlo smoke test on every push, seeds a fresh demo database with the default 600 players / 12 sessions / 60 bets / seed 42, regenerates
         <code>docs/</code>, and deploys it to GitHub Pages on pushes to <code>main</code>. The same commands work locally:
     </p>
     <div class="formula mt-4 text-[11px]">
@@ -496,8 +496,8 @@ python -m venv .venv
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
         Source code: <a href="https://github.com/enzputim/casino" target="_blank" rel="noopener" class="text-emerald-400 hover:text-emerald-300">github.com/enzputim/casino</a>.
-        Key files: <code>scripts/seed_data.py</code> (simulation), <code>analytics/storage.py</code> (SQLite schema), <code>analytics/metrics.py</code> and
-        <code>analytics/segmentation.py</code> (analytics), <code>analytics/monte_carlo.py</code> (validation), <code>analytics/reports/generator.py</code> and
+        Key files: <code>scripts/seed_data.py</code> (simulation), <code>analytics/storage.py</code> (SQLite schema), <code>analytics/metrics.py</code>
+        (analytics), <code>analytics/monte_carlo.py</code> (standalone validation), <code>analytics/reports/generator.py</code> and
         <code>analytics/reports/templates/</code> (dashboard), <code>CONSTANTS.py</code> (RTP configuration).
     </p>
 </section>
