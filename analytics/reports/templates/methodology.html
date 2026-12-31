@@ -13,17 +13,25 @@
         <h2 class="text-2xl font-extrabold tracking-tight text-white mt-2">A synthetic casino, instrumented and analysed like a production product.</h2>
         <p class="text-sm text-slate-400 mt-3 max-w-4xl leading-relaxed">
             The earlier pages explain what the numbers mean for the business. This page is about the machinery: where the data comes
-            from, how it is stored, and how each chart is calculated. PyStake is a playable 11-game casino simulator built in Python
-            with <code>pygame-ce</code> and <code>pymunk</code>. In the live app, <code>@track_business_events</code> wraps game
-            methods and emits typed events (<code>SessionStart</code>, <code>Bet</code>, <code>Win</code>, <code>Loss</code>,
-            <code>SessionEnd</code>) into SQLite. For this public dashboard, <code>scripts/seed_data.py</code> writes a reproducible
-            600-player population into the exact same schema so the site can be rebuilt in CI without running pygame.
+            from, how it is stored, and how each chart is calculated. PyStake is a playable 11-game casino built in Python with
+            <code>pygame-ce</code> and <code>pymunk</code>. The live app hooks into <code>analytics/tracker.py</code> from
+            <code>MainMenu.py</code> to log session starts/ends and balance changes into SQLite. For this public dashboard, however,
+            the pygame casino is not run at all: <code>scripts/seed_data.py</code> is a standalone simulator that writes a
+            reproducible 600-player population into the same schema so CI can rebuild the site without a display or game loop.
         </p>
         <p class="text-sm text-slate-400 mt-2 max-w-4xl leading-relaxed">
             From there the data always moves in one direction: <strong class="text-slate-200">seed script → SQLite event log →
             pandas metrics → Chart.js-ready JSON → Jinja2 static HTML → GitHub Pages</strong>. Every number on the site is read from
             that seeded database; no player, bet or result is drawn at render time.
         </p>
+        <div class="callout amber mt-5">
+            <strong class="text-slate-100">Does this dashboard use the pygame casino?</strong>
+            <span class="text-slate-300">Not to generate data. No pygame window opens and no live gameplay happens during the build.
+            The charts are produced by <code>scripts/seed_data.py</code>, a pure-Python simulator (<code>random.Random(42)</code>,
+            no <code>pygame</code> import). It reuses the casino's configured game list and RTP from <code>CONSTANTS.py</code>, the
+            same SQLite tables and the same analytics code, but its sessions and outcomes are generated from scratch. The playable
+            app and this dashboard share a data model, not a live data feed.</span>
+        </div>
         <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 mt-5">
             <a href="#snapshot" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">1. Dataset snapshot</a>
             <a href="#simulation" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">2. Simulation engine</a>
@@ -102,8 +110,10 @@
     <span class="section-kicker">2 · Simulation engine</span>
     <h3 class="text-xl font-bold text-white mt-1">How the 600 players, their sessions and every bet are generated</h3>
     <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
-        <code>scripts/seed_data.py</code> uses only Python's <code>random.Random(seed)</code>. Given the same seed, player count,
-        session target and bet target, it produces the same population and outcome sequence.
+        <code>scripts/seed_data.py</code> is the dataset generator. It imports only standard-library modules plus
+        <code>CONSTANTS</code> and the SQLite storage helpers — never <code>pygame</code> — and uses Python's
+        <code>random.Random(seed)</code>. Given the same seed, player count, session target and bet target, it produces the same
+        population and outcome sequence.
     </p>
 
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-5">
@@ -159,8 +169,8 @@
         .venv/bin/python -m scripts.seed_data --players 600 --sessions 12 --bets 60 --seed 42
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        The event schema is identical to what the playable pygame app emits through <code>@track_business_events</code>. That is
-        deliberate: the analytics layer never checks whether a row came from a human clicking a button or from the simulator.
+        The event schema matches what the playable app's tracker writes via <code>analytics/tracker.py</code>. That is deliberate:
+        the analytics layer never checks whether a row came from a human clicking a button in pygame or from this simulator.
     </p>
 </section>
 
@@ -172,7 +182,7 @@
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 font-bold text-sm flex items-center justify-center mb-2.5">1</div>
             <h4 class="font-bold text-white text-sm">Event emission</h4>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">In the live app, <code>@track_business_events</code> wraps game methods and creates typed events from <code>analytics/events.py</code>. For this dashboard, <code>scripts/seed_data.py</code> writes the same rows directly.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">In the live app, <code>MainMenu.py</code> calls <code>analytics/tracker.py</code> to log session starts/ends and balance changes. For this dashboard, <code>scripts/seed_data.py</code> writes the same event types directly.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/25 text-blue-300 font-bold text-sm flex items-center justify-center mb-2.5">2</div>
@@ -225,9 +235,9 @@
     </div>
 
     <div class="formula mt-5 text-[11px]">
-        live pygame app ──@track_business_events──┐
-                                                  ├──▶ SQLite WAL (events · sessions · players)
-        scripts/seed_data.py (this dashboard) ────┘
+        playable pygame app (not used in this build) ──┐
+                                                       ├──▶ SQLite WAL (events · sessions · players)
+        scripts/seed_data.py (what builds this site) ──┘
                                                           │
                                                           ▼
                                                  pandas metrics layer
@@ -467,12 +477,12 @@
     <h3 class="text-xl font-bold text-white mt-1">Implementation limits behind these numbers</h3>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-4">
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-sm font-semibold text-slate-200">Synthetic population, not real players</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The 600 players come from seeded archetype rules. There is no real money, account system or personal data; wager sizes and session timing are intentionally simplified and repeatable.</p>
+            <p class="text-sm font-semibold text-slate-200">Synthetic population, not pygame gameplay</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The 600 players come from <code>seed_data.py</code>'s seeded archetype rules, not from someone playing the pygame app. There is no real money, account system or personal data; wager sizes and session timing are intentionally simplified and repeatable.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">Even-money abstraction in the seed</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The seed gives every game the same 2× even-money outcome with 48% win probability and equal traffic. Per-game differences in the dashboard are sampling noise; live pygame games use their own payout logic with the same configured RTP.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The seed gives every game the same 2× even-money outcome with 48% win probability and equal traffic. Per-game differences in the dashboard are sampling noise; the playable app uses each game's own payout logic with the same configured RTP.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">Finite samples are noisy</p>
