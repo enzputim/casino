@@ -206,6 +206,7 @@ class TestExtremePlayers:
             assert pt['x'] > 0
             assert pt['wagers'] > 0
             assert 'y' in pt and 'profit' in pt
+            assert pt['players'] > 0
         full = calculate_realized_edge_curve()
         hold = calculate_hold_percentage()
         if full and hold['total_bets'] > 0:

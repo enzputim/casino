@@ -703,6 +703,12 @@ def calculate_realized_edge_curve(n_values: list[int] | None = None) -> list[dic
 
     cum_stake = np.cumsum(stake)
     cum_profit = np.cumsum(stake - payout)
+    if 'player_id' in outcomes.columns:
+        cum_players = np.cumsum(
+            (~outcomes['player_id'].astype(str).duplicated()).to_numpy()
+        )
+    else:
+        cum_players = None
 
     if n_values is None:
         sample_ns = {round(float(v)) for v in np.geomspace(min(50, total_bets), total_bets, 32)}
@@ -722,6 +728,7 @@ def calculate_realized_edge_curve(n_values: list[int] | None = None) -> list[dic
             'y': round(profit / wagers * 100.0, 2),
             'wagers': round(wagers, 2),
             'profit': round(profit, 2),
+            'players': int(cum_players[n - 1]) if cum_players is not None else 0,
         })
     return points
 

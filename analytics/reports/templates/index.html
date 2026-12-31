@@ -159,6 +159,16 @@
 
 {% block chart_init %}
     const weeklyData = {{ weekly_trend_chart | tojson }};
+    const weeklyRevenueValues = weeklyData.datasets[0].data || [];
+    const weeklyRevenueMin = weeklyRevenueValues.length ? Math.min(...weeklyRevenueValues) : 0;
+    // A tiny negative week (a few hundred dollars) should not stretch the
+    // revenue axis down by tens of thousands; only expand below zero when the
+    // loss is material.
+    const revenueAxisMin = weeklyRevenueMin >= -1000
+        ? 0
+        : Math.floor(weeklyRevenueMin / 5000) * 5000;
+    const revenueColor = '#6ee7b7';
+    const wagerColor = '#93c5fd';
     makeChart('weeklyTrendChart', {
         type: 'bar',
         data: weeklyData,
@@ -183,12 +193,12 @@
                     }
                 },
                 y: {
-                    beginAtZero: true,
+                    min: revenueAxisMin,
                     position: 'left',
-                    title: axisTitle('House Revenue ($)'),
+                    title: { display: !isMobile, text: 'House Revenue ($)', color: revenueColor },
                     grid: { color: 'rgba(255,255,255,0.05)' },
                     ticks: {
-                        color: '#94a3b8',
+                        color: revenueColor,
                         maxTicksLimit: isMobile ? 4 : 6,
                         callback: (v) => formatCurrency(v)
                     }
@@ -196,10 +206,10 @@
                 y1: {
                     beginAtZero: true,
                     position: 'right',
-                    title: axisTitle('Wager Volume ($)'),
+                    title: { display: !isMobile, text: 'Wager Volume ($)', color: wagerColor },
                     grid: { drawOnChartArea: false },
                     ticks: {
-                        color: '#94a3b8',
+                        color: wagerColor,
                         maxTicksLimit: isMobile ? 4 : 6,
                         callback: (v) => formatCurrency(v)
                     }

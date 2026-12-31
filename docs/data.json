@@ -110,7 +110,21 @@
             62462.7,
             17646.34
           ],
-          "backgroundColor": "rgba(60, 180, 120, 0.8)",
+          "backgroundColor": [
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)",
+            "rgba(60, 180, 120, 0.8)"
+          ],
           "borderRadius": 6,
           "yAxisID": "y",
           "order": 2
@@ -155,8 +169,8 @@
       "arpu": 767.38,
       "total_players": 600
     },
-    "generated_at": "2026-12-31T02:23:55.107154Z",
-    "generated_display": "Dec 31, 2026 \u00b7 02:23 UTC",
+    "generated_at": "2026-12-31T03:07:32.773494Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -321,8 +335,8 @@
     "game_count": 11,
     "target_edge_pct": 4.0,
     "target_rtp_pct": 96.0,
-    "generated_at": "2026-12-31T02:23:55.107154Z",
-    "generated_display": "Dec 31, 2026 \u00b7 02:23 UTC",
+    "generated_at": "2026-12-31T03:07:32.773494Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2308,8 +2322,8 @@
         }
       ]
     },
-    "generated_at": "2026-12-31T02:23:55.107154Z",
-    "generated_display": "Dec 31, 2026 \u00b7 02:23 UTC",
+    "generated_at": "2026-12-31T03:07:32.773494Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -4988,8 +5002,8 @@
         }
       ]
     },
-    "generated_at": "2026-12-31T02:23:55.107154Z",
-    "generated_display": "Dec 31, 2026 \u00b7 02:23 UTC",
+    "generated_at": "2026-12-31T03:07:32.773494Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -5879,217 +5893,253 @@
               "x": 50,
               "y": 6.89,
               "wagers": 1215.36,
-              "profit": 83.68
+              "profit": 83.68,
+              "players": 2
             },
             {
               "x": 66,
               "y": -0.22,
               "wagers": 1661.86,
-              "profit": -3.62
+              "profit": -3.62,
+              "players": 2
             },
             {
               "x": 87,
               "y": 0.87,
               "wagers": 2244.58,
-              "profit": 19.64
+              "profit": 19.64,
+              "players": 2
             },
             {
               "x": 100,
               "y": -9.37,
               "wagers": 2911.67,
-              "profit": -272.79
+              "profit": -272.79,
+              "players": 2
             },
             {
               "x": 114,
               "y": -11.83,
               "wagers": 3068.63,
-              "profit": -363.03
+              "profit": -363.03,
+              "players": 3
             },
             {
               "x": 151,
               "y": -11.77,
               "wagers": 3122.72,
-              "profit": -367.48
+              "profit": -367.48,
+              "players": 3
             },
             {
               "x": 198,
               "y": -9.57,
               "wagers": 3445.47,
-              "profit": -329.69
+              "profit": -329.69,
+              "players": 4
             },
             {
               "x": 261,
               "y": -6.93,
               "wagers": 3758.51,
-              "profit": -260.61
+              "profit": -260.61,
+              "players": 6
             },
             {
               "x": 344,
               "y": -6.37,
               "wagers": 4249.81,
-              "profit": -270.75
+              "profit": -270.75,
+              "players": 8
             },
             {
               "x": 454,
               "y": 1.13,
               "wagers": 5460.75,
-              "profit": 61.85
+              "profit": 61.85,
+              "players": 9
             },
             {
               "x": 598,
               "y": -2.86,
               "wagers": 7231.75,
-              "profit": -206.79
+              "profit": -206.79,
+              "players": 11
             },
             {
               "x": 788,
               "y": 2.53,
               "wagers": 13251.25,
-              "profit": 335.35
+              "profit": 335.35,
+              "players": 14
             },
             {
               "x": 1000,
               "y": 2.16,
               "wagers": 16468.97,
-              "profit": 356.33
+              "profit": 356.33,
+              "players": 18
             },
             {
               "x": 1038,
               "y": 1.5,
               "wagers": 17191.93,
-              "profit": 257.39
+              "profit": 257.39,
+              "players": 19
             },
             {
               "x": 1367,
               "y": 0.58,
               "wagers": 35305.61,
-              "profit": 206.09
+              "profit": 206.09,
+              "players": 23
             },
             {
               "x": 1801,
               "y": 0.55,
               "wagers": 44006.42,
-              "profit": 240.32
+              "profit": 240.32,
+              "players": 27
             },
             {
               "x": 2373,
               "y": 4.33,
               "wagers": 69433.27,
-              "profit": 3009.51
+              "profit": 3009.51,
+              "players": 35
             },
             {
               "x": 3127,
               "y": 1.11,
               "wagers": 95905.48,
-              "profit": 1060.72
+              "profit": 1060.72,
+              "players": 44
             },
             {
               "x": 4119,
               "y": 4.1,
               "wagers": 126405.28,
-              "profit": 5186.04
+              "profit": 5186.04,
+              "players": 58
             },
             {
               "x": 5427,
               "y": 3.92,
               "wagers": 177868.08,
-              "profit": 6969.98
+              "profit": 6969.98,
+              "players": 73
             },
             {
               "x": 7150,
               "y": 1.84,
               "wagers": 248323.18,
-              "profit": 4567.26
+              "profit": 4567.26,
+              "players": 90
             },
             {
               "x": 9420,
               "y": 0.61,
               "wagers": 319973.71,
-              "profit": 1962.77
+              "profit": 1962.77,
+              "players": 109
             },
             {
               "x": 10000,
               "y": -0.03,
               "wagers": 343719.44,
-              "profit": -101.38
+              "profit": -101.38,
+              "players": 113
             },
             {
               "x": 12410,
               "y": 1.6,
               "wagers": 453171.6,
-              "profit": 7244.94
+              "profit": 7244.94,
+              "players": 125
             },
             {
               "x": 16350,
               "y": 3.18,
               "wagers": 627847.67,
-              "profit": 19944.71
+              "profit": 19944.71,
+              "players": 153
             },
             {
               "x": 21540,
               "y": 3.25,
               "wagers": 856546.34,
-              "profit": 27825.1
+              "profit": 27825.1,
+              "players": 186
             },
             {
               "x": 28379,
               "y": 3.54,
               "wagers": 1153046.44,
-              "profit": 40761.24
+              "profit": 40761.24,
+              "players": 223
             },
             {
               "x": 37388,
               "y": 3.35,
               "wagers": 1498347.57,
-              "profit": 50252.35
+              "profit": 50252.35,
+              "players": 269
             },
             {
               "x": 49257,
               "y": 3.18,
               "wagers": 2052666.44,
-              "profit": 65371.34
+              "profit": 65371.34,
+              "players": 312
             },
             {
               "x": 64895,
               "y": 3.57,
               "wagers": 2823225.45,
-              "profit": 100778.55
+              "profit": 100778.55,
+              "players": 366
             },
             {
               "x": 85497,
               "y": 4.24,
               "wagers": 3834625.78,
-              "profit": 162477.02
+              "profit": 162477.02,
+              "players": 419
             },
             {
               "x": 100000,
               "y": 4.06,
               "wagers": 4549596.13,
-              "profit": 184893.73
+              "profit": 184893.73,
+              "players": 464
             },
             {
               "x": 112639,
               "y": 4.09,
               "wagers": 5066489.94,
-              "profit": 207159.9
+              "profit": 207159.9,
+              "players": 503
             },
             {
               "x": 148399,
               "y": 3.7,
               "wagers": 6771444.7,
-              "profit": 250286.0
+              "profit": 250286.0,
+              "players": 597
             },
             {
               "x": 195511,
               "y": 3.57,
               "wagers": 9178204.46,
-              "profit": 327680.58
+              "profit": 327680.58,
+              "players": 600
             },
             {
               "x": 257579,
               "y": 3.81,
               "wagers": 12096836.68,
-              "profit": 460430.5
+              "profit": 460430.5,
+              "players": 600
             }
           ],
           "borderColor": "rgba(60, 180, 120, 0.95)",
@@ -6106,14 +6156,15 @@
     "edge_curve_stats": {
       "at_100": "-9.4%",
       "at_1000": "+2.2%",
-      "at_10000": "-0.0%",
+      "at_10000": "+0.0%",
       "at_100000": "+4.1%",
       "final_edge": "3.81%",
-      "total_bets": 257579
+      "total_bets": 257579,
+      "players_at_100": 2
     },
     "total_revenue": 460430.5,
-    "generated_at": "2026-12-31T02:23:55.107154Z",
-    "generated_display": "Dec 31, 2026 \u00b7 02:23 UTC",
+    "generated_at": "2026-12-31T03:07:32.773494Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -6202,8 +6253,8 @@
       "players_at_1000": 28,
       "runs_at_1000": 7274
     },
-    "generated_at": "2026-12-31T02:23:55.107154Z",
-    "generated_display": "Dec 31, 2026 \u00b7 02:23 UTC",
+    "generated_at": "2026-12-31T03:07:32.773494Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,

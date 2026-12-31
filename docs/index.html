@@ -545,7 +545,17 @@
 
     <script>
         
-    const weeklyData = {"datasets": [{"backgroundColor": "rgba(60, 180, 120, 0.8)", "borderRadius": 6, "data": [3132.48, 3138.47, 27773.86, 17618.01, 41178.8, 66200.67, 48366.79, 45075.12, 44770.97, 48103.02, 34963.27, 62462.7, 17646.34], "label": "House Revenue ($)", "order": 2, "type": "bar", "yAxisID": "y"}, {"backgroundColor": "rgba(59, 130, 246, 0.12)", "borderColor": "rgba(59, 130, 246, 0.95)", "borderWidth": 2, "data": [83922.42, 350512.63, 539474.3, 721069.65, 910622.7, 1218326.67, 1249239.05, 1479673.28, 1595113.15, 1306385.26, 1195414.37, 1158747.92, 288335.28], "fill": false, "label": "Wager Volume ($)", "order": 1, "pointBackgroundColor": "rgba(59, 130, 246, 1)", "pointRadius": 3, "tension": 0.3, "type": "line", "yAxisID": "y1"}], "labels": ["Sep 21", "Sep 28", "Oct 05", "Oct 12", "Oct 19", "Oct 26", "Nov 02", "Nov 09", "Nov 16", "Nov 23", "Nov 30", "Dec 07", "Dec 14"]};
+    const weeklyData = {"datasets": [{"backgroundColor": ["rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)", "rgba(60, 180, 120, 0.8)"], "borderRadius": 6, "data": [3132.48, 3138.47, 27773.86, 17618.01, 41178.8, 66200.67, 48366.79, 45075.12, 44770.97, 48103.02, 34963.27, 62462.7, 17646.34], "label": "House Revenue ($)", "order": 2, "type": "bar", "yAxisID": "y"}, {"backgroundColor": "rgba(59, 130, 246, 0.12)", "borderColor": "rgba(59, 130, 246, 0.95)", "borderWidth": 2, "data": [83922.42, 350512.63, 539474.3, 721069.65, 910622.7, 1218326.67, 1249239.05, 1479673.28, 1595113.15, 1306385.26, 1195414.37, 1158747.92, 288335.28], "fill": false, "label": "Wager Volume ($)", "order": 1, "pointBackgroundColor": "rgba(59, 130, 246, 1)", "pointRadius": 3, "tension": 0.3, "type": "line", "yAxisID": "y1"}], "labels": ["Sep 21", "Sep 28", "Oct 05", "Oct 12", "Oct 19", "Oct 26", "Nov 02", "Nov 09", "Nov 16", "Nov 23", "Nov 30", "Dec 07", "Dec 14"]};
+    const weeklyRevenueValues = weeklyData.datasets[0].data || [];
+    const weeklyRevenueMin = weeklyRevenueValues.length ? Math.min(...weeklyRevenueValues) : 0;
+    // A tiny negative week (a few hundred dollars) should not stretch the
+    // revenue axis down by tens of thousands; only expand below zero when the
+    // loss is material.
+    const revenueAxisMin = weeklyRevenueMin >= -1000
+        ? 0
+        : Math.floor(weeklyRevenueMin / 5000) * 5000;
+    const revenueColor = '#6ee7b7';
+    const wagerColor = '#93c5fd';
     makeChart('weeklyTrendChart', {
         type: 'bar',
         data: weeklyData,
@@ -570,12 +580,12 @@
                     }
                 },
                 y: {
-                    beginAtZero: true,
+                    min: revenueAxisMin,
                     position: 'left',
-                    title: axisTitle('House Revenue ($)'),
+                    title: { display: !isMobile, text: 'House Revenue ($)', color: revenueColor },
                     grid: { color: 'rgba(255,255,255,0.05)' },
                     ticks: {
-                        color: '#94a3b8',
+                        color: revenueColor,
                         maxTicksLimit: isMobile ? 4 : 6,
                         callback: (v) => formatCurrency(v)
                     }
@@ -583,10 +593,10 @@
                 y1: {
                     beginAtZero: true,
                     position: 'right',
-                    title: axisTitle('Wager Volume ($)'),
+                    title: { display: !isMobile, text: 'Wager Volume ($)', color: wagerColor },
                     grid: { drawOnChartArea: false },
                     ticks: {
-                        color: '#94a3b8',
+                        color: wagerColor,
                         maxTicksLimit: isMobile ? 4 : 6,
                         callback: (v) => formatCurrency(v)
                     }

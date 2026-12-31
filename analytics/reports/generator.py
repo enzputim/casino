@@ -109,7 +109,10 @@ def generate_executive_dashboard() -> dict[str, Any]:
                     'type': 'bar',
                     'label': 'House Revenue ($)',
                     'data': weekly['revenue'].tolist(),
-                    'backgroundColor': 'rgba(60, 180, 120, 0.8)',
+                    'backgroundColor': [
+                        'rgba(239, 68, 68, 0.8)' if v < 0 else 'rgba(60, 180, 120, 0.8)'
+                        for v in weekly['revenue']
+                    ],
                     'borderRadius': 6,
                     'yAxisID': 'y',
                     'order': 2,
@@ -439,17 +442,24 @@ def generate_risk() -> dict[str, Any]:
         'at_100000': 'n/a',
         'final_edge': '—',
         'total_bets': 0,
+        'players_at_100': 0,
     }
     if _edge_points:
         _edge_by_n = {int(pt['x']): pt for pt in _edge_points}
         for _n in (100, 1_000, 10_000, 100_000):
             _pt = _edge_by_n.get(_n)
-            edge_curve_stats[f'at_{_n}'] = (
-                f"{float(_pt['y']):+.1f}%" if _pt else 'n/a'
-            )
+            if _pt:
+                _val = float(_pt['y'])
+                _shown = 0.0 if abs(_val) < 0.05 else _val
+                edge_curve_stats[f'at_{_n}'] = f"{_shown:+.1f}%"
+            else:
+                edge_curve_stats[f'at_{_n}'] = 'n/a'
         _last_point = _edge_points[-1]
         edge_curve_stats['final_edge'] = f"{float(_last_point['y']):.2f}%"
         edge_curve_stats['total_bets'] = int(_last_point['x'])
+        edge_curve_stats['players_at_100'] = int(
+            _edge_by_n.get(100, {}).get('players', 0)
+        )
 
     profile['daily_chart'] = daily_chart
     profile['longest_losing_streak'] = longest_streak

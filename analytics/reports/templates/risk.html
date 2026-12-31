@@ -57,10 +57,10 @@
     <span class="section-kicker">Volume shrinks the noise</span>
     <h3 class="text-lg font-bold text-white mt-1">Realized edge settles toward {{ target_edge_pct }}% as bets accumulate</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Each point is the house's cumulative realized edge — (wagers − payouts) ÷ wagers — after the first N settled bets in the
-        event log. The dashed line is the {{ target_edge_pct }}% target. With only 100 bets the line is at
-        <strong class="text-slate-200">{{ edge_curve_stats.at_100 }}</strong> by chance; after 1,000 bets it is
-        {{ edge_curve_stats.at_1000 }}, and across all {{ edge_curve_stats.total_bets | formatNumber }} bets it is
+        Every point is computed from the simulated event log: order all settled bets by timestamp, then measure the house's cumulative
+        realized edge — (wagers − payouts) ÷ wagers — after the first N bets. The dashed line is the {{ target_edge_pct }}% target.
+        With only 100 bets the line sits at <strong class="text-slate-200">{{ edge_curve_stats.at_100 }}</strong> by chance; after
+        1,000 bets it is {{ edge_curve_stats.at_1000 }}, and across all {{ edge_curve_stats.total_bets | formatNumber }} settled bets it is
         <strong class="text-emerald-300">{{ edge_curve_stats.final_edge }}</strong>. This is why volume matters: more bets shrink the
         range of random outcomes and let the configured edge show through.
     </p>
@@ -68,8 +68,11 @@
         <canvas id="edgeCurveChart"></canvas>
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        Bets are ordered by timestamp. The horizontal axis is logarithmic because the interesting swing happens early — the first few
-        hundred bets move the line a lot, while the last hundred thousand barely nudge it.
+        The early swings look dramatic because the sample is tiny: the first 100 settled bets came from just
+        {{ edge_curve_stats.players_at_100 }} players in the opening hours of the simulation. The chart below instead looks across
+        players' full histories and hundreds of thousands of n-bet stretches, so those opening-hour swings average away. The horizontal
+        axis is logarithmic because the interesting movement happens early — the first few hundred bets move the line a lot, while the
+        last hundred thousand barely nudge it.
     </p>
 </section>
 
@@ -172,7 +175,14 @@
                 legend: chartLegend(),
                 tooltip: {
                     ...chartTooltip({
-                        title: (items) => `${Number(items[0]?.parsed.x || 0).toLocaleString()} settled bets`,
+                        title: (items) => {
+                            const raw = items[0]?.raw || {};
+                            const bets = Number(raw.x ?? items[0]?.parsed.x ?? 0).toLocaleString();
+                            const players = raw.players
+                                ? ` · ${Number(raw.players).toLocaleString()} players`
+                                : '';
+                            return `${bets} settled bets${players}`;
+                        },
                         label: (ctx) => {
                             if (ctx.datasetIndex === 0) {
                                 return `Target edge: ${formatPercent(ctx.parsed.y, 1)}`;
