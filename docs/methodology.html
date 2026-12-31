@@ -304,7 +304,7 @@
         <p class="text-sm text-slate-400 mt-3 max-w-4xl leading-relaxed">
             The earlier pages explain what the numbers mean for the business. This page is about the machinery: where the data comes
             from, how it is stored, and how each chart is calculated. PyStake is a playable 11-game casino built in Python with
-            <code>pygame-ce</code> and <code>pymunk</code>. The live app hooks into <code>analytics/tracker.py</code> from
+            <code>pygame-ce</code> and <code>pymunk</code>. The pygame game hooks into <code>analytics/tracker.py</code> from
             <code>MainMenu.py</code> to log session starts/ends and balance changes into SQLite. For this public dashboard, however,
             the pygame casino is not run at all: <code>scripts/seed_data.py</code> is a standalone simulator that writes a
             reproducible 600-player population into the same schema so CI can rebuild the site without a display or game loop.
@@ -316,11 +316,11 @@
         </p>
         <div class="callout amber mt-5">
             <strong class="text-slate-100">Does this dashboard use the pygame casino?</strong>
-            <span class="text-slate-300">Not to generate data. No pygame window opens and no live gameplay happens during the build.
+            <span class="text-slate-300">Not to generate data. No pygame window opens and no game session runs during the build.
             The charts are produced by <code>scripts/seed_data.py</code>, a pure-Python simulator (<code>random.Random(42)</code>,
             no <code>pygame</code> import). It reuses the casino's configured game list and RTP from <code>CONSTANTS.py</code>, the
-            same SQLite tables and the same analytics code, but its sessions and outcomes are generated from scratch. The playable
-            app and this dashboard share a data model, not a live data feed.</span>
+            same SQLite tables and the same analytics code, but its sessions and outcomes are generated from scratch. The pygame
+            game and this dashboard share a data model, but the dashboard's data is generated independently.</span>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 mt-5">
             <a href="#snapshot" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">1. Dataset snapshot</a>
@@ -388,10 +388,9 @@
         </div>
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        Activity runs from <span class="text-slate-300">Sep 23, 2026</span> to
-        <span class="text-slate-300">Dec 15, 2026</span>. This report was generated on
-        <span class="text-slate-300">Dec 31, 2026 · 04:36 UTC</span>. Timestamps are anchored to the moment the seed script runs,
-        so the calendar dates shift on each rebuild while the seeded population structure stays deterministic.
+        The simulated activity window runs from
+        <span class="text-slate-300">Sep 23, 2026</span> to
+        <span class="text-slate-300">Dec 15, 2026</span>.
     </p>
 </section>
 
@@ -483,7 +482,7 @@
         .venv/bin/python -m scripts.seed_data --players 600 --sessions 12 --bets 60 --seed 42
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        The event schema matches what the playable app's tracker writes via <code>analytics/tracker.py</code>. That is deliberate:
+        The event schema matches what the pygame game's tracker writes via <code>analytics/tracker.py</code>. That is deliberate:
         the analytics layer never checks whether a row came from a human clicking a button in pygame or from this simulator.
     </p>
 </section>
@@ -496,7 +495,7 @@
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 font-bold text-sm flex items-center justify-center mb-2.5">1</div>
             <h4 class="font-bold text-white text-sm">Event emission</h4>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">In the live app, <code>MainMenu.py</code> calls <code>analytics/tracker.py</code> to log session starts/ends and balance changes. For this dashboard, <code>scripts/seed_data.py</code> writes the same event types directly.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">In the pygame game, <code>MainMenu.py</code> calls <code>analytics/tracker.py</code> to log session starts/ends and balance changes. For this dashboard, <code>scripts/seed_data.py</code> writes the same event types directly.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/25 text-blue-300 font-bold text-sm flex items-center justify-center mb-2.5">2</div>
@@ -796,7 +795,7 @@
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">Even-money abstraction in the seed</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The seed gives every game the same 2× even-money outcome with 48% win probability and equal traffic. Per-game differences in the dashboard are sampling noise; the playable app uses each game's own payout logic with the same configured RTP.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The seed gives every game the same 2× even-money outcome with 48% win probability and equal traffic. Per-game differences in the dashboard are sampling noise; the pygame game uses each game's own payout logic with the same configured RTP.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">Finite samples are noisy</p>
@@ -811,8 +810,8 @@
             <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Losing-day and losing-session rates are frequencies in the simulated history. They are not forecasts, stress tests or capital calculations, and the seed omits jackpot liability and correlated game exposure.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-sm font-semibold text-slate-200">Static snapshot and shifting dates</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The site is regenerated at build time. Timestamps are anchored to generation time so calendar dates move on each rebuild; all data is baked into static HTML/JSON, with Tailwind and Chart.js loaded from public CDNs. There is no backend or external data API.</p>
+            <p class="text-sm font-semibold text-slate-200">Static snapshot, no backend</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The site is pre-rendered into plain HTML and JSON files. Tailwind and Chart.js are loaded from public CDNs; there is no server, database connection or external data API at view time.</p>
         </div>
     </div>
 </section>
