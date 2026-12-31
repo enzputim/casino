@@ -45,6 +45,14 @@
         .chart-container { position: relative; height: 320px; width: 100%; }
         .chart-container.tall { height: 360px; }
         .chart-container.short { height: 280px; }
+        @media (max-width: 640px) {
+            .chart-container { height: 250px; }
+            .chart-container.tall { height: 310px; }
+            .chart-container.short { height: 220px; }
+            main .card.p-6 { padding: 1.05rem; }
+            main .card.p-8 { padding: 1.25rem; }
+            .callout { padding: 0.8rem 0.85rem; font-size: 0.8rem; }
+        }
         .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
         .heatmap-cell:hover { transform: scale(1.04); filter: brightness(1.12); z-index: 2; position: relative; }
         .badge-sim {
@@ -264,7 +272,7 @@
         <!-- Main Content -->
         <main class="flex-1 ml-64 min-w-0 min-h-screen">
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
-                <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
+                <div class="px-4 sm:px-6 md:px-10 py-4 md:py-5 flex items-start justify-between gap-6">
                     <div class="flex-1 min-w-0">
                         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Big Winners &amp; Losers</h2>
                         
@@ -277,14 +285,14 @@
                             <a href="methodology.html" class="">Method</a>
                         </nav>
                         
-                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">The biggest winners and losers in each player category — what they won or lost, what they were expected to lose, and the chance of ending there by luck alone given the bets they placed.</p>
+                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">The biggest real winners and losers in each player tier — and a reality check on how ordinary luck can look once hundreds of players are placing bets.</p>
                     </div>
                 </div>
             </header>
 
-            <div class="px-6 md:px-10 py-8 max-w-[1500px]">
-                <p class="md:hidden text-sm text-slate-400 -mt-2 mb-6 max-w-3xl leading-relaxed">
-                    The biggest winners and losers in each player category — what they won or lost, what they were expected to lose, and the chance of ending there by luck alone given the bets they placed.
+            <div class="px-4 sm:px-6 md:px-10 py-6 md:py-8 max-w-[1500px]">
+                <p class="md:hidden text-sm text-slate-400 -mt-1 mb-5 max-w-3xl leading-relaxed">
+                    The biggest real winners and losers in each player tier — and a reality check on how ordinary luck can look once hundreds of players are placing bets.
                 </p>
                 
 <!-- Intro -->
@@ -294,10 +302,10 @@
             <span class="section-kicker">Who got lucky, who didn't</span>
             <h2 class="text-xl font-bold text-white mt-1.5">Biggest wins and losses in each category</h2>
             <p class="text-sm text-slate-400 mt-2 leading-relaxed">
-                Players are grouped by total amount wagered — Whale, High Value, Regular and Minnow, the same groups as the Player Value page.
-                For each group, this page shows the player who won the most and the player who lost the most, what they were expected to lose
-                (4.0% of everything they wagered — every bet starts with that expectation), and how likely luck alone would
-                produce a result at least that far ahead or behind, given the size and number of their bets.
+                Players use the same four groups as Player Value — Whale, High Value, Regular and Minnow. For each group this page
+                shows the player who won the most and the player who lost the most, what they were expected to lose
+                (4.0% of everything they wagered), and how often luck alone would produce a result at least that extreme
+                given the size and number of their bets.
             </p>
         </div>
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
@@ -333,8 +341,8 @@
 <section class="card p-6 mb-6">
     <h3 class="text-lg font-bold text-white">Biggest winner and loser in each category</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        “Result” is from the player's point of view: money won from the house (green) or lost to it (red), also shown as a share of everything
-        they wagered. “Expected” is always a loss of 4.0% of their total wagers. “Chance” answers: given their exact bets,
+        “Result” is from the player's point of view: money won from the house (green) or lost to it (red), plus that amount as a share of
+        everything wagered. “Expected” is always a loss of 4.0% of total wagers. “Chance” asks: given their exact bets,
         how often would luck alone produce a result at least this far ahead or behind?
     </p>
     <div class="table-wrap">
@@ -474,11 +482,11 @@
 <!-- Charts -->
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     <div class="card p-6">
-        <h3 class="text-lg font-bold text-white">Result as a share of everything wagered</h3>
+        <h3 class="text-lg font-bold text-white">How big was each result as a share of wagers?</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Bars show each featured player's net result as a percentage of their total wagers. Every player was expected to finish at
-            −4.0%. Green finished ahead of the house; red lost money overall. The Minnow winner's +20% looks extreme as a
-            percentage, but it came from only 104 bets — percentages spread wider when there are fewer bets.
+            Each bar is a featured player's net result as a percentage of everything they wagered. Every player was expected to finish at
+            −4.0%; green finished ahead of the house, red lost money overall. A tall bar is not automatically a shocking
+            result — percentages spread much wider when they come from fewer bets (see the chance column above).
         </p>
         <div class="chart-container tall">
             <canvas id="resultChart"></canvas>
@@ -488,9 +496,9 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">All 600 players by result</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Each bar counts players whose net result fell in that percentage range. The amber line shows how many players chance alone would
-            put in each band, given every player's bet sizes. Where the bars track the line, the population behaves exactly like fair luck;
-            most players cluster around the expected −4.0%, and players right of zero won money overall.
+            Each bar counts players whose net result fell in that percentage band; the amber line is how many players chance alone would put
+            there, using each player's own bet sizes. Where the bars track the line, the population is behaving like fair luck around the
+            expected −4.0%: most players cluster near that centre, and players right of zero finished ahead.
         </p>
         <div class="chart-container tall">
             <canvas id="histogramChart"></canvas>
@@ -594,14 +602,34 @@
 
     <script>
         // Shared JS helpers for every page.
+        const isMobile = window.matchMedia('(max-width: 640px)').matches;
         if (typeof Chart !== 'undefined') {
             Chart.defaults.color = '#94a3b8';
             Chart.defaults.font.family = "'Inter', sans-serif";
-            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+            Chart.defaults.font.size = isMobile ? 10 : 12;
+            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.10)';
             Chart.defaults.plugins.legend.labels.usePointStyle = true;
             Chart.defaults.plugins.legend.labels.boxWidth = 8;
-            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.plugins.legend.labels.padding = isMobile ? 10 : 16;
             Chart.defaults.animation.duration = 550;
+        }
+
+        function chartLegend(display = true, position) {
+            return {
+                display: display,
+                position: position || (isMobile ? 'bottom' : 'top'),
+                labels: {
+                    color: '#94a3b8',
+                    usePointStyle: true,
+                    boxWidth: 8,
+                    padding: isMobile ? 10 : 16,
+                    font: { size: isMobile ? 10 : 12 },
+                },
+            };
+        }
+
+        function axisTitle(text) {
+            return { display: !isMobile, text: text, color: '#94a3b8' };
         }
 
         function formatNumber(num, decimals = 0) {
@@ -671,10 +699,26 @@
                     min: -25,
                     max: 25,
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
-                    title: { display: true, text: 'Net result as % of total wagered (expected −4.0%)', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => v + '%'
+                    },
+                    title: axisTitle('Net result as % of total wagered')
                 },
-                y: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                y: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#94a3b8',
+                        font: { size: isMobile ? 9 : 10 },
+                        callback: function(value) {
+                            const label = String(this.getLabelForValue(value));
+                            return isMobile
+                                ? label.split(' (')[0]
+                                : label.replace(' (', ' · ').replace(')', '');
+                        }
+                    }
+                }
             }
         }
     });
@@ -688,7 +732,7 @@
             maintainAspectRatio: false,
             interaction: { mode: 'x', intersect: false },
             plugins: {
-                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                legend: chartLegend(),
                 tooltip: {
                     ...chartTooltip({
                         title: (items) => {
@@ -725,8 +769,19 @@
             scales: {
                 x: {
                     grid: { display: false },
-                    ticks: { color: '#94a3b8', maxRotation: 45, minRotation: 0, font: { size: 9 } },
-                    title: { display: true, text: 'Net result as % of total wagered (expected −4.0%)', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxRotation: isMobile ? 0 : 45,
+                        minRotation: 0,
+                        autoSkip: true,
+                        maxTicksLimit: isMobile ? 6 : 14,
+                        font: { size: isMobile ? 8 : 9 },
+                        callback: function(value) {
+                            const label = String(this.getLabelForValue(value));
+                            return isMobile ? label.split(' to ')[0] : label;
+                        }
+                    },
+                    title: axisTitle('Net result as % of total wagered')
                 },
                 x2: {
                     type: 'linear',
@@ -739,8 +794,12 @@
                 y: {
                     beginAtZero: true,
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', precision: 0 },
-                    title: { display: true, text: 'Number of players', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        precision: 0,
+                        maxTicksLimit: isMobile ? 4 : 6
+                    },
+                    title: axisTitle('Number of players')
                 }
             }
         }

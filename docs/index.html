@@ -45,6 +45,14 @@
         .chart-container { position: relative; height: 320px; width: 100%; }
         .chart-container.tall { height: 360px; }
         .chart-container.short { height: 280px; }
+        @media (max-width: 640px) {
+            .chart-container { height: 250px; }
+            .chart-container.tall { height: 310px; }
+            .chart-container.short { height: 220px; }
+            main .card.p-6 { padding: 1.05rem; }
+            main .card.p-8 { padding: 1.25rem; }
+            .callout { padding: 0.8rem 0.85rem; font-size: 0.8rem; }
+        }
         .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
         .heatmap-cell:hover { transform: scale(1.04); filter: brightness(1.12); z-index: 2; position: relative; }
         .badge-sim {
@@ -264,7 +272,7 @@
         <!-- Main Content -->
         <main class="flex-1 ml-64 min-w-0 min-h-screen">
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
-                <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
+                <div class="px-4 sm:px-6 md:px-10 py-4 md:py-5 flex items-start justify-between gap-6">
                     <div class="flex-1 min-w-0">
                         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Executive Dashboard</h2>
                         
@@ -277,14 +285,14 @@
                             <a href="methodology.html" class="">Method</a>
                         </nav>
                         
-                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">The whole business on one screen: how much players wager, how much the house keeps, and the guided path to the deep dives behind the numbers.</p>
+                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">The business in one view: players wager, the house keeps a thin slice, and that revenue spread across all players is ARPU. Read the numbers down the page, then follow the story into the deep dives.</p>
                     </div>
                 </div>
             </header>
 
-            <div class="px-6 md:px-10 py-8 max-w-[1500px]">
-                <p class="md:hidden text-sm text-slate-400 -mt-2 mb-6 max-w-3xl leading-relaxed">
-                    The whole business on one screen: how much players wager, how much the house keeps, and the guided path to the deep dives behind the numbers.
+            <div class="px-4 sm:px-6 md:px-10 py-6 md:py-8 max-w-[1500px]">
+                <p class="md:hidden text-sm text-slate-400 -mt-1 mb-5 max-w-3xl leading-relaxed">
+                    The business in one view: players wager, the house keeps a thin slice, and that revenue spread across all players is ARPU. Read the numbers down the page, then follow the story into the deep dives.
                 </p>
                 
 <!-- Hero -->
@@ -327,7 +335,7 @@
                         <span class="text-blue-200 font-semibold">ARPU — average revenue per user</span>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">The rest of this dashboard explains each step, ranks the players behind the volume, and asks how lucky the luckiest players really were.</p>
+                <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">The rest of the dashboard unpacks each step: what the edge looks like in the data, who supplies the volume, how bumpy the ride is, and how lucky the luckiest players really were.</p>
             </div>
         </div>
     </div>
@@ -361,11 +369,11 @@
 <section class="card p-6 mb-6">
     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-5">
         <div>
-            <h3 class="text-lg font-bold text-white">Weekly wager volume &amp; house revenue</h3>
+            <h3 class="text-lg font-bold text-white">Weekly wagers and what the house kept</h3>
             <p class="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
-                Green bars are net house revenue (GGR) each week; the blue line is total dollars wagered on the right axis.
-                The 84-day window shows both the build-up of wager volume and the
-                week-to-week dispersion that a thin margin produces.
+                Blue line: dollars wagered each week. Green bars: house revenue (wagers minus payouts). Each series has its own scale
+                because wager volume is far larger than the thin slice the house keeps. The 84-day window shows
+                volume building while weekly revenue bounces around its 4% average.
             </p>
         </div>
     </div>
@@ -373,9 +381,10 @@
         <canvas id="weeklyTrendChart"></canvas>
     </div>
     <div class="callout mt-5">
-        <strong class="text-slate-100">How to read it:</strong> the two series move together because revenue is a thin slice of wager volume.
-        A busy week with more active sessions generates more wagers and, over a large enough sample, more predictable house revenue.
-        <span class="text-slate-400">* The latest week can be partial if the window ends mid-week.</span>
+        <strong class="text-slate-100">How to read it:</strong> the green bars are not a fixed fraction of the blue line week to week —
+        one lucky winner can shrink a week's revenue — but over enough bets they track volume because revenue is only about
+        4.0% of wagers. A busy week creates more bets and a more predictable result.
+        <span class="text-slate-400">The latest week can be partial if the window ends mid-week.</span>
     </div>
 </section>
 
@@ -384,7 +393,7 @@
     <div class="flex items-end justify-between gap-4 mb-4">
         <div>
             <span class="section-kicker">Where to go next</span>
-            <h3 class="text-xl font-bold text-white mt-1">Five deep dives, each answering one question</h3>
+            <h3 class="text-xl font-bold text-white mt-1">Five deep dives, one question each</h3>
         </div>
         <a href="methodology.html" class="hidden md:inline-flex text-xs font-semibold text-emerald-400 hover:text-emerald-300">Read the full methodology →</a>
     </div>
@@ -393,8 +402,8 @@
             <div class="flex items-start gap-4">
                 <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold">01</div>
                 <div>
-                    <h4 class="font-bold text-white group-hover:text-emerald-300 transition">Unit Economics — Does a 4% edge become real revenue?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">See realized vs target house edge per game with 95% confidence intervals, the wager-to-revenue conversion, and how bet-size mix concentrates volume in a few large wagers.</p>
+                    <h4 class="font-bold text-white group-hover:text-emerald-300 transition">Unit Economics — Does the 4% edge become real revenue?</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">What happens to every $100 wagered, whether each game lands near the 4% target, and why a few large bets carry most of the dollars.</p>
                 </div>
             </div>
         </a>
@@ -403,25 +412,25 @@
                 <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 font-bold">02</div>
                 <div>
                     <h4 class="font-bold text-white group-hover:text-amber-300 transition">Player Value — Who supplies the wager volume?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Value tiers by lifetime wager volume, the concentration curve, each tier's share of volume and realized hold %.</p>
-                </div>
-            </div>
-        </a>
-        <a href="winners-losers.html" class="card p-5 hover:border-red-500/40 transition group">
-            <div class="flex items-start gap-4">
-                <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 font-bold">03</div>
-                <div>
-                    <h4 class="font-bold text-white group-hover:text-red-300 transition">Big Winners &amp; Losers — How lucky were the luckiest?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The biggest real winners and losers in each player category, what they were expected to lose, and the chance of finishing there by luck alone given their bets.</p>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">How concentrated wagering is, which player tiers drive volume, and why the biggest players almost never finish ahead of the house.</p>
                 </div>
             </div>
         </a>
         <a href="risk.html" class="card p-5 hover:border-blue-500/40 transition group">
             <div class="flex items-start gap-4">
-                <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">04</div>
+                <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">03</div>
                 <div>
-                    <h4 class="font-bold text-white group-hover:text-blue-300 transition">Risk &amp; Volatility — How bad can a day get?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">How often the house loses money in a day or a session, and how wide the daily swings are around the 4% expected edge.</p>
+                    <h4 class="font-bold text-white group-hover:text-blue-300 transition">Risk &amp; Volatility — How bumpy is the road to 4%?</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">How often a day or session loses money, how fast the realized edge settles as bets pile up, and how chance shrinks with more play.</p>
+                </div>
+            </div>
+        </a>
+        <a href="winners-losers.html" class="card p-5 hover:border-red-500/40 transition group">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 font-bold">04</div>
+                <div>
+                    <h4 class="font-bold text-white group-hover:text-red-300 transition">Big Winners &amp; Losers — How lucky were the luckiest?</h4>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The biggest real winners and losers per tier, and how often chance alone would produce results that extreme.</p>
                 </div>
             </div>
         </a>
@@ -430,7 +439,7 @@
                 <div class="w-10 h-10 rounded-xl bg-slate-500/10 border border-slate-600/40 flex items-center justify-center text-slate-300 font-bold">05</div>
                 <div>
                     <h4 class="font-bold text-white group-hover:text-slate-200 transition">Methodology &amp; Simulation — How every number was produced</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The full narrative: simulation engine parameters and archetypes, event pipeline from pygame to SQLite to GitHub Pages, every metric formula with a worked example, the value-tier and risk definitions, and honest limitations. Read this page and you can explain the entire dashboard without asking a follow-up question.</p>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The simulation parameters and player archetypes, the event pipeline from pygame to SQLite to GitHub Pages, every formula with a worked example, and the honest limits of what a synthetic dataset can prove.</p>
                 </div>
             </div>
         </a>
@@ -458,14 +467,34 @@
 
     <script>
         // Shared JS helpers for every page.
+        const isMobile = window.matchMedia('(max-width: 640px)').matches;
         if (typeof Chart !== 'undefined') {
             Chart.defaults.color = '#94a3b8';
             Chart.defaults.font.family = "'Inter', sans-serif";
-            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+            Chart.defaults.font.size = isMobile ? 10 : 12;
+            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.10)';
             Chart.defaults.plugins.legend.labels.usePointStyle = true;
             Chart.defaults.plugins.legend.labels.boxWidth = 8;
-            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.plugins.legend.labels.padding = isMobile ? 10 : 16;
             Chart.defaults.animation.duration = 550;
+        }
+
+        function chartLegend(display = true, position) {
+            return {
+                display: display,
+                position: position || (isMobile ? 'bottom' : 'top'),
+                labels: {
+                    color: '#94a3b8',
+                    usePointStyle: true,
+                    boxWidth: 8,
+                    padding: isMobile ? 10 : 16,
+                    font: { size: isMobile ? 10 : 12 },
+                },
+            };
+        }
+
+        function axisTitle(text) {
+            return { display: !isMobile, text: text, color: '#94a3b8' };
         }
 
         function formatNumber(num, decimals = 0) {
@@ -525,26 +554,42 @@
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                legend: chartLegend(),
                 tooltip: chartTooltip({
                     label: (ctx) => `${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y)}`
                 })
             },
             scales: {
-                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#94a3b8',
+                        maxRotation: 0,
+                        autoSkip: true,
+                        maxTicksLimit: isMobile ? 4 : 14
+                    }
+                },
                 y: {
                     beginAtZero: true,
                     position: 'left',
-                    title: { display: true, text: 'House Revenue ($)', color: '#6ee7b7' },
+                    title: axisTitle('House Revenue ($)'),
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => formatCurrency(v)
+                    }
                 },
                 y1: {
                     beginAtZero: true,
                     position: 'right',
-                    title: { display: true, text: 'Wager Volume ($)', color: '#93c5fd' },
+                    title: axisTitle('Wager Volume ($)'),
                     grid: { drawOnChartArea: false },
-                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => formatCurrency(v)
+                    }
                 }
             }
         }

@@ -31,6 +31,7 @@ from analytics.metrics import (
     calculate_hold_percentage,
     calculate_house_edge_by_game,
     calculate_player_value_tiers,
+    calculate_realized_edge_curve,
     calculate_risk_profile,
     calculate_weekly_revenue,
     get_dataset_summary,
@@ -367,7 +368,7 @@ def generate_risk() -> dict[str, Any]:
             'showLine': True,
             'fill': False,
         }, {
-            'label': 'Real player stretches (actual)',
+            'label': 'Real players (actual)',
             'data': _empirical_curve,
             'borderColor': 'rgba(245, 158, 11, 0.95)',
             'backgroundColor': 'rgba(245, 158, 11, 0.9)',
@@ -391,10 +392,71 @@ def generate_risk() -> dict[str, Any]:
         ahead_curve_stats[f'players_at_{_n}'] = int(_real.get('players', 0))
         ahead_curve_stats[f'runs_at_{_n}'] = int(_real.get('windows', 0))
 
+    # Realized edge curve: cumulative realized house edge after the first n
+    # settled bets, chronologically. The dashed target line uses the same x
+    # points so index-mode hover pairs the two series cleanly.
+    _target_edge_pct = round((1.0 - get_return_ratio()) * 100.0, 2)
+    _edge_points = calculate_realized_edge_curve()
+    if _edge_points:
+        edge_curve_chart = {
+            'datasets': [
+                {
+                    'label': f'{_target_edge_pct:.1f}% target',
+                    'data': [
+                        {'x': pt['x'], 'y': _target_edge_pct} for pt in _edge_points
+                    ],
+                    'borderColor': 'rgba(245, 158, 11, 0.95)',
+                    'backgroundColor': 'rgba(245, 158, 11, 0.12)',
+                    'borderWidth': 1.5,
+                    'borderDash': [6, 4],
+                    'pointRadius': 0,
+                    'pointHoverRadius': 0,
+                    'pointHitRadius': 0,
+                    'fill': False,
+                    'tension': 0,
+                },
+                {
+                    'label': 'Realized house edge',
+                    'data': _edge_points,
+                    'borderColor': 'rgba(60, 180, 120, 0.95)',
+                    'backgroundColor': 'rgba(60, 180, 120, 0.12)',
+                    'borderWidth': 2,
+                    'pointRadius': 0,
+                    'pointHoverRadius': 4,
+                    'pointHitRadius': 12,
+                    'fill': False,
+                    'tension': 0.2,
+                },
+            ],
+        }
+    else:
+        edge_curve_chart = {'datasets': []}
+
+    edge_curve_stats: dict[str, Any] = {
+        'at_100': 'n/a',
+        'at_1000': 'n/a',
+        'at_10000': 'n/a',
+        'at_100000': 'n/a',
+        'final_edge': '—',
+        'total_bets': 0,
+    }
+    if _edge_points:
+        _edge_by_n = {int(pt['x']): pt for pt in _edge_points}
+        for _n in (100, 1_000, 10_000, 100_000):
+            _pt = _edge_by_n.get(_n)
+            edge_curve_stats[f'at_{_n}'] = (
+                f"{float(_pt['y']):+.1f}%" if _pt else 'n/a'
+            )
+        _last_point = _edge_points[-1]
+        edge_curve_stats['final_edge'] = f"{float(_last_point['y']):.2f}%"
+        edge_curve_stats['total_bets'] = int(_last_point['x'])
+
     profile['daily_chart'] = daily_chart
     profile['longest_losing_streak'] = longest_streak
     profile['ahead_curve_chart'] = ahead_curve_chart
     profile['ahead_curve_stats'] = ahead_curve_stats
+    profile['edge_curve_chart'] = edge_curve_chart
+    profile['edge_curve_stats'] = edge_curve_stats
     profile['total_revenue'] = round(float(daily['ggr'].sum()), 2) if not daily.empty else 0.0
     return profile
 

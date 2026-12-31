@@ -14,6 +14,7 @@ from analytics.metrics import (
     calculate_house_edge_by_game,
     calculate_pareto_revenue_share,
     calculate_player_value_tiers,
+    calculate_realized_edge_curve,
     calculate_session_metrics,
     get_executive_kpis,
 )
@@ -194,6 +195,21 @@ class TestExtremePlayers:
             assert pt['players'] > 0
         # More bets can only help the house: curve is non-increasing.
         assert all(ys[i] >= ys[i + 1] for i in range(len(ys) - 1))
+
+    def test_realized_edge_curve_structure(self):
+        points = calculate_realized_edge_curve([100, 1000, 5000])
+        if not points:
+            return
+        xs = [pt['x'] for pt in points]
+        assert xs == sorted(xs)
+        for pt in points:
+            assert pt['x'] > 0
+            assert pt['wagers'] > 0
+            assert 'y' in pt and 'profit' in pt
+        full = calculate_realized_edge_curve()
+        hold = calculate_hold_percentage()
+        if full and hold['total_bets'] > 0:
+            assert full[-1]['y'] == pytest.approx(hold['hold_pct'], abs=0.05)
 
     def test_player_value_tiers_scale_free_fields(self):
         result = calculate_player_value_tiers()

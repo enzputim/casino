@@ -45,6 +45,14 @@
         .chart-container { position: relative; height: 320px; width: 100%; }
         .chart-container.tall { height: 360px; }
         .chart-container.short { height: 280px; }
+        @media (max-width: 640px) {
+            .chart-container { height: 250px; }
+            .chart-container.tall { height: 310px; }
+            .chart-container.short { height: 220px; }
+            main .card.p-6 { padding: 1.05rem; }
+            main .card.p-8 { padding: 1.25rem; }
+            .callout { padding: 0.8rem 0.85rem; font-size: 0.8rem; }
+        }
         .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
         .heatmap-cell:hover { transform: scale(1.04); filter: brightness(1.12); z-index: 2; position: relative; }
         .badge-sim {
@@ -264,7 +272,7 @@
         <!-- Main Content -->
         <main class="flex-1 ml-64 min-w-0 min-h-screen">
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
-                <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
+                <div class="px-4 sm:px-6 md:px-10 py-4 md:py-5 flex items-start justify-between gap-6">
                     <div class="flex-1 min-w-0">
                         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Player Value</h2>
                         
@@ -277,14 +285,14 @@
                             <a href="methodology.html" class="">Method</a>
                         </nav>
                         
-                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">Value tiers and concentration measured from what players actually staked. No behavioural predictions — just wager volume, its distribution, and the margin that volume implies at the configured RTP.</p>
+                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">Who actually supplies the wagers? Players ranked by lifetime wager volume, the small group that drives most dollars, and why a flat 4% margin makes tier size change scale rather than rate.</p>
                     </div>
                 </div>
             </header>
 
-            <div class="px-6 md:px-10 py-8 max-w-[1500px]">
-                <p class="md:hidden text-sm text-slate-400 -mt-2 mb-6 max-w-3xl leading-relaxed">
-                    Value tiers and concentration measured from what players actually staked. No behavioural predictions — just wager volume, its distribution, and the margin that volume implies at the configured RTP.
+            <div class="px-4 sm:px-6 md:px-10 py-6 md:py-8 max-w-[1500px]">
+                <p class="md:hidden text-sm text-slate-400 -mt-1 mb-5 max-w-3xl leading-relaxed">
+                    Who actually supplies the wagers? Players ranked by lifetime wager volume, the small group that drives most dollars, and why a flat 4% margin makes tier size change scale rather than rate.
                 </p>
                 
 <!-- Intro -->
@@ -302,8 +310,8 @@
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Expected vs realized hold</p>
             <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                Every tier is expected to hold 4.0% of its wager volume. The tier table shows each tier's
-                realized hold % — what the house actually kept per dollar wagered — so tiers can be compared directly.
+                Every tier is expected to keep 4.0% of what it wagers. Because the edge is charged per dollar, a tier's
+                share of expected revenue equals its share of volume; the chart below shows how unevenly volume is split.
             </p>
         </div>
     </div>
@@ -336,10 +344,11 @@
 <!-- Charts -->
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     <div class="card p-6">
-        <h3 class="text-lg font-bold text-white">Tier contribution: players vs wager volume</h3>
+        <h3 class="text-lg font-bold text-white">Who drives the volume?</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Grey bars are each tier's share of players, blue bars its share of wager volume. Because expected margin is a flat
-            4.0% of volume for every tier, its tier shares are identical to the volume shares, so only volume is charted.
+            Grey bars are each tier's share of players; blue bars are its share of dollars wagered. The gap is the point: most
+            players are Regular or Minnow, but most of the money comes from the top of the list. Expected revenue follows volume
+            because the margin is a flat 4.0% for every tier.
         </p>
         <div class="chart-container tall">
             <canvas id="tierChart"></canvas>
@@ -349,8 +358,9 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">Wager concentration curve</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Players are sorted from largest to smallest wager. The blue curve is cumulative wager volume; the dashed grey line is what perfect
-            equality would look like. The further the curve bows, the more volume depends on a small group.
+            Players are sorted from biggest to smallest wager and added up from left to right. The dashed line is what equal wagering
+            would look like; the further the blue curve bows above it, the more the business depends on a small group. Half of all
+            wager volume comes from the largest 5.8% of players.
         </p>
         <div class="chart-container tall">
             <canvas id="lorenzChart"></canvas>
@@ -360,11 +370,11 @@
 
 <!-- Ahead-of-house by tier -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Bigger players are almost never ahead of the house</h3>
+    <h3 class="text-lg font-bold text-white">Why the biggest players almost never beat the house</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Share of each tier's players who finished with winnings overall. Every bet expects the player to lose 4.0% of
-        their stake — with few bets, luck often overrides that; with thousands of bets, the edge asserts itself.
-        Only 97 of every 100 whales finished ahead, vs about 1 in 4 players in every other tier.
+        Share of each tier's players who finished ahead overall. Every dollar staked costs the player 4.0% in
+        expectation: with a handful of bets luck can go either way, but with thousands of bets the edge dominates.
+        Only 3.3% of whales finished ahead, versus about 24% of everyone else — see how the chance shrinks with bet count on Risk &amp; Volatility.
     </p>
     <div class="chart-container tall">
         <canvas id="aheadChart"></canvas>
@@ -404,14 +414,34 @@
 
     <script>
         // Shared JS helpers for every page.
+        const isMobile = window.matchMedia('(max-width: 640px)').matches;
         if (typeof Chart !== 'undefined') {
             Chart.defaults.color = '#94a3b8';
             Chart.defaults.font.family = "'Inter', sans-serif";
-            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+            Chart.defaults.font.size = isMobile ? 10 : 12;
+            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.10)';
             Chart.defaults.plugins.legend.labels.usePointStyle = true;
             Chart.defaults.plugins.legend.labels.boxWidth = 8;
-            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.plugins.legend.labels.padding = isMobile ? 10 : 16;
             Chart.defaults.animation.duration = 550;
+        }
+
+        function chartLegend(display = true, position) {
+            return {
+                display: display,
+                position: position || (isMobile ? 'bottom' : 'top'),
+                labels: {
+                    color: '#94a3b8',
+                    usePointStyle: true,
+                    boxWidth: 8,
+                    padding: isMobile ? 10 : 16,
+                    font: { size: isMobile ? 10 : 12 },
+                },
+            };
+        }
+
+        function axisTitle(text) {
+            return { display: !isMobile, text: text, color: '#94a3b8' };
         }
 
         function formatNumber(num, decimals = 0) {
@@ -481,8 +511,12 @@
                     beginAtZero: true,
                     max: 30,
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
-                    title: { display: true, text: 'Players who finished ahead of the house (%)', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => v + '%'
+                    },
+                    title: axisTitle('Players who finished ahead (%)')
                 }
             }
         }
@@ -496,7 +530,7 @@
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                legend: chartLegend(),
                 tooltip: chartTooltip({
                     label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)}`
                 })
@@ -506,8 +540,12 @@
                 y: {
                     beginAtZero: true,
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
-                    title: { display: true, text: 'Share (%)', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => v + '%'
+                    },
+                    title: axisTitle('Share (%)')
                 }
             }
         }
@@ -521,7 +559,7 @@
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                legend: chartLegend(),
                 tooltip: chartTooltip({
                     title: (items) => `${items[0]?.parsed.x?.toFixed(1) || 0}% of players (largest first)`,
                     label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)} of wager volume`
@@ -533,15 +571,23 @@
                     min: 0,
                     max: 100,
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
-                    title: { display: true, text: 'Cumulative % of players', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => v + '%'
+                    },
+                    title: axisTitle('Cumulative % of players')
                 },
                 y: {
                     min: 0,
                     max: 100,
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
-                    title: { display: true, text: 'Cumulative % of wager volume', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => v + '%'
+                    },
+                    title: axisTitle('Cumulative % of wager volume')
                 }
             }
         }

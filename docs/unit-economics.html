@@ -45,6 +45,14 @@
         .chart-container { position: relative; height: 320px; width: 100%; }
         .chart-container.tall { height: 360px; }
         .chart-container.short { height: 280px; }
+        @media (max-width: 640px) {
+            .chart-container { height: 250px; }
+            .chart-container.tall { height: 310px; }
+            .chart-container.short { height: 220px; }
+            main .card.p-6 { padding: 1.05rem; }
+            main .card.p-8 { padding: 1.25rem; }
+            .callout { padding: 0.8rem 0.85rem; font-size: 0.8rem; }
+        }
         .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
         .heatmap-cell:hover { transform: scale(1.04); filter: brightness(1.12); z-index: 2; position: relative; }
         .badge-sim {
@@ -264,7 +272,7 @@
         <!-- Main Content -->
         <main class="flex-1 ml-64 min-w-0 min-h-screen">
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
-                <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
+                <div class="px-4 sm:px-6 md:px-10 py-4 md:py-5 flex items-start justify-between gap-6">
                     <div class="flex-1 min-w-0">
                         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Unit Economics</h2>
                         
@@ -277,14 +285,14 @@
                             <a href="methodology.html" class="">Method</a>
                         </nav>
                         
-                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">How a thin, configured edge on every wager turns wager volume into house revenue — and why realized game-by-game edges wobble around the 4% target when samples are finite.</p>
+                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">How the configured 4% edge turns wager volume into revenue — and why individual games look a little better or worse than 4% until enough bets accumulate.</p>
                     </div>
                 </div>
             </header>
 
-            <div class="px-6 md:px-10 py-8 max-w-[1500px]">
-                <p class="md:hidden text-sm text-slate-400 -mt-2 mb-6 max-w-3xl leading-relaxed">
-                    How a thin, configured edge on every wager turns wager volume into house revenue — and why realized game-by-game edges wobble around the 4% target when samples are finite.
+            <div class="px-4 sm:px-6 md:px-10 py-6 md:py-8 max-w-[1500px]">
+                <p class="md:hidden text-sm text-slate-400 -mt-1 mb-5 max-w-3xl leading-relaxed">
+                    How the configured 4% edge turns wager volume into revenue — and why individual games look a little better or worse than 4% until enough bets accumulate.
                 </p>
                 
 <!-- Intro -->
@@ -292,10 +300,10 @@
     <span class="section-kicker">The rule baked into the games</span>
     <h2 class="text-xl font-bold text-white mt-1.5">Every game targets a 96% return to player (RTP)</h2>
     <p class="text-sm text-slate-400 mt-2 leading-relaxed max-w-4xl">
-        PyStake's games scale their payouts through <code>CONSTANTS.get_return_ratio()</code> and <code>payout_scale()</code>.
-        With <code>RETURN = 96.0</code>, the long-run expected return to players is 96%, which leaves the house a
-        <strong class="text-emerald-300">4.0% theoretical house edge</strong>. This page doesn't assume that edge: it measures the realized
-        edge directly from the recorded bets as <code>(wagers − payouts) ÷ wagers</code>, game by game.
+        PyStake's games scale payouts through <code>CONSTANTS.get_return_ratio()</code> and <code>payout_scale()</code>.
+        With <code>RETURN = 96.0</code>, players are expected to get 96% of what they wager back, leaving the house a
+        <strong class="text-emerald-300">4.0% theoretical edge</strong>. This page checks that promise against the event log: realized
+        edge is measured directly from recorded bets as <code>(wagers − payouts) ÷ wagers</code>, game by game.
     </p>
 </section>
 
@@ -322,9 +330,12 @@
 <section class="card p-6 mb-6">
     <h3 class="text-lg font-bold text-white">Every $100 wagered, in plain dollars</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Revenue is just two numbers multiplied: wager volume × hold %. At this window's scale, the two levers compare like this —
-        <strong class="text-slate-200">+1% more volume</strong> at the same hold ≈ <strong class="text-emerald-300">+$5K</strong> revenue, while
-        <strong class="text-slate-200">+0.1pp more hold</strong> on the same volume ≈ <strong class="text-emerald-300">+$12K</strong>.
+        Revenue is just two numbers multiplied: wager volume × hold %. Players got back $96.19 of every $100 wagered, so the house kept
+        about $3.81 — close to the $4.0 target. At this window's scale, the two levers
+        compare like this: <strong class="text-slate-200">+1% more volume</strong> at the same hold adds
+        <strong class="text-emerald-300">$5K</strong>, while
+        <strong class="text-slate-200">+0.1pp more hold</strong> on the same volume adds
+        <strong class="text-emerald-300">$12K</strong>.
     </p>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4 text-center">
@@ -345,11 +356,12 @@
 <!-- Charts Row 1 -->
 <section class="mb-6">
     <div class="card p-6">
-        <h3 class="text-lg font-bold text-white">House edge by game: realized vs target</h3>
+        <h3 class="text-lg font-bold text-white">Does every game land near the 4% target?</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Bars show each game's realized edge from the recorded bets; the dashed line is the 4.0% configured target.
-            <span class="text-emerald-300">9 of 11</span> games have a 95% confidence interval that contains the 4.0% target (green = contains, amber = outside).
-            Even with a true 4% edge everywhere, a game with ~23,000 bets can land 1–2 percentage points away by chance alone.
+            Bars show each game's realized edge from its recorded bets; the dashed line is the 4.0% target. Each game is its
+            own sample, so even a fair 4% game can land 1–2 percentage points away by chance. The real question is whether the 95%
+            confidence range contains 4%: <span class="text-emerald-300">9 of 11</span> games pass
+            (green), while the rest sit outside by sampling noise (amber).
         </p>
         <div class="chart-container tall">
             <canvas id="houseEdgeChart"></canvas>
@@ -361,10 +373,11 @@
 <!-- Charts Row 2 -->
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     <div class="card p-6">
-        <h3 class="text-lg font-bold text-white">Bet size distribution: bets vs dollars</h3>
+        <h3 class="text-lg font-bold text-white">Where do the bets and the dollars come from?</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Grey bars show the share of bet <em>count</em>; green bars show the share of <em>wager volume</em>. A small number of large wagers carries
-            a disproportionate share of the dollars even though most bets are small.
+            Grey bars show the share of bet <em>count</em>; green bars show the share of <em>wager volume</em>. Most bets are small, but a few
+            large wagers carry a disproportionate share of the dollars — which is why value concentrates in a small group of players
+            (see Player Value).
         </p>
         <div class="chart-container tall">
             <canvas id="betDistChart"></canvas>
@@ -379,8 +392,8 @@
                 expected_edge% = 1 − RTP = 1 − 0.96 = 4.0%
             </div>
             <div class="space-y-3 text-sm text-slate-400 leading-relaxed">
-                <p><strong class="text-slate-200">Win rate is not house edge.</strong> A game can win 48% of even-money bets and still have a 4% edge because winners are paid 2× their stake: expected return per $1 bet is 0.48 × $2 = $0.96, so the house keeps $0.04.</p>
-                <p><strong class="text-slate-200">Confidence interval.</strong> For the even-money model used by the seed simulator, the standard error of the realized edge is <code>2 × √(p(1−p) ÷ n)</code>, where <code>p</code> is the observed win rate and <code>n</code> is the number of bets. A 95% interval is roughly the estimate ± 1.96 standard errors.</p>
+                <p><strong class="text-slate-200">Why win rate is not the edge.</strong> The house can lose 52% of even-money bets and still keep 4%: a $1 bet that wins pays back $2, so a 48% win rate returns 0.48 × $2 = $0.96 per $1 staked and leaves $0.04 behind.</p>
+                <p><strong class="text-slate-200">Why the interval matters.</strong> A short sample wanders away from 4% by luck alone. In the even-money model the standard error of realized edge is <code>2 × √(p(1−p) ÷ n)</code>, where <code>p</code> is observed win rate and <code>n</code> is bet count; the 95% range is estimate ± 1.96 standard errors.</p>
             </div>
         </div>
     </div>
@@ -408,14 +421,34 @@
 
     <script>
         // Shared JS helpers for every page.
+        const isMobile = window.matchMedia('(max-width: 640px)').matches;
         if (typeof Chart !== 'undefined') {
             Chart.defaults.color = '#94a3b8';
             Chart.defaults.font.family = "'Inter', sans-serif";
-            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+            Chart.defaults.font.size = isMobile ? 10 : 12;
+            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.10)';
             Chart.defaults.plugins.legend.labels.usePointStyle = true;
             Chart.defaults.plugins.legend.labels.boxWidth = 8;
-            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.plugins.legend.labels.padding = isMobile ? 10 : 16;
             Chart.defaults.animation.duration = 550;
+        }
+
+        function chartLegend(display = true, position) {
+            return {
+                display: display,
+                position: position || (isMobile ? 'bottom' : 'top'),
+                labels: {
+                    color: '#94a3b8',
+                    usePointStyle: true,
+                    boxWidth: 8,
+                    padding: isMobile ? 10 : 16,
+                    font: { size: isMobile ? 10 : 12 },
+                },
+            };
+        }
+
+        function axisTitle(text) {
+            return { display: !isMobile, text: text, color: '#94a3b8' };
         }
 
         function formatNumber(num, decimals = 0) {
@@ -476,18 +509,27 @@
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                legend: chartLegend(),
                 tooltip: chartTooltip({
                     title: (items) => items[0]?.label || '',
                     label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 2)}`
                 })
             },
             scales: {
-                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                x: {
+                    grid: { display: false },
+                    ticks: isMobile
+                        ? { color: '#94a3b8', maxRotation: 45, minRotation: 45, autoSkip: true, maxTicksLimit: 6, font: { size: 9 } }
+                        : { color: '#94a3b8' }
+                },
                 y: {
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
-                    title: { display: true, text: 'House edge (%)', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => v + '%'
+                    },
+                    title: axisTitle('House edge (%)')
                 }
             }
         }
@@ -503,18 +545,31 @@
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                legend: chartLegend(),
                 tooltip: chartTooltip({
                     label: (ctx) => `${ctx.dataset.label}: ${formatPercent(ctx.parsed.y, 1)}`
                 })
             },
             scales: {
-                x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: '#94a3b8',
+                        maxRotation: 0,
+                        autoSkip: true,
+                        maxTicksLimit: isMobile ? 5 : 9,
+                        font: { size: isMobile ? 9 : 11 }
+                    }
+                },
                 y: {
                     beginAtZero: true,
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
-                    title: { display: true, text: 'Share of total (%)', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => v + '%'
+                    },
+                    title: axisTitle('Share of total (%)')
                 }
             }
         }

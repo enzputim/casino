@@ -3,7 +3,7 @@
 {% block title %}Risk & Volatility - PyStake BI{% endblock %}
 
 {% block page_title %}Risk &amp; Volatility{% endblock %}
-{% block page_subtitle %}A positive expected edge does not make every day profitable. In plain terms: how often the house loses money in a day or a session, and how wide the swings are around the expected {{ target_edge_pct }}%.{% endblock %}
+{% block page_subtitle %}The {{ target_edge_pct }}% edge is what the house expects on average, not what happens every day. Short samples swing wildly; long samples settle down. These charts show how big the swings are, how fast the edge emerges, and what it means for players.{% endblock %}
 
 {% block content %}
 <!-- Intro -->
@@ -11,8 +11,9 @@
     <span class="section-kicker">Averages hide short-run losses</span>
     <h2 class="text-xl font-bold text-white mt-1.5">The house edge is an expectation, not a daily guarantee</h2>
     <p class="text-sm text-slate-400 mt-2 leading-relaxed max-w-4xl">
-        Every bet is expected to keep {{ target_edge_pct }}% for the house, but individual outcomes are random — so on some days and in
-        some sessions, payouts simply beat wagers. For individual players' results over their whole history, see
+        Every dollar wagered is expected to leave {{ target_edge_pct }}% behind for the house, but each day is a small sample — so on
+        some days and in some sessions, payouts simply beat wagers. This page measures how often that happens and how quickly the edge
+        shows up once many bets accumulate. For individual players' lifetime results, see
         <a href="winners-losers.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">Big Winners &amp; Losers</a>.
     </p>
 </section>
@@ -38,61 +39,83 @@
 
 <!-- Daily time series -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Daily profit/loss over time</h3>
+    <h3 class="text-lg font-bold text-white">Daily profit/loss: are losing days noise or a streak?</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Each bar is one day: green profitable, red a losing day. Losing days never pile up — the longest run is
-        {{ longest_losing_streak }} days in a row, scattered among profitable weeks. The worst day lost
-        {{ summary.worst_day | formatCurrency(0) }} ({{ summary.worst_day_label }}); the best made {{ summary.best_day | formatCurrency(0) }}.
+        Each bar is one day's house result: green when wagers beat payouts, red when payouts beat wagers. We show it to check whether
+        losing days cluster into a dangerous run. Here the longest run is {{ longest_losing_streak }} day{{ '' if longest_losing_streak == 1 else 's' }},
+        scattered among profitable weeks; the worst day lost {{ summary.worst_day | formatCurrency(0) }} and the best made
+        {{ summary.best_day | formatCurrency(0) }}.
     </p>
     <div class="chart-container tall">
         <canvas id="dailyChart"></canvas>
     </div>
 </section>
 
+
+<!-- Realized edge curve -->
+<section class="card p-6 mb-6">
+    <span class="section-kicker">Volume shrinks the noise</span>
+    <h3 class="text-lg font-bold text-white mt-1">Realized edge settles toward {{ target_edge_pct }}% as bets accumulate</h3>
+    <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
+        Each point is the house's cumulative realized edge — (wagers − payouts) ÷ wagers — after the first N settled bets in the
+        event log. The dashed line is the {{ target_edge_pct }}% target. With only 100 bets the line is at
+        <strong class="text-slate-200">{{ edge_curve_stats.at_100 }}</strong> by chance; after 1,000 bets it is
+        {{ edge_curve_stats.at_1000 }}, and across all {{ edge_curve_stats.total_bets | formatNumber }} bets it is
+        <strong class="text-emerald-300">{{ edge_curve_stats.final_edge }}</strong>. This is why volume matters: more bets shrink the
+        range of random outcomes and let the configured edge show through.
+    </p>
+    <div class="chart-container tall">
+        <canvas id="edgeCurveChart"></canvas>
+    </div>
+    <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+        Bets are ordered by timestamp. The horizontal axis is logarithmic because the interesting swing happens early — the first few
+        hundred bets move the line a lot, while the last hundred thousand barely nudge it.
+    </p>
+</section>
+
 <!-- Ahead probability curve -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Chance a player finishes ahead, by how much they play</h3>
+    <h3 class="text-lg font-bold text-white">Chance a player finishes ahead, by how many bets they place</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Every bet expects the player to lose {{ target_edge_pct }}% of their stake. Over a handful of bets that barely matters — luck decides.
-        Over hundreds or thousands of bets, it is decisive: the chance of finishing ahead of the house falls away towards zero.
-        That is why high-volume players almost never beat the house in the end (see the ahead-of-house chart on Player Value).
+        This is the same law of large numbers from the player's side. Every bet costs the player {{ target_edge_pct }}% on average: over
+        a few bets luck decides, but over hundreds or thousands of bets the edge takes over and the chance of finishing ahead falls
+        toward zero. That is why high-volume players almost never beat the house (see Player Value).
     </p>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mb-4">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 flex sm:block items-center justify-between gap-2 text-left sm:text-center">
             <p class="text-[10px] uppercase tracking-wider text-slate-500">After 100 bets</p>
-            <p class="text-lg font-extrabold text-amber-300 mt-1">{{ ahead_curve_stats.at_100_real }} ahead</p>
-            <p class="text-[10px] text-slate-500 mt-0.5">of {{ "{:,}".format(ahead_curve_stats.runs_at_100) }} real stretches<br>{{ ahead_curve_stats.players_at_100 }} players · model {{ ahead_curve_stats.at_100_theory }}</p>
+            <p class="text-lg font-extrabold text-amber-300 sm:mt-1">{{ ahead_curve_stats.at_100_real }} ahead</p>
+            <p class="text-[10px] text-slate-500 sm:mt-0.5">{{ ahead_curve_stats.players_at_100 }} players · model {{ ahead_curve_stats.at_100_theory }}</p>
         </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 flex sm:block items-center justify-between gap-2 text-left sm:text-center">
             <p class="text-[10px] uppercase tracking-wider text-slate-500">After 500 bets</p>
-            <p class="text-lg font-extrabold text-amber-300 mt-1">{{ ahead_curve_stats.at_500_real }} ahead</p>
-            <p class="text-[10px] text-slate-500 mt-0.5">of {{ "{:,}".format(ahead_curve_stats.runs_at_500) }} real stretches<br>{{ ahead_curve_stats.players_at_500 }} players · model {{ ahead_curve_stats.at_500_theory }}</p>
+            <p class="text-lg font-extrabold text-amber-300 sm:mt-1">{{ ahead_curve_stats.at_500_real }} ahead</p>
+            <p class="text-[10px] text-slate-500 sm:mt-0.5">{{ ahead_curve_stats.players_at_500 }} players · model {{ ahead_curve_stats.at_500_theory }}</p>
         </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-center">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 flex sm:block items-center justify-between gap-2 text-left sm:text-center">
             <p class="text-[10px] uppercase tracking-wider text-slate-500">After 1,000 bets</p>
-            <p class="text-lg font-extrabold text-amber-300 mt-1">{{ ahead_curve_stats.at_1000_real }} ahead</p>
-            <p class="text-[10px] text-slate-500 mt-0.5">of {{ "{:,}".format(ahead_curve_stats.runs_at_1000) }} real stretches<br>{{ ahead_curve_stats.players_at_1000 }} players · model {{ ahead_curve_stats.at_1000_theory }}</p>
+            <p class="text-lg font-extrabold text-amber-300 sm:mt-1">{{ ahead_curve_stats.at_1000_real }} ahead</p>
+            <p class="text-[10px] text-slate-500 sm:mt-0.5">{{ ahead_curve_stats.players_at_1000 }} players · model {{ ahead_curve_stats.at_1000_theory }}</p>
         </div>
     </div>
     <div class="chart-container tall">
         <canvas id="aheadCurveChart"></canvas>
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        Blue: equal-stake even-money model (48% win chance, 2× payout). Amber: actual outcomes — share of every consecutive n-bet stretch
-        across all 600 players' real histories. A player's history contains many overlapping stretches (a player with 1,000 bets has hundreds
-        of 100-bet stretches), so the percentages are of stretches, not of players; only {{ ahead_curve_stats.players_at_1000 }} players reach
-        1,000 bets. Horizontal axis is logarithmic; ticks double each step.
+        Blue: a simple equal-stake model (48% win chance, 2× payout). Amber: real outcomes — share of every consecutive n-bet stretch
+        across players' recorded histories. Stretches overlap, so one player with 1,000 bets contributes hundreds of 100-bet stretches;
+        these percentages count stretches, not people, and only {{ ahead_curve_stats.players_at_1000 }} players reach 1,000 bets.
     </p>
 </section>
 
 <!-- Takeaway -->
 <section class="card p-6">
     <div class="callout">
-        <strong class="text-slate-100">The takeaway:</strong> <span class="text-slate-300">losing days are a normal operating cost here, not a warning sign.
-        They never cluster (longest run: {{ longest_losing_streak }} days), and the worst one gave back
+        <strong class="text-slate-100">The takeaway:</strong> <span class="text-slate-300">losing days are a normal cost of doing business, not a warning sign.
+        They stay isolated (longest run: {{ longest_losing_streak }} day{{ '' if longest_losing_streak == 1 else 's' }}), and the worst one gave back
         {{ (-summary.worst_day) | formatCurrency(0) }} — about {{ "%.1f"|format(-summary.worst_day * 100 / total_revenue) }}% of the
-        {{ total_revenue | formatCurrency(0) }} kept across the window. The planning implication is mundane: keep a small buffer for occasional
-        losing days, while a typical day adds about {{ summary.mean_daily_ggr | formatCurrency(0) }}.</span>
+        {{ total_revenue | formatCurrency(0) }} kept across the window. A typical day adds about {{ summary.mean_daily_ggr | formatCurrency(0) }};
+        the practical plan is simply to hold a small buffer for the occasional red day while volume pulls the realized edge toward {{ target_edge_pct }}%.</span>
     </div>
 </section>
 {% endblock %}
@@ -115,13 +138,74 @@
             scales: {
                 x: {
                     grid: { display: false },
-                    ticks: { color: '#94a3b8', maxRotation: 60, minRotation: 0, font: { size: 8 }, maxTicksLimit: 14 },
-                    title: { display: true, text: 'Day', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxRotation: isMobile ? 0 : 60,
+                        minRotation: 0,
+                        font: { size: isMobile ? 9 : 8 },
+                        maxTicksLimit: isMobile ? 4 : 14
+                    },
+                    title: axisTitle('Day')
                 },
                 y: {
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => formatCurrency(v) },
-                    title: { display: true, text: 'Daily house profit/loss ($)', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => formatCurrency(v)
+                    },
+                    title: axisTitle('Daily house profit/loss ($)')
+                }
+            }
+        }
+    });
+
+    makeChart('edgeCurveChart', {
+        type: 'line',
+        data: {{ edge_curve_chart | tojson }},
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            parsing: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: chartLegend(),
+                tooltip: {
+                    ...chartTooltip({
+                        title: (items) => `${Number(items[0]?.parsed.x || 0).toLocaleString()} settled bets`,
+                        label: (ctx) => {
+                            if (ctx.datasetIndex === 0) {
+                                return `Target edge: ${formatPercent(ctx.parsed.y, 1)}`;
+                            }
+                            return `Realized edge: ${formatPercent(ctx.parsed.y, 2)}`;
+                        }
+                    }),
+                    filter: (item) => item.datasetIndex === 1
+                }
+            },
+            scales: {
+                x: {
+                    type: 'logarithmic',
+                    min: 50,
+                    max: 300000,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    afterBuildTicks: (axis) => {
+                        axis.ticks = (isMobile ? [50, 1000, 25000, 250000] : [50, 500, 5000, 50000, 250000])
+                            .map((v) => ({ value: v }));
+                    },
+                    ticks: { color: '#94a3b8', maxTicksLimit: 6, callback: (v) => formatNumber(v) },
+                    title: axisTitle('Settled bets in the sample (log scale)')
+                },
+                y: {
+                    suggestedMin: -15,
+                    suggestedMax: 10,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => v + '%'
+                    },
+                    title: axisTitle('Realized house edge (%)')
                 }
             }
         }
@@ -136,7 +220,7 @@
             parsing: false,
             interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: { position: 'top', labels: { color: '#94a3b8' } },
+                legend: chartLegend(),
                 tooltip: chartTooltip({
                     title: (items) => {
                         const x = Number(items[0]?.parsed.x || 0).toLocaleString();
@@ -162,17 +246,22 @@
                     max: 1024,
                     grid: { color: 'rgba(255,255,255,0.05)' },
                     afterBuildTicks: (axis) => {
-                        axis.ticks = [25, 50, 100, 200, 400, 800].map((v) => ({ value: v }));
+                        axis.ticks = (isMobile ? [25, 100, 400, 1000] : [25, 50, 100, 200, 400, 800])
+                            .map((v) => ({ value: v }));
                     },
                     ticks: { color: '#94a3b8', callback: (v) => formatNumber(v) },
-                    title: { display: true, text: 'Bets placed by one player (log scale)', color: '#94a3b8' }
+                    title: axisTitle('Bets placed by one player (log scale)')
                 },
                 y: {
                     min: 0,
                     max: 50,
                     grid: { color: 'rgba(255,255,255,0.05)' },
-                    ticks: { color: '#94a3b8', callback: (v) => v + '%' },
-                    title: { display: true, text: 'Chance player finishes ahead of house (%)', color: '#94a3b8' }
+                    ticks: {
+                        color: '#94a3b8',
+                        maxTicksLimit: isMobile ? 4 : 6,
+                        callback: (v) => v + '%'
+                    },
+                    title: axisTitle('Chance player finishes ahead (%)')
                 }
             }
         }

@@ -45,6 +45,14 @@
         .chart-container { position: relative; height: 320px; width: 100%; }
         .chart-container.tall { height: 360px; }
         .chart-container.short { height: 280px; }
+        @media (max-width: 640px) {
+            .chart-container { height: 250px; }
+            .chart-container.tall { height: 310px; }
+            .chart-container.short { height: 220px; }
+            main .card.p-6 { padding: 1.05rem; }
+            main .card.p-8 { padding: 1.25rem; }
+            .callout { padding: 0.8rem 0.85rem; font-size: 0.8rem; }
+        }
         .heatmap-cell { transition: transform 0.15s ease, filter 0.15s ease; }
         .heatmap-cell:hover { transform: scale(1.04); filter: brightness(1.12); z-index: 2; position: relative; }
         .badge-sim {
@@ -264,7 +272,7 @@
         <!-- Main Content -->
         <main class="flex-1 ml-64 min-w-0 min-h-screen">
             <header class="sticky top-0 bg-slate-950/80 backdrop-blur-md border-b border-slate-800/70 z-10">
-                <div class="px-6 md:px-10 py-5 flex items-start justify-between gap-6">
+                <div class="px-4 sm:px-6 md:px-10 py-4 md:py-5 flex items-start justify-between gap-6">
                     <div class="flex-1 min-w-0">
                         <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Methodology &amp; Simulation</h2>
                         
@@ -282,8 +290,8 @@
                 </div>
             </header>
 
-            <div class="px-6 md:px-10 py-8 max-w-[1500px]">
-                <p class="md:hidden text-sm text-slate-400 -mt-2 mb-6 max-w-3xl leading-relaxed">
+            <div class="px-4 sm:px-6 md:px-10 py-6 md:py-8 max-w-[1500px]">
+                <p class="md:hidden text-sm text-slate-400 -mt-1 mb-5 max-w-3xl leading-relaxed">
                     Everything you need to explain this dashboard without a follow-up question: the simulation engine, the event pipeline, every formula with a worked example, how player value, individual luck and risk are measured, and honest limitations.
                 </p>
                 
@@ -374,7 +382,7 @@
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
         Activity window: <span class="text-slate-300">Sep 23, 2026</span> to <span class="text-slate-300">Dec 15, 2026</span>.
-        Reports generated <span class="text-slate-300">Dec 25, 2026 · 02:45 UTC</span>. Timestamps are anchored to the generation time, so the exact calendar dates shift on
+        Reports generated <span class="text-slate-300">Dec 31, 2026 · 02:23 UTC</span>. Timestamps are anchored to the generation time, so the exact calendar dates shift on
         each rebuild while the seeded population structure stays deterministic.
     </p>
 </section>
@@ -662,6 +670,7 @@
                 <li><strong class="text-slate-200">Daily hold range:</strong> the worst and best <code>daily_hold_%</code> observed. Comparing it with the 4.0% expectation shows how wide one day can swing around the long-run edge.</li>
                 <li><strong class="text-slate-200">Ahead-probability curve — model line:</strong> for <code>n</code> equal-stake even-money bets, player profit per bet is +1 with probability 0.48 and −1 otherwise (mean −4.0%, standard deviation ≈0.999). The normal approximation gives <code>P(finish ahead) ≈ 1 − Φ(4.0% × √n ÷ √(4 × 0.48 × 0.52))</code>, falling from about 42% at 25 bets to about 10% at 1,000 bets.</li>
                 <li><strong class="text-slate-200">Ahead-probability curve — real-player line:</strong> each player's settled <code>win</code> and <code>loss</code> events are ordered by timestamp and converted to per-round profit (<code>win_amount − bet_amount</code> on a win, <code>−loss_amount</code> on a loss). For each <code>n</code>, every consecutive n-round stretch inside each player's history is counted, and the line is the share of those real stretches with positive cumulative profit — no win probability or normal approximation is used. Stretches overlap, so one player with many bets contributes many stretches and stretch counts exceed player counts. The chart stops at 1,000 bets because only 28 players have histories that long (7K stretches at 1,000 bets), while 100 bets has 199K stretches across 590 players.</li>
+                <li><strong class="text-slate-200">Realized-edge curve:</strong> all settled <code>win</code> and <code>loss</code> events are ordered by timestamp and converted to house profit (<code>bet_amount − win_amount</code> on a win, <code>bet_amount</code> on a loss). At each sample size <code>n</code> the plotted value is cumulative house profit divided by cumulative wagers × 100. Early points swing widely because a few bets can outweigh the 4% expectation; the curve converges as the sample grows.</li>
             </ul>
         </div>
         <div>
@@ -828,14 +837,34 @@ python -m venv .venv
 
     <script>
         // Shared JS helpers for every page.
+        const isMobile = window.matchMedia('(max-width: 640px)').matches;
         if (typeof Chart !== 'undefined') {
             Chart.defaults.color = '#94a3b8';
             Chart.defaults.font.family = "'Inter', sans-serif";
-            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+            Chart.defaults.font.size = isMobile ? 10 : 12;
+            Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.10)';
             Chart.defaults.plugins.legend.labels.usePointStyle = true;
             Chart.defaults.plugins.legend.labels.boxWidth = 8;
-            Chart.defaults.plugins.legend.labels.padding = 16;
+            Chart.defaults.plugins.legend.labels.padding = isMobile ? 10 : 16;
             Chart.defaults.animation.duration = 550;
+        }
+
+        function chartLegend(display = true, position) {
+            return {
+                display: display,
+                position: position || (isMobile ? 'bottom' : 'top'),
+                labels: {
+                    color: '#94a3b8',
+                    usePointStyle: true,
+                    boxWidth: 8,
+                    padding: isMobile ? 10 : 16,
+                    font: { size: isMobile ? 10 : 12 },
+                },
+            };
+        }
+
+        function axisTitle(text) {
+            return { display: !isMobile, text: text, color: '#94a3b8' };
         }
 
         function formatNumber(num, decimals = 0) {

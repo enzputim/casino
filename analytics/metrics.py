@@ -666,6 +666,66 @@ def calculate_empirical_ahead_curve(n_values: list[int]) -> list[dict]:
     return points
 
 
+def calculate_realized_edge_curve(n_values: list[int] | None = None) -> list[dict]:
+    """Cumulative realized house edge after the first n settled bets.
+
+    Wins and losses are ordered by timestamp (then id). Each settled bet
+    contributes its stake to wager volume and its stake minus payout to house
+    profit. The edge at n is cumulative profit divided by cumulative wagers,
+    so the curve shows how the realized edge settles toward the configured
+    target as the sample grows.
+    """
+    events = _get_events_df()
+    if events.empty:
+        return []
+    outcomes = events[events['event_type'].isin(['win', 'loss'])].copy()
+    if outcomes.empty:
+        return []
+
+    for col in ('bet_amount', 'win_amount'):
+        if col not in outcomes.columns:
+            outcomes[col] = 0.0
+        outcomes[col] = pd.to_numeric(outcomes[col], errors='coerce').fillna(0.0)
+
+    sort_cols = [col for col in ('timestamp', 'id') if col in outcomes.columns]
+    if sort_cols:
+        outcomes = outcomes.sort_values(sort_cols, kind='mergesort')
+
+    stake = outcomes['bet_amount'].to_numpy(dtype=float)
+    payout = np.where(
+        outcomes['event_type'].to_numpy() == 'win',
+        outcomes['win_amount'].to_numpy(dtype=float),
+        0.0,
+    )
+    total_bets = len(outcomes)
+    if total_bets == 0:
+        return []
+
+    cum_stake = np.cumsum(stake)
+    cum_profit = np.cumsum(stake - payout)
+
+    if n_values is None:
+        sample_ns = {round(float(v)) for v in np.geomspace(min(50, total_bets), total_bets, 32)}
+        sample_ns |= {
+            n for n in (100, 1_000, 10_000, 100_000, total_bets) if n <= total_bets
+        }
+        n_values = sorted(sample_ns)
+
+    points: list[dict] = []
+    for n in sorted({int(n) for n in n_values if 0 < int(n) <= total_bets}):
+        wagers = float(cum_stake[n - 1])
+        if wagers <= 0:
+            continue
+        profit = float(cum_profit[n - 1])
+        points.append({
+            'x': n,
+            'y': round(profit / wagers * 100.0, 2),
+            'wagers': round(wagers, 2),
+            'profit': round(profit, 2),
+        })
+    return points
+
+
 def calculate_extreme_players() -> dict:
     """Biggest real winners/losers per tier, plus how likely each result was.
 
