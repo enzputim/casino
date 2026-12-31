@@ -285,25 +285,24 @@
                             <a href="methodology.html" class="">Method</a>
                         </nav>
                         
-                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">How the configured 4% edge turns wager volume into revenue — and why individual games look a little better or worse than 4% until enough bets accumulate.</p>
+                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">The 4% edge in practice: per game, per $100 wagered, and by bet size.</p>
                     </div>
                 </div>
             </header>
 
             <div class="px-4 sm:px-6 md:px-10 py-6 md:py-8 max-w-[1500px]">
                 <p class="md:hidden text-sm text-slate-400 -mt-1 mb-5 max-w-3xl leading-relaxed">
-                    How the configured 4% edge turns wager volume into revenue — and why individual games look a little better or worse than 4% until enough bets accumulate.
+                    The 4% edge in practice: per game, per $100 wagered, and by bet size.
                 </p>
                 
 <!-- Intro -->
 <section class="card p-6 mb-6">
-    <span class="section-kicker">The rule baked into the games</span>
+    <span class="section-kicker">The configured edge</span>
     <h2 class="text-xl font-bold text-white mt-1.5">Every game targets a 96% return to player (RTP)</h2>
     <p class="text-sm text-slate-400 mt-2 leading-relaxed max-w-4xl">
-        PyStake's games scale payouts through <code>CONSTANTS.get_return_ratio()</code> and <code>payout_scale()</code>.
-        With <code>RETURN = 96.0</code>, players are expected to get 96% of what they wager back, leaving the house a
-        <strong class="text-emerald-300">4.0% theoretical edge</strong>. This page checks that promise against the event log: realized
-        edge is measured directly from recorded bets as <code>(wagers − payouts) ÷ wagers</code>, game by game.
+        Payouts are scaled by <code>CONSTANTS.get_return_ratio()</code> with <code>RETURN = 96.0</code>, leaving a
+        <strong class="text-emerald-300">4.0% theoretical edge</strong>. Realized edge is measured directly from recorded bets:
+        <code>(wagers − payouts) ÷ wagers</code>.
     </p>
 </section>
 
@@ -312,29 +311,27 @@
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Overall Realized Hold %</p>
         <p class="text-3xl font-extrabold text-emerald-400 mt-2">3.81%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of all wagers the house kept across every game, against the 4.0% target.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of all wagers kept, vs. 4.0% target.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Games Within Target Range</p>
         <p class="text-3xl font-extrabold text-blue-400 mt-2">9 <span class="text-lg text-slate-500">/ 11</span></p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Games whose 95% confidence interval contains the 4.0% target edge (green bars below).</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">95% confidence interval contains 4.0%.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Games Above Target</p>
         <p class="text-3xl font-extrabold text-amber-400 mt-2">5 <span class="text-lg text-slate-500">/ 11</span></p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Games that ran slightly house-friendly in this sample; the rest ran player-friendly. Both directions are expected noise.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">House-friendly in this sample; the rest ran player-friendly.</p>
     </div>
 </section>
 
 <!-- Per $100 flow -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Every $100 wagered, in plain dollars</h3>
+    <h3 class="text-lg font-bold text-white">Every $100 wagered</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Revenue is just two numbers multiplied: wager volume × hold %. Players got back $96.19 of every $100 wagered, so the house kept
-        about $3.81 — close to the $4.0 target. At this window's scale, the two levers
-        compare like this: <strong class="text-slate-200">+1% more volume</strong> at the same hold adds
+        At this window's scale, <strong class="text-slate-200">+1% volume</strong> at the same hold adds
         <strong class="text-emerald-300">$5K</strong>, while
-        <strong class="text-slate-200">+0.1pp more hold</strong> on the same volume adds
+        <strong class="text-slate-200">+0.1pp hold</strong> on the same volume adds
         <strong class="text-emerald-300">$12K</strong>.
     </p>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -358,10 +355,9 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">Does every game land near the 4% target?</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Bars show each game's realized edge from its recorded bets; the dashed line is the 4.0% target. Each game is its
-            own sample, so even a fair 4% game can land 1–2 percentage points away by chance. The real question is whether the 95%
-            confidence range contains 4%: <span class="text-emerald-300">9 of 11</span> games pass
-            (green), while the rest sit outside by sampling noise (amber).
+            Bars are realized edge per game; the dashed line is 4.0%.
+            <span class="text-emerald-300">9 of 11</span> games have 95% confidence ranges containing
+            4% (green); the rest sit outside by sampling noise (amber).
         </p>
         <div class="chart-container tall">
             <canvas id="houseEdgeChart"></canvas>
@@ -375,9 +371,7 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">Where do the bets and the dollars come from?</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Grey bars show the share of bet <em>count</em>; green bars show the share of <em>wager volume</em>. Most bets are small, but a few
-            large wagers carry a disproportionate share of the dollars — which is why value concentrates in a small group of players
-            (see Player Value).
+            Grey bars: share of bet count. Green bars: share of wager volume. Most bets are small; large wagers carry the dollars.
         </p>
         <div class="chart-container tall">
             <canvas id="betDistChart"></canvas>
@@ -392,8 +386,8 @@
                 expected_edge% = 1 − RTP = 1 − 0.96 = 4.0%
             </div>
             <div class="space-y-3 text-sm text-slate-400 leading-relaxed">
-                <p><strong class="text-slate-200">Why win rate is not the edge.</strong> The house can lose 52% of even-money bets and still keep 4%: a $1 bet that wins pays back $2, so a 48% win rate returns 0.48 × $2 = $0.96 per $1 staked and leaves $0.04 behind.</p>
-                <p><strong class="text-slate-200">Why the interval matters.</strong> A short sample wanders away from 4% by luck alone. In the even-money model the standard error of realized edge is <code>2 × √(p(1−p) ÷ n)</code>, where <code>p</code> is observed win rate and <code>n</code> is bet count; the 95% range is estimate ± 1.96 standard errors.</p>
+                <p><strong class="text-slate-200">Win rate is not the edge.</strong> At $1 even-money bets, a 48% win rate returns 0.48 × $2 = $0.96 per $1 staked and leaves $0.04.</p>
+                <p><strong class="text-slate-200">Why the interval matters.</strong> Short samples drift from 4% by luck; the 95% range is estimate ± 1.96 × <code>2 × √(p(1−p) ÷ n)</code>.</p>
             </div>
         </div>
     </div>

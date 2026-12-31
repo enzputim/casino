@@ -2,7 +2,7 @@
 
 {% block title %}Executive Dashboard - PyStake BI{% endblock %}
 {% block page_title %}Executive Dashboard{% endblock %}
-{% block page_subtitle %}The business in one view: players wager, the house keeps a thin slice, and that revenue spread across all players is ARPU. Read the numbers down the page, then follow the story into the deep dives.{% endblock %}
+{% block page_subtitle %}Wager volume, the 4% house edge, and the revenue they produce.{% endblock %}
 
 {% block content %}
 <!-- Hero -->
@@ -15,16 +15,9 @@
                 A playable casino simulator, instrumented like a real iGaming business.
             </h2>
             <p class="text-slate-400 text-sm md:text-base mt-3 leading-relaxed">
-                Players place simulated wagers across 11 games. Every session start, bet, win, loss and session end is written to SQLite as an event.
-                The metrics on this site turn that raw event log into unit economics, player-value concentration, the luckiest and unluckiest
-                players, and observed P&amp;L risk — all rendered as a static site with no backend.
+                A playable 11-game casino simulator whose bets are logged to SQLite. The dashboards turn that event log into
+                unit economics, player concentration, risk, and the luckiest and unluckiest players.
             </p>
-            <div class="flex flex-wrap gap-2 mt-4">
-                <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">11 pygame games</span>
-                <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">SQLite event log</span>
-                <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">pandas metrics</span>
-                <span class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">static GitHub Pages</span>
-            </div>
         </div>
         <div class="xl:col-span-2">
             <div class="rounded-2xl border border-emerald-500/20 bg-slate-950/60 p-5">
@@ -45,7 +38,7 @@
                         <span class="text-blue-200 font-semibold">ARPU — average revenue per user</span>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-500 mt-4 leading-relaxed">The rest of the dashboard unpacks each step: what the edge looks like in the data, who supplies the volume, how bumpy the ride is, and how lucky the luckiest players really were.</p>
+
             </div>
         </div>
     </div>
@@ -56,22 +49,21 @@
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Total Wagered</p>
         <p class="text-3xl font-extrabold text-blue-400 mt-2">{{ headline.total_wagered | formatCurrency(1) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Every dollar players staked across all 11 games.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">House Revenue</p>
         <p class="text-3xl font-extrabold text-emerald-400 mt-2">{{ headline.revenue | formatCurrency(0) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Kept after paying winners — {{ headline.realized_hold_pct }}% of wagers (target {{ headline.target_edge_pct }}%).</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">{{ headline.realized_hold_pct }}% realized hold vs. {{ headline.target_edge_pct }}% target.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Revenue vs Expected</p>
         <p class="text-3xl font-extrabold {% if headline.revenue_gap >= 0 %}text-emerald-400{% else %}text-amber-400{% endif %} mt-2">{{ headline.revenue_gap | formatCurrency(0) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Expected {{ headline.expected_revenue | formatCurrency(0) }} at the {{ headline.target_edge_pct }}% edge; realized hold landed {{ "%+.2f"|format(headline.realized_hold_pct - headline.target_edge_pct) }}pp from target.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Expected {{ headline.expected_revenue | formatCurrency(0) }} at {{ headline.target_edge_pct }}%.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Revenue per Player</p>
         <p class="text-3xl font-extrabold text-purple-400 mt-2">{{ headline.arpu | formatCurrency(0) }}</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">House revenue divided by all {{ headline.total_players | formatNumber }} players (ARPU).</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Across {{ headline.total_players | formatNumber }} players.</p>
     </div>
 </section>
 
@@ -81,21 +73,16 @@
         <div>
             <h3 class="text-lg font-bold text-white">Weekly wagers and what the house kept</h3>
             <p class="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
-                Blue line: dollars wagered each week. Green bars: house revenue (wagers minus payouts). Each series has its own scale
-                because wager volume is far larger than the thin slice the house keeps. The {{ dataset.window_days }}-day window shows
-                volume building while weekly revenue bounces around its 4% average.
+                Blue line: weekly wagers. Green bars: house revenue. Each uses its own scale.
             </p>
         </div>
     </div>
     <div class="chart-container tall">
         <canvas id="weeklyTrendChart"></canvas>
     </div>
-    <div class="callout mt-5">
-        <strong class="text-slate-100">How to read it:</strong> the green bars are not a fixed fraction of the blue line week to week —
-        one lucky winner can shrink a week's revenue — but over enough bets they track volume because revenue is only about
-        {{ headline.target_edge_pct }}% of wagers. A busy week creates more bets and a more predictable result.
-        <span class="text-slate-400">The latest week can be partial if the window ends mid-week.</span>
-    </div>
+    <p class="text-xs text-slate-500 mt-3 leading-relaxed">
+        Weekly revenue swings around {{ headline.target_edge_pct }}% as lucky winners hit; the latest week may be partial.
+    </p>
 </section>
 
 <!-- Guided Tour -->
@@ -113,7 +100,7 @@
                 <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold">01</div>
                 <div>
                     <h4 class="font-bold text-white group-hover:text-emerald-300 transition">Unit Economics — Does the 4% edge become real revenue?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">What happens to every $100 wagered, whether each game lands near the 4% target, and why a few large bets carry most of the dollars.</p>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Realized edge per game and where the bet dollars come from.</p>
                 </div>
             </div>
         </a>
@@ -122,7 +109,7 @@
                 <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 font-bold">02</div>
                 <div>
                     <h4 class="font-bold text-white group-hover:text-amber-300 transition">Player Value — Who supplies the wager volume?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">How concentrated wagering is, which player tiers drive volume, and why the biggest players almost never finish ahead of the house.</p>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Wager concentration and how often big players finish ahead.</p>
                 </div>
             </div>
         </a>
@@ -131,7 +118,7 @@
                 <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 font-bold">03</div>
                 <div>
                     <h4 class="font-bold text-white group-hover:text-blue-300 transition">Risk &amp; Volatility — How bumpy is the road to 4%?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">How often a day or session loses money, how fast the realized edge settles as bets pile up, and how chance shrinks with more play.</p>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Daily swings, convergence toward 4%, and the chance of beating the house.</p>
                 </div>
             </div>
         </a>
@@ -140,7 +127,7 @@
                 <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 font-bold">04</div>
                 <div>
                     <h4 class="font-bold text-white group-hover:text-red-300 transition">Big Winners &amp; Losers — How lucky were the luckiest?</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The biggest real winners and losers per tier, and how often chance alone would produce results that extreme.</p>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The biggest outcomes per tier and whether luck explains them.</p>
                 </div>
             </div>
         </a>
@@ -149,7 +136,7 @@
                 <div class="w-10 h-10 rounded-xl bg-slate-500/10 border border-slate-600/40 flex items-center justify-center text-slate-300 font-bold">05</div>
                 <div>
                     <h4 class="font-bold text-white group-hover:text-slate-200 transition">Methodology &amp; Simulation — How every number was produced</h4>
-                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">The simulation parameters and player archetypes, the event pipeline from pygame to SQLite to GitHub Pages, every formula with a worked example, and the honest limits of what a synthetic dataset can prove.</p>
+                    <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">How the dataset was simulated, stored, and turned into these pages.</p>
                 </div>
             </div>
         </a>

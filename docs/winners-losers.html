@@ -285,14 +285,14 @@
                             <a href="methodology.html" class="">Method</a>
                         </nav>
                         
-                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">The biggest real winners and losers in each player tier — and a reality check on how ordinary luck can look once hundreds of players are placing bets.</p>
+                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">The biggest winners and losers per tier, tested against chance.</p>
                     </div>
                 </div>
             </header>
 
             <div class="px-4 sm:px-6 md:px-10 py-6 md:py-8 max-w-[1500px]">
                 <p class="md:hidden text-sm text-slate-400 -mt-1 mb-5 max-w-3xl leading-relaxed">
-                    The biggest real winners and losers in each player tier — and a reality check on how ordinary luck can look once hundreds of players are placing bets.
+                    The biggest winners and losers per tier, tested against chance.
                 </p>
                 
 <!-- Intro -->
@@ -302,14 +302,12 @@
             <span class="section-kicker">Who got lucky, who didn't</span>
             <h2 class="text-xl font-bold text-white mt-1.5">Biggest wins and losses in each category</h2>
             <p class="text-sm text-slate-400 mt-2 leading-relaxed">
-                Players use the same four groups as Player Value — Whale, High Value, Regular and Minnow. For each group this page
-                shows the player who won the most and the player who lost the most, what they were expected to lose
-                (4.0% of everything they wagered), and how often luck alone would produce a result at least that extreme
-                given the size and number of their bets.
+                Same four groups as Player Value. For each: the biggest winner and loser, their expected result
+                (−4.0% of wagers), and how often luck alone would go at least that far.
             </p>
         </div>
         <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">The maths behind the chance</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-400">Luck score</p>
             <div class="formula mt-3 text-[11px]">
                 expected result = −4.0% × total wagered<br>
                 typical swing = √(sum of every stake²)<br>
@@ -317,7 +315,7 @@
                 chance = probability of a score at least that far from expected
             </div>
             <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
-                A player's typical swing grows with the number and size of their bets — that is why the chance depends on the bets placed, not just the final amount.
+                The swing grows with the number and size of bets, so chance depends on both.
             </p>
         </div>
     </div>
@@ -328,12 +326,12 @@
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Finished Ahead of the House</p>
         <p class="text-3xl font-extrabold text-emerald-400 mt-2">24.2%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">145 of 600 players won money overall — even though every bet they placed was expected to lose 4.0%.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">145 of 600 finished net positive.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Near the Expected Result</p>
         <p class="text-3xl font-extrabold text-blue-400 mt-2">63.0%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">of players finished between −10% and 0% of their total wagered — clustering around the expected −4.0% (see the distribution below).</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Of players finished between −10% and 0% of wagers.</p>
     </div>
 </section>
 
@@ -341,9 +339,8 @@
 <section class="card p-6 mb-6">
     <h3 class="text-lg font-bold text-white">Biggest winner and loser in each category</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        “Result” is from the player's point of view: money won from the house (green) or lost to it (red), plus that amount as a share of
-        everything wagered. “Expected” is always a loss of 4.0% of total wagers. “Chance” asks: given their exact bets,
-        how often would luck alone produce a result at least this far ahead or behind?
+        Result is player P&amp;L and its share of wagers; expected is −4.0% of wagers; chance is how often luck alone
+        matches it given their bets.
     </p>
     <div class="table-wrap">
         <table class="data-table">
@@ -474,8 +471,7 @@
         </table>
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        The chance is worked out from each player's bet sizes and number of bets (formula above). These labels describe luck in this sample,
-        not skill — nobody's betting pattern changes any bet's odds.
+        Chance reflects bet size and count, not skill — no betting pattern changes the odds.
     </p>
 </section>
 
@@ -484,9 +480,7 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">How big was each result as a share of wagers?</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Each bar is a featured player's net result as a percentage of everything they wagered. Every player was expected to finish at
-            −4.0%; green finished ahead of the house, red lost money overall. A tall bar is not automatically a shocking
-            result — percentages spread much wider when they come from fewer bets (see the chance column above).
+            Net result as % of wagers; expected is −4.0%. Fewer bets produce wider swings.
         </p>
         <div class="chart-container tall">
             <canvas id="resultChart"></canvas>
@@ -496,9 +490,7 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">All 600 players by result</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Each bar counts players whose net result fell in that percentage band; the amber line is how many players chance alone would put
-            there, using each player's own bet sizes. Where the bars track the line, the population is behaving like fair luck around the
-            expected −4.0%: most players cluster near that centre, and players right of zero finished ahead.
+            Bars: actual players per result band. Amber line: chance alone. Bars track the line and cluster near −4.0%.
         </p>
         <div class="chart-container tall">
             <canvas id="histogramChart"></canvas>
@@ -509,23 +501,20 @@
 <!-- Spotlights -->
 <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     <div class="callout amber">
-        <strong class="text-slate-100">The biggest dollar loser is ordinary; a small loser is rare.</strong>
+        <strong class="text-slate-100">Dollar size misleads.</strong>
         <span class="text-slate-300">
-            player_0272 lost $20K — the largest dollar loss —
-            yet that is only about <strong class="text-slate-100">1 in 6</strong> given how much
-            and how often they bet. Meanwhile player_0480 lost just
-            $1K over 247 bets, a
-            <strong class="text-slate-100">1 in 473</strong> outcome. Dollar size misleads on its
-            own; what makes a result surprising is how much was bet, and how often.
+            player_0272 lost $20K — a
+            1 in 6 event given their bets. Meanwhile
+            player_0480 lost just $1K over
+            247 bets — 1 in 473.
         </span>
     </div>
     <div class="callout">
         <strong class="text-slate-100">Someone had to be the luckiest.</strong>
         <span class="text-slate-300">
-            player_0350's result would happen to about 1 in 305 players
-            with bets like theirs. But there are 600 players here, so chance alone would usually (about
-            86% of the time) put at least one player that far ahead. Extreme results in a crowd are
-            expected — not evidence of skill, and not evidence the games are rigged.
+            player_0350's result is a 1 in 305 event, but
+            across 600 players there is a 86% chance someone hits it.
+            Extremes in a crowd are expected, not skill or rigging.
         </span>
     </div>
 </section>
@@ -534,8 +523,7 @@
 <section class="mb-6">
     <h3 class="text-lg font-bold text-white">Most lucky, most unlucky, and most average</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Across all categories combined, judged by chance rather than dollars: the results luck alone would produce least often, and the
-        player who landed closest to what was expected of them.
+        Judged by luck rather than dollars: rarest results and the player closest to expected.
     </p>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="card p-6">

@@ -285,36 +285,24 @@
                             <a href="methodology.html" class="">Method</a>
                         </nav>
                         
-                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">Who actually supplies the wagers? Players ranked by lifetime wager volume, the small group that drives most dollars, and why a flat 4% margin makes tier size change scale rather than rate.</p>
+                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">Wager concentration by player tier, and who finishes ahead.</p>
                     </div>
                 </div>
             </header>
 
             <div class="px-4 sm:px-6 md:px-10 py-6 md:py-8 max-w-[1500px]">
                 <p class="md:hidden text-sm text-slate-400 -mt-1 mb-5 max-w-3xl leading-relaxed">
-                    Who actually supplies the wagers? Players ranked by lifetime wager volume, the small group that drives most dollars, and why a flat 4% margin makes tier size change scale rather than rate.
+                    Wager concentration by player tier, and who finishes ahead.
                 </p>
                 
 <!-- Intro -->
 <section class="card p-6 mb-6">
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-        <div class="xl:col-span-2">
-            <span class="section-kicker">Ranked by dollars staked</span>
-            <h2 class="text-xl font-bold text-white mt-1.5">Wager volume is the stable measure of a player's size</h2>
-            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
-                Players are ranked by <strong class="text-slate-200">lifetime wager volume</strong> and cut at the p95, p80 and p20 quantiles:
-                top 5% = Whale, next 15% = High Value, middle 60% = Regular, bottom 20% = Minnow. Ranking on wager volume rather than profit avoids
-                labeling a low-volume player a Minnow just because the house happened to lose money to them in a short sample.
-            </p>
-        </div>
-        <div class="rounded-2xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-400">Expected vs realized hold</p>
-            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                Every tier is expected to keep 4.0% of what it wagers. Because the edge is charged per dollar, a tier's
-                share of expected revenue equals its share of volume; the chart below shows how unevenly volume is split.
-            </p>
-        </div>
-    </div>
+    <span class="section-kicker">Ranked by dollars staked</span>
+    <h2 class="text-xl font-bold text-white mt-1.5">Wager volume is the stable measure of a player's size</h2>
+    <p class="text-sm text-slate-400 mt-2 leading-relaxed max-w-4xl">
+        Players are ranked by <strong class="text-slate-200">lifetime wager volume</strong> and cut at the p95, p80 and p20 quantiles:
+        top 5% Whale, next 15% High Value, middle 60% Regular, bottom 20% Minnow. Profit would be too noisy to rank on.
+    </p>
 </section>
 
 <!-- KPI Row -->
@@ -322,22 +310,22 @@
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Top 5% Share of Wager Volume</p>
         <p class="text-3xl font-extrabold text-amber-400 mt-2">47.2%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Whale-tier share of every dollar staked in the dataset.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Whale-tier share of total wagers.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Top 20% Share of Wager Volume</p>
         <p class="text-3xl font-extrabold text-blue-400 mt-2">78.4%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Whale plus High Value share of total wager volume.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Whale + High Value share.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Players for 50% of Volume</p>
         <p class="text-3xl font-extrabold text-emerald-400 mt-2">5.8%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Share of players, largest first, needed to reach half of all wagers.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Largest players needed for half of all wagers.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Players Who Beat the House</p>
         <p class="text-3xl font-extrabold text-purple-400 mt-2">24.2%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">145 of 600 players finished net ahead — despite a 4.0% expected loss on every bet.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">145 of 600 finished net ahead.</p>
     </div>
 </section>
 
@@ -346,9 +334,7 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">Who drives the volume?</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Grey bars are each tier's share of players; blue bars are its share of dollars wagered. The gap is the point: most
-            players are Regular or Minnow, but most of the money comes from the top of the list. Expected revenue follows volume
-            because the margin is a flat 4.0% for every tier.
+            Grey bars: share of players. Blue bars: share of wager volume.
         </p>
         <div class="chart-container tall">
             <canvas id="tierChart"></canvas>
@@ -358,9 +344,7 @@
     <div class="card p-6">
         <h3 class="text-lg font-bold text-white">Wager concentration curve</h3>
         <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-            Players are sorted from biggest to smallest wager and added up from left to right. The dashed line is what equal wagering
-            would look like; the further the blue curve bows above it, the more the business depends on a small group. Half of all
-            wager volume comes from the largest 5.8% of players.
+            Players sorted largest to smallest. The dashed line is equal wagering; the gap shows concentration.
         </p>
         <div class="chart-container tall">
             <canvas id="lorenzChart"></canvas>
@@ -370,11 +354,10 @@
 
 <!-- Ahead-of-house by tier -->
 <section class="card p-6 mb-6">
-    <h3 class="text-lg font-bold text-white">Why the biggest players almost never beat the house</h3>
+    <h3 class="text-lg font-bold text-white">Players finishing ahead, by tier</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Share of each tier's players who finished ahead overall. Every dollar staked costs the player 4.0% in
-        expectation: with a handful of bets luck can go either way, but with thousands of bets the edge dominates.
-        Only 3.3% of whales finished ahead, versus about 24% of everyone else — see how the chance shrinks with bet count on Risk &amp; Volatility.
+        With a few bets luck decides; with thousands, the 4.0% edge dominates.
+        Only 3.3% of whales finished ahead, vs. about 24% of everyone else.
     </p>
     <div class="chart-container tall">
         <canvas id="aheadChart"></canvas>
@@ -383,10 +366,8 @@
     <div class="callout mt-5">
         <strong class="text-slate-100">Why whales dominate volume:</strong>
         <span class="text-slate-300">
-            They bet bigger and play more often — the average whale wagers 9.44× the average player over
-            18.8 sessions, vs 0.03× over 3.2 sessions for a minnow.
-            One whale wagers about as much as 298 minnows combined. And because the edge
-            is charged per dollar, realized hold ends up near 4.0% in every tier — tier changes the scale, not the margin rate.
+            Bigger bets and more play — about 9.44× the average player's wagers over
+            18.8 sessions. Because the edge is per dollar, every tier still holds near 4.0%.
         </span>
     </div>
     

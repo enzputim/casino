@@ -285,24 +285,23 @@
                             <a href="methodology.html" class="">Method</a>
                         </nav>
                         
-                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">The 4.0% edge is what the house expects on average, not what happens every day. Short samples swing wildly; long samples settle down. These charts show how big the swings are, how fast the edge emerges, and what it means for players.</p>
+                        <p class="hidden md:block text-sm text-slate-400 mt-1.5 max-w-3xl leading-relaxed">How often the house loses and how quickly the 4.0% edge shows up.</p>
                     </div>
                 </div>
             </header>
 
             <div class="px-4 sm:px-6 md:px-10 py-6 md:py-8 max-w-[1500px]">
                 <p class="md:hidden text-sm text-slate-400 -mt-1 mb-5 max-w-3xl leading-relaxed">
-                    The 4.0% edge is what the house expects on average, not what happens every day. Short samples swing wildly; long samples settle down. These charts show how big the swings are, how fast the edge emerges, and what it means for players.
+                    How often the house loses and how quickly the 4.0% edge shows up.
                 </p>
                 
 <!-- Intro -->
 <section class="card p-6 mb-6">
-    <span class="section-kicker">Averages hide short-run losses</span>
-    <h2 class="text-xl font-bold text-white mt-1.5">The house edge is an expectation, not a daily guarantee</h2>
+    <span class="section-kicker">Short-run swings</span>
+    <h2 class="text-xl font-bold text-white mt-1.5">The edge is an average, not a daily guarantee</h2>
     <p class="text-sm text-slate-400 mt-2 leading-relaxed max-w-4xl">
-        Every dollar wagered is expected to leave 4.0% behind for the house, but each day is a small sample — so on
-        some days and in some sessions, payouts simply beat wagers. This page measures how often that happens and how quickly the edge
-        shows up once many bets accumulate. For individual players' lifetime results, see
+        On some days and sessions payouts beat wagers. This page measures how often that happens and how fast the edge shows up.
+        For individual players' results, see
         <a href="winners-losers.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">Big Winners &amp; Losers</a>.
     </p>
 </section>
@@ -312,7 +311,7 @@
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Losing Days</p>
         <p class="text-3xl font-extrabold text-red-400 mt-2">10.7%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">9 of 84 days had payouts above wagers — about 1 day in 9.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">9 of 84 days; about 1 in 9.</p>
     </div>
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Losing Sessions</p>
@@ -322,7 +321,7 @@
     <div class="card kpi-card p-6">
         <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.14em]">Daily Hold Range</p>
         <p class="text-2xl font-extrabold text-blue-400 mt-2">-11.3% to +10.9%</p>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Worst to best daily hold — share of wagers kept. The expected value every day is +4.0%.</p>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">Worst to best daily hold; expected value is +4.0%.</p>
     </div>
 </section>
 
@@ -330,10 +329,9 @@
 <section class="card p-6 mb-6">
     <h3 class="text-lg font-bold text-white">Daily profit/loss: are losing days noise or a streak?</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Each bar is one day's house result: green when wagers beat payouts, red when payouts beat wagers. We show it to check whether
-        losing days cluster into a dangerous run. Here the longest run is 2 days,
-        scattered among profitable weeks; the worst day lost -$3K and the best made
-        $18K.
+        Each bar is one day's house result: green profit, red loss. Longest losing streak:
+        2 days; worst day
+        -$3K, best $18K.
     </p>
     <div class="chart-container tall">
         <canvas id="dailyChart"></canvas>
@@ -346,22 +344,17 @@
     <span class="section-kicker">Volume shrinks the noise</span>
     <h3 class="text-lg font-bold text-white mt-1">Realized edge settles toward 4.0% as bets accumulate</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        Every point is computed from the simulated event log: order all settled bets by timestamp, then measure the house's cumulative
-        realized edge — (wagers − payouts) ÷ wagers — after the first N bets. The dashed line is the 4.0% target.
-        With only 100 bets the line sits at <strong class="text-slate-200">-9.4%</strong> by chance; after
-        1,000 bets it is +2.2%, and across all 258K settled bets it is
-        <strong class="text-emerald-300">3.81%</strong>. This is why volume matters: more bets shrink the
-        range of random outcomes and let the configured edge show through.
+        Cumulative realized edge from the event log after the first N settled bets; the dashed line is 4.0%.
+        At 100 bets it is <strong class="text-slate-200">-9.4%</strong>, at 1,000 bets
+        +2.2%, and across all 258K settled bets
+        <strong class="text-emerald-300">3.81%</strong>.
     </p>
     <div class="chart-container tall">
         <canvas id="edgeCurveChart"></canvas>
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        The early swings look dramatic because the sample is tiny: the first 100 settled bets came from just
-        2 players in the opening hours of the simulation. The chart below instead looks across
-        players' full histories and hundreds of thousands of n-bet stretches, so those opening-hour swings average away. The horizontal
-        axis is logarithmic because the interesting movement happens early — the first few hundred bets move the line a lot, while the
-        last hundred thousand barely nudge it.
+        The first 100 settled bets came from just 2 players, so early swings are tiny-sample noise.
+        The next chart averages over players' full histories instead. The log x-axis shows that most movement happens early.
     </p>
 </section>
 
@@ -369,9 +362,8 @@
 <section class="card p-6 mb-6">
     <h3 class="text-lg font-bold text-white">Chance a player finishes ahead, by how many bets they place</h3>
     <p class="text-sm text-slate-400 mt-1 mb-4 leading-relaxed">
-        This is the same law of large numbers from the player's side. Every bet costs the player 4.0% on average: over
-        a few bets luck decides, but over hundreds or thousands of bets the edge takes over and the chance of finishing ahead falls
-        toward zero. That is why high-volume players almost never beat the house (see Player Value).
+        Each bet costs the player 4.0% on average, so more bets push the chance of finishing ahead toward zero.
+        That is why high-volume players almost never beat the house (see Player Value).
     </p>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mb-4">
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3 flex sm:block items-center justify-between gap-2 text-left sm:text-center">
@@ -394,20 +386,18 @@
         <canvas id="aheadCurveChart"></canvas>
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        Blue: a simple equal-stake model (48% win chance, 2× payout). Amber: real outcomes — share of every consecutive n-bet stretch
-        across players' recorded histories. Stretches overlap, so one player with 1,000 bets contributes hundreds of 100-bet stretches;
-        these percentages count stretches, not people, and only 28 players reach 1,000 bets.
+        Blue: equal-stake model (48% win, 2× payout). Amber: share of consecutive n-bet stretches in recorded histories.
+        Stretches overlap and count stretches, not people; only 28 players reach 1,000 bets.
     </p>
 </section>
 
 <!-- Takeaway -->
 <section class="card p-6">
     <div class="callout">
-        <strong class="text-slate-100">The takeaway:</strong> <span class="text-slate-300">losing days are a normal cost of doing business, not a warning sign.
-        They stay isolated (longest run: 2 days), and the worst one gave back
-        $3K — about 0.6% of the
-        $460K kept across the window. A typical day adds about $5K;
-        the practical plan is simply to hold a small buffer for the occasional red day while volume pulls the realized edge toward 4.0%.</span>
+        <strong class="text-slate-100">The takeaway:</strong> <span class="text-slate-300">losing days are normal and isolated.
+        The worst cost $3K — about
+        0.6% of the $460K kept across the window.
+        Hold a small buffer while volume pulls the edge toward 4.0%.</span>
     </div>
 </section>
 
