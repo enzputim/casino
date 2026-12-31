@@ -547,6 +547,7 @@ def generate_methodology() -> dict[str, Any]:
             'sessions_mult': float(cfg['sessions_mult']),
             'mean_gap_days': float(cfg['mean_gap_days']),
         })
+    risk = generate_risk()
     return {
         'archetypes': archetypes,
         'simulation_params': {
@@ -555,7 +556,8 @@ def generate_methodology() -> dict[str, Any]:
             'cohort_window_days': COHORT_WINDOW_DAYS,
             'seed': SIMULATION_SEED,
         },
-        'ahead_curve_stats': generate_risk()['ahead_curve_stats'],
+        'ahead_curve_stats': risk['ahead_curve_stats'],
+        'edge_curve_stats': risk['edge_curve_stats'],
     }
 
 

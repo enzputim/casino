@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 
 {% block title %}Methodology & Simulation - PyStake BI{% endblock %}
-
 {% block page_title %}Methodology &amp; Simulation{% endblock %}
-{% block page_subtitle %}Everything you need to explain this dashboard without a follow-up question: the simulation engine, the event pipeline, every formula with a worked example, how player value, individual luck and risk are measured, and honest limitations.{% endblock %}
+{% block page_subtitle %}How this dashboard was actually built: the 600-player simulation, the SQLite event log, the pandas analysis layer, the static rendering pipeline, and the limits of what the synthetic data can support.{% endblock %}
 
 {% block content %}
 <!-- Intro / TOC -->
@@ -11,32 +10,31 @@
     <div class="absolute -top-24 -right-20 w-72 h-72 rounded-full bg-blue-500/10 blur-3xl pointer-events-none"></div>
     <div class="relative">
         <span class="section-kicker">The short version</span>
-        <h2 class="text-2xl font-extrabold tracking-tight text-white mt-2">A playable casino simulator, instrumented end-to-end as a business-intelligence product.</h2>
+        <h2 class="text-2xl font-extrabold tracking-tight text-white mt-2">A synthetic casino, instrumented and analysed like a production product.</h2>
         <p class="text-sm text-slate-400 mt-3 max-w-4xl leading-relaxed">
-            PyStake is a fullscreen casino simulator built in Python with <code>pygame-ce</code> and <code>pymunk</code>. It contains 11 playable games:
-            Blackjack, CoinFlip, Dice, DragonTower, HiLo, Keno, Limbo, Mines, Plinko, Pump and Roulette. Balances are simulated only — there is no real money,
-            no account system and no personal data. The business goal is to treat the game loop as a data source: emit events from every session,
-            store them in SQLite, calculate unit economics, player-value concentration, biggest winners/losers and their chances, and P&amp;L risk with pandas, then render a static GitHub Pages
-            dashboard with Jinja2 and Chart.js.
+            The earlier pages explain what the numbers mean for the business. This page is about the machinery: where the data comes
+            from, how it is stored, and how each chart is calculated. PyStake is a playable 11-game casino simulator built in Python
+            with <code>pygame-ce</code> and <code>pymunk</code>. In the live app, <code>@track_business_events</code> wraps game
+            methods and emits typed events (<code>SessionStart</code>, <code>Bet</code>, <code>Win</code>, <code>Loss</code>,
+            <code>SessionEnd</code>) into SQLite. For this public dashboard, <code>scripts/seed_data.py</code> writes a reproducible
+            600-player population into the exact same schema so the site can be rebuilt in CI without running pygame.
         </p>
         <p class="text-sm text-slate-400 mt-2 max-w-4xl leading-relaxed">
-            Two paths share the same event schema. In the playable app, <code>@track_business_events</code> wraps game methods and writes SessionStart, Bet, Win,
-            Loss and SessionEnd events to <code>analytics.db</code>. For this public dashboard, <code>scripts/seed_data.py</code> generates a documented synthetic
-            player population and inserts the exact same schema, so CI can rebuild the site without running pygame. <strong class="text-slate-200">Every chart and table
-            on this site comes from that seeded SQLite database</strong>, except the explicit worked examples below. Every player, bet and result
-            is read from that database as-is; the pages add percentages, dollar totals and theoretical comparisons on top.
+            From there the data always moves in one direction: <strong class="text-slate-200">seed script → SQLite event log →
+            pandas metrics → Chart.js-ready JSON → Jinja2 static HTML → GitHub Pages</strong>. Every number on the site is read from
+            that seeded database; no player, bet or result is drawn at render time.
         </p>
         <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2 mt-5">
             <a href="#snapshot" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">1. Dataset snapshot</a>
             <a href="#simulation" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">2. Simulation engine</a>
-            <a href="#pipeline" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">3. Data pipeline</a>
-            <a href="#formulas" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">4. Metric formulas</a>
-            <a href="#playervalue" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">5. Player value</a>
-            <a href="#risk" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">6. Risk &amp; volatility</a>
-            <a href="#winnerslosers" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">7. Winners &amp; losers</a>
-            <a href="#limitations" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">8. Assumptions &amp; caveats</a>
+            <a href="#storage" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">3. Storage &amp; pipeline</a>
+            <a href="#analysis" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">4. Analysis layer</a>
+            <a href="#tiers" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">5. Tiers &amp; concentration</a>
+            <a href="#risk" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">6. Risk &amp; curves</a>
+            <a href="#luck" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">7. Luck tests</a>
+            <a href="#limitations" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">8. Limitations</a>
             <a href="#reproduce" class="rounded-lg bg-slate-950/60 border border-slate-800 px-3 py-2 text-xs text-slate-300 hover:border-emerald-500/40 hover:text-white">9. Reproduce locally</a>
-            <a href="winners-losers.html" class="rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-xs text-emerald-300 hover:border-emerald-400">Open winners &amp; losers →</a>
+            <a href="index.html" class="rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-xs text-emerald-300 hover:border-emerald-400">Open dashboard →</a>
         </div>
     </div>
 </section>
@@ -44,10 +42,10 @@
 <!-- 1. Dataset snapshot -->
 <section id="snapshot" class="card p-6 mb-6 scroll-mt-24">
     <span class="section-kicker">1 · Dataset snapshot</span>
-    <h3 class="text-xl font-bold text-white mt-1">One source of truth for the demo</h3>
+    <h3 class="text-xl font-bold text-white mt-1">The exact shape of the database behind this build</h3>
     <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
-        These are the exact dimensions and configuration of the SQLite database used to render this build. This page documents the dataset shape;
-        the other pages stay focused on their own metrics rather than repeating headline totals.
+        The dashboard is a render of one seeded SQLite database. The dimensions below are read from that database at build time, so
+        they always match the charts.
     </p>
     <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-3 mt-4">
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-3.5">
@@ -92,19 +90,20 @@
         </div>
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
-        Activity window: <span class="text-slate-300">{{ dataset.first_activity | formatDate }}</span> to <span class="text-slate-300">{{ dataset.last_activity | formatDate }}</span>.
-        Reports generated <span class="text-slate-300">{{ data.generated_display }}</span>. Timestamps are anchored to the generation time, so the exact calendar dates shift on
-        each rebuild while the seeded population structure stays deterministic.
+        Activity runs from <span class="text-slate-300">{{ dataset.first_activity | formatDate }}</span> to
+        <span class="text-slate-300">{{ dataset.last_activity | formatDate }}</span>. This report was generated on
+        <span class="text-slate-300">{{ data.generated_display }}</span>. Timestamps are anchored to the moment the seed script runs,
+        so the calendar dates shift on each rebuild while the seeded population structure stays deterministic.
     </p>
 </section>
 
 <!-- 2. Simulation engine -->
 <section id="simulation" class="card p-6 mb-6 scroll-mt-24">
     <span class="section-kicker">2 · Simulation engine</span>
-    <h3 class="text-xl font-bold text-white mt-1">How players, sessions and bets are simulated</h3>
+    <h3 class="text-xl font-bold text-white mt-1">How the 600 players, their sessions and every bet are generated</h3>
     <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
-        <code>scripts/seed_data.py</code> builds the demo population with plain Python <code>random.Random(seed)</code>. It is deliberately simple, readable and
-        reproducible: four documented player archetypes, a session loop that emits the real event schema, and a bet outcome rule derived from the configured RTP.
+        <code>scripts/seed_data.py</code> uses only Python's <code>random.Random(seed)</code>. Given the same seed, player count,
+        session target and bet target, it produces the same population and outcome sequence.
     </p>
 
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mt-5">
@@ -135,20 +134,22 @@
                 </table>
             </div>
             <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-                Weights (5% / 15% / 60% / 20%) intentionally mirror the 5% / 15% / 60% / 20% value-tier cutoffs used on the Player Value page.
-                The default run is 600 players with a baseline of 12 sessions per player and 60 bets per session.
+                Default run: {{ dataset.players }} players, 12 sessions per player, 60 bets per session, seed
+                {{ dataset.simulation_seed }}. The archetype mix (5% / 15% / 60% / 20%) roughly matches the analysis tiers, which
+                are assigned later from each player's actual lifetime wager (top 5%, next 15%, middle 60%, bottom 20%). The two
+                groupings are similar by design but not forced to be identical.
             </p>
         </div>
 
         <div>
-            <h4 class="text-sm font-bold text-white mb-2">Step-by-step generation loop</h4>
+            <h4 class="text-sm font-bold text-white mb-2">Generation loop, step by step</h4>
             <ol class="space-y-2.5 text-sm text-slate-400 leading-relaxed list-decimal list-inside">
-                <li><strong class="text-slate-200">Seeded mix.</strong> Assign exact archetype counts and shuffle them with the seed (default {{ dataset.simulation_seed }}). Each player gets a base bet sampled uniformly inside their archetype's range and a signup day uniformly inside the first {{ dataset.cohort_window_days }} days ({{ dataset.cohorts }}-week signup span), so every signup week is represented.</li>
-                <li><strong class="text-slate-200">Target sessions.</strong> Draw <code>max(1, round(12 × frequency multiplier × U(0.7, 1.3)))</code>, capped at 40 sessions per player. Each player starts a session at a random morning/evening hour.</li>
-                <li><strong class="text-slate-200">Session shape.</strong> Draw the number of bets from a Normal distribution with mean 60 and standard deviation 15% of the mean (minimum 5, maximum 120). Starting balance is <code>max($10, base_bet × num_bets × U(1.6, 3.0))</code>.</li>
-                <li><strong class="text-slate-200">Bets and games.</strong> Each bet is sized <code>base_bet × U(0.5, 2.0)</code>, capped at the remaining balance, and placed 15–120 seconds after the previous bet. Games are assigned with a random starting offset then cycled round-robin through all 11 titles so every game sees equal traffic and the same wager size mix.</li>
-                <li><strong class="text-slate-200">Outcomes.</strong> Every bet is an even-money wager paying 2× on a win with win probability <code>RTP ÷ 2 = 0.48</code>. Expected return per $1 staked is <code>0.48 × $2 = $0.96</code>, so expected edge is 4%. A SessionStart, Bet, Win or Loss event is written for each phase; SessionEnd and a sessions row close the session.</li>
-                <li><strong class="text-slate-200">Session spacing.</strong> The next session starts after <code>max(0.25, Exp(mean_gap_days))</code> days (Exponential with mean 3, 5, 9 or 18 days by archetype). Players stop when they reach their target session count or the 12-week window ends — the simulation does not force a session count past the window. Session timing is a scheduling rule, not a model of human intent, so the dashboard does not make retention or churn claims from it.</li>
+                <li><strong class="text-slate-200">Build the population.</strong> Assign the exact archetype counts, shuffle them with the seed, and give each player a base bet drawn uniformly inside their archetype range plus a signup day uniform across the first {{ dataset.cohort_window_days }} days ({{ dataset.cohorts }}-week span).</li>
+                <li><strong class="text-slate-200">Plan sessions.</strong> Target count is <code>max(1, round(12 × frequency_mult × U(0.7, 1.3)))</code>, capped at 40. The first session starts on the player's signup day at a random hour between 8am and 10pm; each next session starts <code>max(0.25, Exp(mean_gap_days))</code> days after the previous one ends. Players stop at their target or at the end of the {{ dataset.window_days }}-day window.</li>
+                <li><strong class="text-slate-200">Shape a session.</strong> The number of bets comes from a normal distribution with mean 60 and standard deviation 9, clamped to 5–120. Starting balance is <code>max($10, base_bet × num_bets × U(1.6, 3.0))</code>.</li>
+                <li><strong class="text-slate-200">Place each bet.</strong> Stake is <code>base_bet × U(0.5, 2.0)</code>, capped at the remaining balance. Bets are spaced 15–120 seconds apart. Games start at a random offset and then cycle round-robin through all 11 titles, so each game sees equal traffic and the same stake distribution.</li>
+                <li><strong class="text-slate-200">Draw the outcome.</strong> Each bet is even-money (2× on a win) with win probability <code>RTP ÷ 2 = 0.48</code>; because a win returns twice the stake, that gives an expected return of <code>0.48 × 2 = 0.96</code>, the 96% RTP configured in <code>CONSTANTS.py</code>. Every round writes a <code>Bet</code> event and either a <code>Win</code> or <code>Loss</code> event. <code>SessionStart</code> opens the session and <code>SessionEnd</code> closes it.</li>
+                <li><strong class="text-slate-200">Close the record.</strong> Session totals (dollars wagered, dollars paid out, losses, games played, duration) are stored in <code>sessions</code>; lifetime totals, favourite game and session count are rolled into <code>players</code>.</li>
             </ol>
         </div>
     </div>
@@ -158,279 +159,303 @@
         .venv/bin/python -m scripts.seed_data --players 600 --sessions 12 --bets 60 --seed 42
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        The seeded schema is identical to what the playable pygame app emits through <code>@track_business_events</code>: event rows for session start/end, each bet,
-        each win or loss, plus aggregate sessions and players rows. That means the analytics code does not care whether the rows came from a human clicking buttons or the simulator.
+        The event schema is identical to what the playable pygame app emits through <code>@track_business_events</code>. That is
+        deliberate: the analytics layer never checks whether a row came from a human clicking a button or from the simulator.
     </p>
 </section>
 
-<!-- 3. Pipeline -->
-<section id="pipeline" class="card p-6 mb-6 scroll-mt-24">
-    <span class="section-kicker">3 · Data pipeline</span>
-    <h3 class="text-xl font-bold text-white mt-1">From a bet in a pygame game to a static GitHub Pages dashboard</h3>
+<!-- 3. Storage & pipeline -->
+<section id="storage" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">3 · Storage and pipeline</span>
+    <h3 class="text-xl font-bold text-white mt-1">From a bet click to a static GitHub Pages dashboard</h3>
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 mt-5">
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-300 font-bold text-sm flex items-center justify-center mb-2.5">1</div>
             <h4 class="font-bold text-white text-sm">Event emission</h4>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Game methods wrapped with <code>@track_business_events</code> emit typed dataclasses from <code>analytics/events.py</code>: SessionStart, Bet, Win, Loss, SessionEnd.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">In the live app, <code>@track_business_events</code> wraps game methods and creates typed events from <code>analytics/events.py</code>. For this dashboard, <code>scripts/seed_data.py</code> writes the same rows directly.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/25 text-blue-300 font-bold text-sm flex items-center justify-center mb-2.5">2</div>
             <h4 class="font-bold text-white text-sm">SQLite storage</h4>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/storage.py</code> uses WAL mode. Tables: <code>events</code>, <code>sessions</code>, <code>players</code>. Indexes cover game+timestamp, player+session, session, event type, and session start times.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/storage.py</code> keeps one SQLite file, <code>analytics.db</code>, in WAL mode (a safe write-ahead log for concurrent readers) with three tables: <code>events</code>, <code>sessions</code>, <code>players</code>.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-purple-500/15 border border-purple-500/25 text-purple-300 font-bold text-sm flex items-center justify-center mb-2.5">3</div>
-            <h4 class="font-bold text-white text-sm">Metrics &amp; models</h4>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/metrics.py</code> computes the dashboard metrics as pandas DataFrames/dicts: unit economics, value tiers, concentration, biggest winners/losers with their theoretical chances, daily P&amp;L risk and session risk.</p>
+            <h4 class="font-bold text-white text-sm">Pandas metrics</h4>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Repository helpers load the needed table into a pandas DataFrame — simply a table held in memory. Functions in <code>analytics/metrics.py</code> filter, group, join and derive every chart series from it.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-300 font-bold text-sm flex items-center justify-center mb-2.5">4</div>
             <h4 class="font-bold text-white text-sm">Static rendering</h4>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/reports/generator.py</code> builds one data dict per page and renders the Jinja2 templates. Chart data is passed as real JSON arrays to Chart.js via CDN; no backend is required.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed"><code>analytics/reports/generator.py</code> builds one data dictionary per page, converts chart data into plain JSON, and renders Jinja2 templates with Chart.js.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <div class="w-8 h-8 rounded-lg bg-slate-500/20 border border-slate-600/40 text-slate-200 font-bold text-sm flex items-center justify-center mb-2.5">5</div>
             <h4 class="font-bold text-white text-sm">Delivery</h4>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">HTML lands in <code>docs/</code>. GitHub Actions runs Ruff, mypy, pytest, seeds the default demo, regenerates <code>docs/</code>, and deploys it to GitHub Pages on pushes to <code>main</code>.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The generated HTML lands in <code>docs/</code>. GitHub Actions runs Ruff, mypy, pytest, seeds a fresh demo database, regenerates the pages and publishes <code>docs/</code> to GitHub Pages on pushes to <code>main</code>.</p>
         </div>
     </div>
+
+    <h4 class="text-sm font-bold text-white mt-6 mb-2">The three SQLite tables</h4>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">events — one row per action</p>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Stores <code>event_type</code>, <code>player_id</code>, <code>session_id</code>, <code>timestamp</code>,
+                <code>game_name</code> and the money fields (<code>bet_amount</code>, <code>win_amount</code>,
+                <code>loss_amount</code>), plus balances. Each round leaves two rows at the same timestamp: one <code>bet</code> row
+                with the stake and one <code>win</code> or <code>loss</code> row with the outcome; a session adds
+                <code>session_start</code> and <code>session_end</code> rows. Indexed on game+timestamp, player+session and event type.
+            </p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-blue-300">sessions — one row per session</p>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Holds start/end timestamps, starting and final balance, total dollars wagered, total dollars paid out, losses,
+                games played and duration. Written when a session closes; used directly for session-level risk.
+            </p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">players — one row per player</p>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                One row per player: first/last seen, session count, lifetime dollars wagered, dollars paid out, losses, net revenue
+                and favourite game. Most player-level metrics start here and join event-level counts when they need them.
+            </p>
+        </div>
+    </div>
+
     <div class="formula mt-5 text-[11px]">
-        pygame games ──@track_business_events──▶ SQLite WAL (events · sessions · players)
-                                                      │
-                                                      ▼
-                                             pandas analytics layer
-                                            metrics.py
-                                                      │
-                                                      ▼
-                                   Jinja2 templates + Chart.js (CDN)
-                                                      │
-                                                      ▼
-                                       docs/ static HTML → GitHub Pages
+        live pygame app ──@track_business_events──┐
+                                                  ├──▶ SQLite WAL (events · sessions · players)
+        scripts/seed_data.py (this dashboard) ────┘
+                                                          │
+                                                          ▼
+                                                 pandas metrics layer
+                                                analytics/metrics.py
+                                                          │
+                                                          ▼
+                                       Jinja2 templates + Chart.js (CDN)
+                                                          │
+                                                          ▼
+                                           docs/ static HTML → GitHub Pages
     </div>
     <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-        The dashboard build itself uses the seeded demo database, not a live production database. The architecture keeps the event schema and analytics code identical
-        so the same metrics would run unchanged against events emitted by the playable app.
+        Name trap worth knowing: in the <code>sessions</code> and <code>players</code> tables, <code>total_bets</code> means
+        <em>dollars wagered</em>, while the number of individual wagers is counted separately from <code>events</code>.
+        <code>analytics/monte_carlo.py</code> is kept as a standalone NumPy RTP simulation check and can be run from the command
+        line, but it does not feed the dashboard. The dashboard pages are generated from the SQLite event log only.
     </p>
 </section>
 
-<!-- 4. Formulas -->
-<section id="formulas" class="card p-6 mb-6 scroll-mt-24">
-    <span class="section-kicker">4 · Metric formulas with worked examples</span>
-    <h3 class="text-xl font-bold text-white mt-1">Every number on the dashboard has a definition</h3>
+<!-- 4. Analysis layer -->
+<section id="analysis" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">4 · Analysis layer</span>
+    <h3 class="text-xl font-bold text-white mt-1">How each chart series is calculated in pandas and NumPy</h3>
     <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
-        The examples below use simple round numbers so the arithmetic is easy to follow. They illustrate the same formulas the code applies to the full SQLite dataset.
+        In practice that means: load a table into pandas, filter to the rows a chart needs, group them, add up the columns, and
+        return small Python lists or dictionaries. The report generator embeds those values as JSON in the HTML, and the browser
+        only draws and formats them — no calculation or database query happens in the browser.
     </p>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5">
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <h4 class="font-bold text-white text-sm">Wager volume, payouts and RTP</h4>
+            <h4 class="font-bold text-white text-sm">Event queries and unit economics</h4>
             <div class="formula mt-2 text-[11px]">
-                wager_volume = Σ bet_amount<br>
-                payouts = Σ win_amount<br>
-                RTP = payouts ÷ wager_volume
-            </div>
-            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Worked example: 1,000 bets of $10 → $10,000 wagered. If $9,600 is paid back to winners, RTP = 96.0%.</p>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <h4 class="font-bold text-white text-sm">Gross Gaming Revenue and hold %</h4>
-            <div class="formula mt-2 text-[11px]">
-                GGR = wager_volume − payouts<br>
-                hold_% = GGR ÷ wager_volume × 100
-            </div>
-            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Worked example: $10,000 wagered − $9,600 paid = $400 GGR. Hold % = $400 ÷ $10,000 = 4.0%. On this dashboard “hold %” consistently means GGR ÷ wagers, which for the even-money model equals realized house edge.</p>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <h4 class="font-bold text-white text-sm">Theoretical vs realized house edge</h4>
-            <div class="formula mt-2 text-[11px]">
-                RETURN = 96.0
-                get_return_ratio() = RETURN / 100 = 0.96
-                payout_scale(current_return) = 0.96 / current_return
-                theoretical_edge_% = 1 − RTP = 4.0%
+                wagers = Σ bet_amount where event_type = 'bet'<br>
+                payouts = Σ win_amount where event_type = 'win'<br>
                 realized_edge_% = (wagers − payouts) ÷ wagers × 100
             </div>
             <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                Each game computes its <code>current_return</code> as win probability × payout multiplier and scales the payout so long-run RTP is 96%. Realized
-                edge is measured from actual event amounts. In a finite sample it can be above, below, or even temporarily negative; it converges to the target as
-                the number of bets grows. The Unit Economics page shows 95% confidence intervals: for the even-money model with observed win rate
-                <code>p = wins ÷ bets</code> over <code>n</code> bets, <code>SE(edge_%) = 2 × √(p(1−p) ÷ n) × 100</code>, so the 95% interval is estimate ± 1.96 × SE.
+                Bets and wins are grouped by <code>game_name</code>, merged, and used for the per-game edge chart. The 95% interval
+                treats each game like the even-money seed model: standard error of edge is
+                <code>2 × √(p(1−p) ÷ n)</code> with observed win rate <code>p = wins ÷ bets</code> and bet count <code>n</code>;
+                the bar is green when the target edge lies within ±1.96 standard errors. Bet sizes are bucketed with
+                <code>pd.cut</code> into fixed ranges from $0–1 up to $1K+.
             </p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <h4 class="font-bold text-white text-sm">ARPU and ARPPU</h4>
+            <h4 class="font-bold text-white text-sm">Player aggregates and derived fields</h4>
             <div class="formula mt-2 text-[11px]">
-                ARPU = GGR ÷ all players
-                ARPPU = GGR ÷ paying players
+                lifetime_wager = players.total_bets (dollars)<br>
+                observed_margin = players.total_bets − players.total_wins<br>
+                realized_hold_% = observed_margin ÷ lifetime_wager × 100
             </div>
-            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Worked example: $400 GGR ÷ 100 players = $4.00 ARPU. If all 100 players placed a wager, ARPPU is also $4.00. The code tracks both because real products can have registered players who never pay; in this demo every simulated player places bets.</p>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Most player-level metrics start from the <code>players</code> table. When a chart needs event detail — number of
+                bets, sum of squared stakes, win count — the analysis layer joins a grouped query of <code>events</code> onto those
+                lifetime rows by <code>player_id</code>.
+            </p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <h4 class="font-bold text-white text-sm">Bet size distribution</h4>
-            <div class="formula mt-2 text-[11px]">
-                buckets: $0–1 · $1–5 · $5–10 · $10–25 · $25–50 · $50–100 · $100–500 · $500–1K · $1K+
-                % of bets = bucket bet count ÷ all bet count
-                % of volume = bucket wager dollars ÷ all wager dollars
-            </div>
-            <p class="text-xs text-slate-400 mt-2 leading-relaxed">Comparing the two percentages reveals concentration: high-value buckets can be a small share of bet count but a much larger share of dollars wagered. That is why fixed bet ranges by archetype create a right-skewed volume profile.</p>
-        </div>
-    </div>
-</section>
-
-<!-- 5. Player value -->
-<section id="playervalue" class="card p-6 mb-6 scroll-mt-24">
-    <span class="section-kicker">5 · Player value and concentration</span>
-    <h3 class="text-xl font-bold text-white mt-1">How players are ranked, and what their volume implies</h3>
-
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
-        <div>
-            <h4 class="font-bold text-white text-sm">Value tiers (Whale / High Value / Regular / Minnow)</h4>
-            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
-                Tiers are cut on <strong class="text-slate-200">lifetime wager volume</strong> (<code>total_bets</code>), using the p95, p80 and p20 quantiles:
-            </p>
-            <ul class="mt-2 space-y-1 text-sm text-slate-400 list-disc list-inside leading-relaxed">
-                <li><strong class="text-amber-300">Whale:</strong> top 5% by wager volume (≥ p95)</li>
-                <li><strong class="text-emerald-300">High Value:</strong> next 15% (p80 to p95)</li>
-                <li><strong class="text-blue-300">Regular:</strong> middle 60% (p20 to p80)</li>
-                <li><strong class="text-slate-300">Minnow:</strong> bottom 20% (&lt; p20)</li>
-            </ul>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-                Why wager volume instead of net revenue? A low-volume player can get lucky and win in a short sample, producing negative net revenue;
-                calling them a Minnow would confuse luck with the size of the relationship. Wager volume is observed, stable and directly relevant to
-                how much margin the player can generate.
-            </p>
-        </div>
-
-        <div>
-            <h4 class="font-bold text-white text-sm">Realized hold, and finishing ahead</h4>
-            <div class="formula mt-2 text-[11px]">
-                expected_margin = lifetime_wager × (1 − RTP)<br>
-                observed_margin = lifetime_wager − lifetime_payouts<br>
-                realized_hold_% = observed_margin ÷ lifetime_wager × 100<br>
-                players_ahead_% = share of tier with observed_margin &lt; 0
-            </div>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-                Player Value compares tiers by realized hold % (share of wagers the house actually kept, vs the {{ dataset.target_edge_pct }}% target)
-                and by the share of players who finished ahead of the house, rather than by dollar margins — so tiers of very different sizes can be
-                compared directly. Expected margin is the intermediate expectation implied by the configured RTP, not cash already collected.
-            </p>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-                Worked example: a player stakes $10,000 lifetime. Expected margin is <code>$10,000 × 4% = $400</code>. If that player happened to finish
-                ahead of the house, observed margin is negative (realized hold below zero for that player) even though the expected margin remains positive.
-            </p>
-        </div>
-
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <h4 class="font-bold text-white text-sm">Concentration curve and “players for 50%”</h4>
-            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
-                Players are sorted from largest to smallest lifetime wager. The curve plots cumulative % of wager volume against cumulative % of players.
-                A perfectly equal population would follow the 45-degree diagonal; the further the actual curve bows upward, the more volume depends on a
-                small group. “Players for 50% of volume” is the smallest number of top players whose combined wagers reach half of all volume, expressed
-                as a percentage of the population.
-            </p>
-        </div>
-
-        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <h4 class="font-bold text-white text-sm">What this page deliberately does not claim</h4>
-            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
-                The dashboard does not score recency, frequency, churn risk or lifetime value from session timing. Those measures assume human intent,
-                and the simulation schedules sessions from fixed archetype rules rather than behaviour. Rather than dress up a synthetic scheduling rule
-                as a retention model, the site sticks to quantities the data can support: dollars staked, dollars won, counts of bets and sessions, and
-                the margin those volumes imply at the configured RTP.
-            </p>
-        </div>
-    </div>
-</section>
-
-<!-- 6. Risk -->
-<section id="risk" class="card p-6 mb-6 scroll-mt-24">
-    <span class="section-kicker">6 · Risk and volatility</span>
-    <h3 class="text-xl font-bold text-white mt-1">Why a positive edge still produces losing days</h3>
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
-        <div>
-            <h4 class="font-bold text-white text-sm">Definitions</h4>
+            <h4 class="font-bold text-white text-sm">Daily and session risk queries</h4>
             <div class="formula mt-2 text-[11px]">
                 daily_GGR = Σ bet_amount(day) − Σ win_amount(day)<br>
-                daily_hold_% = daily_GGR ÷ daily wagers × 100<br>
-                session_P&amp;L = session total_bets − session total_wins<br>
+                daily_hold_% = daily_GGR ÷ daily_wagers × 100<br>
+                session_P&amp;L = session.total_bets − session.total_wins
             </div>
-            <ul class="mt-3 space-y-2 text-sm text-slate-400 list-disc list-inside leading-relaxed">
-                <li><strong class="text-slate-200">Losing day:</strong> a day where payouts exceed wagers, so daily GGR is below zero.</li>
-                <li><strong class="text-slate-200">Losing session:</strong> a session where total payouts exceed total wagers.</li>
-                <li><strong class="text-slate-200">Daily hold range:</strong> the worst and best <code>daily_hold_%</code> observed. Comparing it with the {{ dataset.target_edge_pct }}% expectation shows how wide one day can swing around the long-run edge.</li>
-                <li><strong class="text-slate-200">Ahead-probability curve — model line:</strong> for <code>n</code> equal-stake even-money bets, player profit per bet is +1 with probability 0.48 and −1 otherwise (mean −{{ dataset.target_edge_pct }}%, standard deviation ≈0.999). The normal approximation gives <code>P(finish ahead) ≈ 1 − Φ({{ dataset.target_edge_pct }}% × √n ÷ √(4 × 0.48 × 0.52))</code>, falling from about 42% at 25 bets to about 10% at 1,000 bets.</li>
-                <li><strong class="text-slate-200">Ahead-probability curve — real-player line:</strong> each player's settled <code>win</code> and <code>loss</code> events are ordered by timestamp and converted to per-round profit (<code>win_amount − bet_amount</code> on a win, <code>−loss_amount</code> on a loss). For each <code>n</code>, every consecutive n-round stretch inside each player's history is counted, and the line is the share of those real stretches with positive cumulative profit — no win probability or normal approximation is used. Stretches overlap, so one player with many bets contributes many stretches and stretch counts exceed player counts. The chart stops at 1,000 bets because only {{ ahead_curve_stats.players_at_1000 }} players have histories that long ({{ ahead_curve_stats.runs_at_1000 | formatNumber }} stretches at 1,000 bets), while 100 bets has {{ ahead_curve_stats.runs_at_100 | formatNumber }} stretches across {{ ahead_curve_stats.players_at_100 }} players.</li>
-                <li><strong class="text-slate-200">Realized-edge curve:</strong> all settled <code>win</code> and <code>loss</code> events are ordered by timestamp and converted to house profit (<code>bet_amount − win_amount</code> on a win, <code>bet_amount</code> on a loss). At each sample size <code>n</code> the plotted value is cumulative house profit divided by cumulative wagers × 100. Early points swing widely because a few bets can outweigh the 4% expectation; the curve converges as the sample grows.</li>
-            </ul>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Event timestamps are parsed to calendar dates to build the daily P&amp;L series. A losing day is simply a day where
+                daily GGR is below zero. Session risk is computed straight from the <code>sessions</code> table, and the daily losing
+                streak is counted by walking the daily series in date order.
+            </p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">Chart data shaping</h4>
+            <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                Report builders convert DataFrames into small dictionaries with explicit chart fields: labels, numeric series,
+                RGB colors, axis IDs and optional per-point metadata (for example the number of real stretches behind a point on
+                the ahead curve). Tooltips read those attributes back from the JSON, so hover text never re-queries the database.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Player tiers & concentration -->
+<section id="tiers" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">5 · Player tiers and concentration</span>
+    <h3 class="text-xl font-bold text-white mt-1">How tiers, quantiles and the Lorenz curve are built</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+        <div>
+            <h4 class="font-bold text-white text-sm">Tier cutoffs are fixed quantiles of lifetime wager</h4>
+            <div class="formula mt-2 text-[11px]">
+                p95 = 95th percentile of players.total_bets<br>
+                p80 = 80th percentile<br>
+                p20 = 20th percentile<br>
+                Whale ≥ p95 · High Value ≥ p80 · Regular ≥ p20 · Minnow &lt; p20
+            </div>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                The same helper <code>_value_tier()</code> and the same cutoffs are used by Player Value and Big Winners &amp;
+                Losers, so a player's tier never changes between pages. With {{ dataset.players }} players, the 95th / 80th / 20th
+                percentiles put roughly 30 players in Whales, 90 in High Value, 360 in Regular and 120 in Minnow (ties can shift
+                exact counts slightly). Tiers are assigned from lifetime wager rather than profit because a single lucky session can
+                make a small player look profitable without changing how much they actually wager.
+            </p>
         </div>
         <div>
-            <h4 class="font-bold text-white text-sm">Worked example</h4>
+            <h4 class="font-bold text-white text-sm">Concentration and tier shares</h4>
             <p class="text-sm text-slate-400 mt-2 leading-relaxed">
-                Suppose a day has 200 even-money bets of $10, so $2,000 is wagered. With a 48% win rate, 96 wins pay <code>96 × $20 = $1,920</code>,
-                leaving <code>$2,000 − $1,920 = $80</code> of house P&amp;L, a 4.0% hold. On another day with 104 wins, payouts are
-                <code>104 × $20 = $2,080</code> and the house loses $80. Both days are consistent with the same 4% expected edge; the difference is
-                ordinary sampling variation.
+                For the Lorenz curve, players are sorted from largest to smallest <code>total_bets</code>, then cumulative wager
+                share is computed against the total. "Players for 50% of volume" is the position of the first player where the
+                cumulative share reaches 50%, divided by player count. Each tier's share of players, volume, expected margin and
+                realized hold is a simple <code>groupby('tier')</code> aggregation.
             </p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">Why there is no retention, churn or behavioural scoring</h4>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                The simulation schedules sessions from fixed archetype rules with exponential gaps, so retention or churn metrics
+                would simply rediscover the rules they were generated from. Every chart on this site therefore sticks to observed
+                quantities: dollars wagered, dollars paid out, bet counts, session counts and their ratios.
+            </p>
+        </div>
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
+            <h4 class="font-bold text-white text-sm">How “% of players who finished ahead” is calculated</h4>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                For each tier, count the players whose lifetime net result is positive (<code>observed_margin &lt; 0</code> from the
+                house's point of view) and divide by that tier's player count. No smoothing or weighting is applied; the chart is a
+                direct observed frequency from the <code>players</code> table.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- 6. Risk & curves -->
+<section id="risk" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">6 · Risk and chance calculations</span>
+    <h3 class="text-xl font-bold text-white mt-1">How the daily series, realized-edge curve and ahead curve are computed</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-4">
+        <div>
+            <h4 class="font-bold text-white text-sm">Realized-edge curve</h4>
+            <div class="formula mt-2 text-[11px]">
+                settle = win or loss event (stake = bet_amount)<br>
+                house_profit = stake − win_amount (win) or stake (loss)<br>
+                edge_after_n_% = Σ house_profit(first n bets) ÷ Σ stake(first n bets) × 100
+            </div>
             <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-                The Risk page reports the observed spread of these outcomes in plain percentages: the share of losing days and losing sessions,
-                the worst-to-best daily hold range, daily profit/loss over time (where losing days can be seen to stay isolated — the longest
-                losing streak is measured directly from the daily series). It does not model jackpots, correlated exposure or game-specific payout distributions.
+                All <code>win</code> and <code>loss</code> events are sorted by timestamp (then row id); <code>numpy.cumsum</code>
+                turns them into running totals of stake and profit. Each plotted point is the ratio at sample size <code>n</code>,
+                sampled on a logarithmic grid from 50 bets to the full history plus round checkpoints. This is one real cumulative
+                path through the simulated log, not a smoothed model: the first 100 settled bets in this build come from just
+                {{ edge_curve_stats.players_at_100 }} players, which is why the left side is so swingy.
+            </p>
+        </div>
+        <div>
+            <h4 class="font-bold text-white text-sm">Ahead-probability model line</h4>
+            <div class="formula mt-2 text-[11px]">
+                p = RTP ÷ 2 = 0.48<br>
+                player profit per bet = +1 with p, −1 otherwise<br>
+                mean = −{{ dataset.target_edge_pct }}% · variance = 4p(1−p)<br>
+                P(ahead after n) ≈ 1 − Φ((1−RTP)×√n ÷ √(4p(1−p)))
+            </div>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+                Evaluated with Python's <code>statistics.NormalDist</code> at 24 logarithmically spaced bet counts from 25 to
+                1,000. This is only a simple equal-stake reference line for comparison with the real data.
+            </p>
+        </div>
+        <div class="lg:col-span-2">
+            <h4 class="font-bold text-white text-sm">Ahead-probability real-player line</h4>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                Each player's settled <code>win</code> and <code>loss</code> events are ordered by timestamp and turned into a
+                per-round profit series (<code>win_amount − bet_amount</code> on a win, <code>−loss_amount</code> on a loss).
+                A leading zero is prepended and <code>numpy.cumsum</code> builds cumulative profit. For every requested
+                <code>n</code>, the code takes every consecutive n-round window with <code>cum[n:] − cum[:-n]</code> and counts
+                windows where profit is positive. The chart value is the share of those windows. Windows overlap, so a player with
+                1,000 bets contributes hundreds of 100-bet stretches; that is why the stats boxes report stretches and players
+                separately. The line stops at 1,000 bets because only {{ ahead_curve_stats.players_at_1000 }} players have histories
+                that long ({{ ahead_curve_stats.runs_at_1000 | formatNumber }} stretches at 1,000 bets, versus
+                {{ ahead_curve_stats.runs_at_100 | formatNumber }} at 100 bets across {{ ahead_curve_stats.players_at_100 }} players).
             </p>
         </div>
         <div class="callout amber lg:col-span-2">
-            <strong class="text-slate-100">Model boundary:</strong> the demo assigns every game the same even-money outcome and equal traffic. The risk
-            profile is therefore driven by stake sizes and bet counts, not by differences in game rules. A production risk system would add game-specific
-            volatility, maximum exposure and jackpot liability. The value of this page is that the dispersion is measured from the simulated event log
-            rather than assumed.
+            <strong class="text-slate-100">Model boundary:</strong> in the seed script every game uses the same even-money outcome
+            and equal traffic. Differences between games in the dashboard are sampling noise, not game-design differences. A
+            production risk system would add game-specific volatility, maximum exposure and jackpot liability; this demo measures
+            dispersion directly from the simulated event log rather than assuming it.
         </div>
     </div>
 </section>
 
-<!-- 7. Winners & losers -->
-<section id="winnerslosers" class="card p-6 mb-6 scroll-mt-24">
-    <span class="section-kicker">7 · Big winners &amp; losers</span>
-    <h3 class="text-xl font-bold text-white mt-1">Extreme players, and how likely their results were</h3>
+<!-- 7. Winners & losers luck tests -->
+<section id="luck" class="card p-6 mb-6 scroll-mt-24">
+    <span class="section-kicker">7 · Winners, losers and luck tests</span>
+    <h3 class="text-xl font-bold text-white mt-1">How extreme results are selected and scored</h3>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-4">
         <div>
-            <p class="text-sm text-slate-400 leading-relaxed">
-                The Winners &amp; Losers page groups players by lifetime wager (the same tiers as Player Value) and picks — per tier — the player with the largest actual profit and the player with the
-                largest actual loss. Profile boxes at the bottom of that page instead rank all players together by score: the most lucky
-                (highest score), most unlucky (lowest score) and most average (score closest to zero — closest to the expected result).
-                Player profit is from the player's point of view (<code>total_wins − total_bets</code>; the players table's
-                <code>net_revenue</code> is the same number with the house's sign).
+            <h4 class="font-bold text-white text-sm">Per-player inputs</h4>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                The analysis starts from each player's lifetime rows, then joins event-level aggregates: number of bets, number of
+                wins, and the sum of squared stakes. Profit is measured from the player's point of view
+                (<code>total_wins − total_bets</code>), which is the negation of the house's <code>net_revenue</code>.
             </p>
             <div class="formula mt-3 text-[11px]">
                 expected_profit = −{{ dataset.target_edge_pct }}% × total_wagered<br>
-                typical_swing = √( 4 × p × (1−p) × Σ stake² ),  p = RTP ÷ 2 = 0.48<br>
-                score = (actual_profit − expected_profit) ÷ typical_swing<br>
-                chance = one-sided probability of finishing at least this far ahead/behind
+                typical_swing = √(4 × p × (1−p) × Σ stake²),  p = RTP ÷ 2 = 0.48<br>
+                score z = (actual_profit − expected_profit) ÷ typical_swing<br>
+                one-sided chance = normal tail beyond z<br>
+                "1 in X" = 1 ÷ chance (capped at 9999)
             </div>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-                Conditioning on each player's actual stake sizes is what makes the chance fair: a player who placed a few hundred large bets has
-                much wider swings than one who placed many small bets, even at the same total wagered. The score is measured in standard deviations; the page converts it to plain language — “1 in X players like this would finish at least this far
-                ahead/behind by luck alone”.
-            </p>
-            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-                The population histogram's expected curve is the continuous mixture of those per-player normal result distributions
-                (sum of PDFs × 5-point bin width, evaluated every 0.25 percentage points). That makes it a true smooth normal curve peaking at
-                the −{{ dataset.target_edge_pct }}% expected result, rather than bin totals joined at bin centres.
-            </p>
         </div>
         <div>
-            <div class="callout">
-                <strong class="text-slate-100">Why the biggest dollar result is often the least surprising:</strong> dollar size scales with
-                total wagered, while surprise scales with the score above. The population's largest dollar loser can be a 1-in-6 event, while a
-                much smaller loss over far fewer bets can be 1-in-hundreds.
-            </div>
-            <div class="callout amber mt-3">
-                <strong class="text-slate-100">Crowd correction:</strong> “1 in X” describes a player identified in advance. With hundreds of
-                players, the most extreme score in the whole population is expected to reach roughly ±2.9 standard deviations, and the
-                chance that at least one player reaches any given featured player's level is computed as
-                <code>1 − (1 − p)^n</code> over all players. Extremes in a crowd are expected under fair odds — that is the point of the page.
-                Separately, <code>analytics/monte_carlo.py</code> remains in the repository as a standalone NumPy RTP check, but it has no
-                dashboard page: the Unit Economics chart already shows realized vs target edge per game.
-            </div>
+            <h4 class="font-bold text-white text-sm">Who gets featured and how</h4>
+            <ul class="mt-2 space-y-2 text-sm text-slate-400 list-disc list-inside leading-relaxed">
+                <li><strong class="text-slate-200">Tier table:</strong> within each tier from Player Value, pick the player with the highest profit and the player with the lowest profit (eight rows total).</li>
+                <li><strong class="text-slate-200">Overall spotlights:</strong> across all players, highest <code>z</code> = most lucky, lowest <code>z</code> = most unlucky, smallest <code>|z|</code> = closest to expectation.</li>
+                <li><strong class="text-slate-200">Crowd correction:</strong> the chance that at least one of <code>n</code> players reaches a given standard deviation is <code>1 − (1 − p)^n</code>. This is computed per featured player, not assumed.</li>
+            </ul>
             <p class="text-xs text-slate-500 mt-3 leading-relaxed">
-                Caveat: stakes are treated as fixed for the chance calculation, even though the seed capped bets at the remaining balance and
-                stopped sessions when a balance ran out. For the featured players (hundreds to over a thousand bets) this approximation is
-                immaterial; it would matter for a player with a handful of bets.
+                Each round's actual stake is used in the swing calculation, assuming rounds are independent. The seed caps a stake
+                at the remaining balance, which introduces a small dependency between bets; for players with hundreds of bets that
+                approximation is immaterial, though it would matter for a player with only a handful of bets.
+            </p>
+        </div>
+        <div class="lg:col-span-2">
+            <h4 class="font-bold text-white text-sm">Population histogram and expected curve</h4>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+                Each player's net result as a percentage of their own wagers is clipped to −45% to +25% and binned in 5-point
+                bands. Observed counts are <code>numpy.histogram</code>. Expected counts are built player by player: for each band
+                the code sums the probability that a normal distribution with that player's mean (−{{ dataset.target_edge_pct }}%)
+                and standard deviation (their typical swing divided by their wager) falls inside the band. The amber overlay is the
+                continuous mixture of those same per-player normals evaluated every 0.25 percentage points and multiplied by the
+                5-point bin width, so its height is on the same "number of players" scale as the bars.
             </p>
         </div>
     </div>
@@ -438,43 +463,44 @@
 
 <!-- 8. Limitations -->
 <section id="limitations" class="card p-6 mb-6 scroll-mt-24">
-    <span class="section-kicker">8 · Assumptions, limitations and honest caveats</span>
-    <h3 class="text-xl font-bold text-white mt-1">What to keep in mind when reading the numbers</h3>
+    <span class="section-kicker">8 · What the data can and cannot support</span>
+    <h3 class="text-xl font-bold text-white mt-1">Implementation limits behind these numbers</h3>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-4">
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">Synthetic population, not real players</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The 600 players are generated by documented archetype rules. They contain no real money, accounts or personal data; wager sizes and session timing are intentionally simplified and reproducible.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The 600 players come from seeded archetype rules. There is no real money, account system or personal data; wager sizes and session timing are intentionally simplified and repeatable.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-sm font-semibold text-slate-200">Even-money abstraction in the demo seed</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The seed simulator assigns every game the same 2× even-money outcome with a 48% win rate and equal traffic. Per-game differences in realized edge and risk are sampling noise, not game design differences. Live pygame games use game-specific payout logic with the same configured RTP.</p>
+            <p class="text-sm font-semibold text-slate-200">Even-money abstraction in the seed</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The seed gives every game the same 2× even-money outcome with 48% win probability and equal traffic. Per-game differences in the dashboard are sampling noise; live pygame games use their own payout logic with the same configured RTP.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">Finite samples are noisy</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Realized house edges, daily P&amp;L, individual player results and small-tier averages vary with sample size. Confidence intervals are shown for per-game house edges, and every featured player's chance is stated explicitly; a single day, session or player should be read as directional, not exact.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Per-game edges, daily P&amp;L, individual results and small-tier averages vary with sample size. Confidence intervals and chance scores are shown so a single day, session or player is read as directional rather than exact.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
             <p class="text-sm font-semibold text-slate-200">No behavioural modelling</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Retention, recency, churn risk and lifetime value are deliberately excluded. Session timing is generated by a scheduling rule, so treating it as evidence of human intent would be misleading. The dashboard reports observed wagers, outcomes and concentration instead.</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Retention, recency, churn risk and lifetime value are deliberately excluded. Session timing is generated by a scheduling rule, so treating it as human intent would mislead; the analysis reports observed wagers, outcomes and concentration only.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-sm font-semibold text-slate-200">Risk is descriptive, not predictive</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Losing-day and losing-session rates are frequencies in the simulated history. They are not forecasts, stress tests or regulatory capital calculations, and they omit jackpot liability and correlated game exposure.</p>
+            <p class="text-sm font-semibold text-slate-200">Descriptive, not predictive, risk</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Losing-day and losing-session rates are frequencies in the simulated history. They are not forecasts, stress tests or capital calculations, and the seed omits jackpot liability and correlated game exposure.</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-slate-800 p-4">
-            <p class="text-sm font-semibold text-slate-200">Static snapshot, CDN assets, shifting dates</p>
-            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The site is regenerated at build/deploy time; timestamps are anchored to generation time so calendar dates shift on each rebuild. All data is baked into static HTML/JSON. There are no external data APIs; styling and Chart.js load from public CDNs, and the GitHub Pages deploy is static.</p>
+            <p class="text-sm font-semibold text-slate-200">Static snapshot and shifting dates</p>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">The site is regenerated at build time. Timestamps are anchored to generation time so calendar dates move on each rebuild; all data is baked into static HTML/JSON, with Tailwind and Chart.js loaded from public CDNs. There is no backend or external data API.</p>
         </div>
     </div>
 </section>
 
 <!-- 9. Reproduce -->
-<section id="reproduce" class="card p-6 scroll-mt-24">
+<section id="reproduce" class="card p-6">
     <span class="section-kicker">9 · Reproduce this dashboard locally</span>
-    <h3 class="text-xl font-bold text-white mt-1">Commands used to seed, render, validate and check the build</h3>
+    <h3 class="text-xl font-bold text-white mt-1">Commands used to seed, render, validate and deploy</h3>
     <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">
-        CI runs Ruff, mypy, pytest and a quick Monte Carlo smoke test on every push, seeds a fresh demo database with the default 600 players / 12 sessions / 60 bets / seed 42, regenerates
-        <code>docs/</code>, and deploys it to GitHub Pages on pushes to <code>main</code>. The same commands work locally:
+        CI runs Ruff, mypy, pytest and a quick Monte Carlo smoke test on every push, then seeds a fresh demo database with the
+        default 600 players / 12 sessions / 60 bets / seed 42, regenerates <code>docs/</code>, and publishes it to GitHub Pages on
+        pushes to <code>main</code>. The same sequence works locally:
     </p>
     <div class="formula mt-4 text-[11px]">
 # 1. Create and activate the virtual environment
@@ -497,9 +523,9 @@ python -m venv .venv
     </div>
     <p class="text-xs text-slate-500 mt-4 leading-relaxed">
         Source code: <a href="https://github.com/enzputim/casino" target="_blank" rel="noopener" class="text-emerald-400 hover:text-emerald-300">github.com/enzputim/casino</a>.
-        Key files: <code>scripts/seed_data.py</code> (simulation), <code>analytics/storage.py</code> (SQLite schema), <code>analytics/metrics.py</code>
-        (analytics), <code>analytics/monte_carlo.py</code> (standalone validation), <code>analytics/reports/generator.py</code> and
-        <code>analytics/reports/templates/</code> (dashboard), <code>CONSTANTS.py</code> (RTP configuration).
+        Key files: <code>scripts/seed_data.py</code> (simulation), <code>analytics/storage.py</code> (SQLite schema and repositories),
+        <code>analytics/events.py</code> (event dataclasses), <code>analytics/metrics.py</code> (metrics), <code>analytics/reports/generator.py</code>
+        and <code>analytics/reports/templates/</code> (dashboard), <code>CONSTANTS.py</code> (RTP configuration).
     </p>
 </section>
 {% endblock %}

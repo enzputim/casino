@@ -169,8 +169,8 @@
       "arpu": 767.38,
       "total_players": 600
     },
-    "generated_at": "2026-12-31T03:07:32.773494Z",
-    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
+    "generated_at": "2026-12-31T03:36:27.232740Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:36 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -335,8 +335,8 @@
     "game_count": 11,
     "target_edge_pct": 4.0,
     "target_rtp_pct": 96.0,
-    "generated_at": "2026-12-31T03:07:32.773494Z",
-    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
+    "generated_at": "2026-12-31T03:36:27.232740Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:36 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -2322,8 +2322,8 @@
         }
       ]
     },
-    "generated_at": "2026-12-31T03:07:32.773494Z",
-    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
+    "generated_at": "2026-12-31T03:36:27.232740Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:36 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -5002,8 +5002,8 @@
         }
       ]
     },
-    "generated_at": "2026-12-31T03:07:32.773494Z",
-    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
+    "generated_at": "2026-12-31T03:36:27.232740Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:36 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -6163,8 +6163,8 @@
       "players_at_100": 2
     },
     "total_revenue": 460430.5,
-    "generated_at": "2026-12-31T03:07:32.773494Z",
-    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
+    "generated_at": "2026-12-31T03:36:27.232740Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:36 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
@@ -6253,8 +6253,17 @@
       "players_at_1000": 28,
       "runs_at_1000": 7274
     },
-    "generated_at": "2026-12-31T03:07:32.773494Z",
-    "generated_display": "Dec 31, 2026 \u00b7 03:07 UTC",
+    "edge_curve_stats": {
+      "at_100": "-9.4%",
+      "at_1000": "+2.2%",
+      "at_10000": "+0.0%",
+      "at_100000": "+4.1%",
+      "final_edge": "3.81%",
+      "total_bets": 257579,
+      "players_at_100": 2
+    },
+    "generated_at": "2026-12-31T03:36:27.232740Z",
+    "generated_display": "Dec 31, 2026 \u00b7 03:36 UTC",
     "dataset": {
       "players": 600,
       "sessions": 4344,
